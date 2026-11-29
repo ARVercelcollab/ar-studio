@@ -1,7 +1,15 @@
 import ButtonArrow from "../components/button"
+import Seo from "../components/Seo"
 
 export default function PoliticaPrivacidad() {
   return (
+    <>
+      <Seo
+        titulo="Política de privacidad | AR Studio"
+        descripcion="Cómo trata AR Studio tus datos personales."
+        ruta="/privacidad"
+        indexar={false}
+      />
     <main>
       <section className="legal__master">
         <h1>Política de privacidad</h1>
@@ -55,5 +63,6 @@ export default function PoliticaPrivacidad() {
         </div>
       </section>
     </main>
+    </>
   )
 }

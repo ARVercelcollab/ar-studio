@@ -1,10 +1,17 @@
 import ButtonArrow from "../components/button"
+import Seo from "../components/Seo"
 
 export default function Condiciones() {
 
 
   return (
 
+    <>
+      <Seo
+        titulo="Condiciones generales de contratación | AR Studio Valencia"
+        descripcion="Condiciones de reserva y uso del estudio de fotografía AR Studio en Valencia: horarios, cancelaciones, horas extra, fondos y normas del espacio."
+        ruta="/condiciones"
+      />
     <main>
         <section className="condiciones__master">
       <h1>Condiciones generales de contratación</h1>
@@ -37,5 +44,6 @@ export default function Condiciones() {
 
         </section>
     </main>
+    </>
   )
 }

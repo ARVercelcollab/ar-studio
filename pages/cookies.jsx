@@ -1,7 +1,15 @@
 import ButtonArrow from "../components/button"
+import Seo from "../components/Seo"
 
 export default function PoliticaCookies() {
   return (
+    <>
+      <Seo
+        titulo="Política de cookies | AR Studio"
+        descripcion="Qué cookies usa la web de AR Studio y cómo gestionarlas."
+        ruta="/cookies"
+        indexar={false}
+      />
     <main>
       <section className="legal__master">
         <h1>Política de cookies</h1>
@@ -43,5 +51,6 @@ export default function PoliticaCookies() {
         </div>
       </section>
     </main>
+    </>
   )
 }

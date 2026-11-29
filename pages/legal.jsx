@@ -1,7 +1,15 @@
 import ButtonArrow from "../components/button"
+import Seo from "../components/Seo"
 
 export default function AvisoLegal() {
   return (
+    <>
+      <Seo
+        titulo="Aviso legal | AR Studio"
+        descripcion="Aviso legal de la web de AR Studio, estudio de fotografía en Valencia."
+        ruta="/legal"
+        indexar={false}
+      />
     <main>
       <section className="legal__master">
         <h1>Aviso legal</h1>
@@ -51,5 +59,6 @@ export default function AvisoLegal() {
         </div>
       </section>
     </main>
+    </>
   )
 }
