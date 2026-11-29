@@ -1,66 +1,44 @@
 import { useEffect, useState } from 'react'
-import Script from 'next/script'
+import Link from 'next/link'
+import { leerEleccionCookies, elegirCookies } from '../lib/medicion'
 
+// Aviso de cookies: sale hasta que la visita elige. Mismo texto que en Gartalia, que nombra a quien pone las cookies.
+// «Rechazar» y «Aceptar» van igual de visibles, como pide la AEPD.
+// Se puede volver a abrir desde la política de cookies («Cambiar mi elección»).
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false)
-  const [accepted, setAccepted] = useState(false)
 
   useEffect(() => {
-    const status = localStorage.getItem('cookieAccepted')
-    if (status === 'true') setAccepted(true)
-    if (status !== 'true' && status !== 'false') setVisible(true)
+    // Hasta que se carga en el navegador no se sabe si ya eligió: el aviso no sale en el HTML del servidor.
+    setVisible(leerEleccionCookies() === null)
+    const abrir = () => setVisible(true)
+    window.addEventListener('arstudio-cookies-abrir', abrir)
+    return () => window.removeEventListener('arstudio-cookies-abrir', abrir)
   }, [])
 
-  const acceptCookies = () => {
-    localStorage.setItem('cookieAccepted', 'true')
-    setAccepted(true)
-    setVisible(false)
-  }
+  if (!visible) return null
 
-  const rejectCookies = () => {
-    localStorage.setItem('cookieAccepted', 'false')
-    setAccepted(false)
+  const elegir = (acepta) => {
+    elegirCookies(acepta)
     setVisible(false)
   }
 
   return (
-    <>
-      {accepted && (
-        <>
-          <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"
-            strategy="afterInteractive"
-          />
-          <Script id="ga-init" strategy="afterInteractive">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-XXXXXXXXXX');
-            `}
-          </Script>
-        </>
-      )}
-
-      {visible && (
-        <div className="cookie-consent">
-          <div className="cookie-consent__content">
-            <p>
-              Utilizamos <strong>cookies</strong> propias y de terceros para analizar el tráfico y mejorar tu experiencia.
-              No se cargarán hasta que aceptes su uso. Puedes leer nuestra{' '}
-              <a href="/cookies" target="_blank" rel="noopener noreferrer"><strong>política de cookies</strong></a>.
-            </p>
-            <div className="cookie-consent__actions">
-              <button onClick={acceptCookies} className="cookie-consent__button--accept">
-                Aceptar cookies
-              </button>
-              <button onClick={rejectCookies} className="cookie-consent__button--reject">
-                Rechazar cookies
-              </button>
-            </div>
-          </div>
+    <div className="cookie-consent" role="region" aria-label="Aviso de cookies">
+      <div className="cookie-consent__content">
+        <p>
+          Usamos cookies de análisis de Google Analytics y de Meta. Puedes aceptarlas o rechazarlas.{' '}
+          <Link href="/cookies"><strong>Más información</strong></Link>
+        </p>
+        <div className="cookie-consent__actions">
+          <button type="button" onClick={() => elegir(false)} className="cookie-consent__button">
+            Rechazar
+          </button>
+          <button type="button" onClick={() => elegir(true)} className="cookie-consent__button">
+            Aceptar
+          </button>
         </div>
-      )}
-    </>
+      </div>
+    </div>
   )
 }

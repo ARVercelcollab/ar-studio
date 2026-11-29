@@ -3,6 +3,7 @@ import Head from 'next/head'
 import Header from '../components/header.jsx';
 import Footer from '../components/footer.jsx';
 import CookieConsent from '../components/CookieConsent.jsx';
+import Medicion from '../components/Medicion.jsx';
 // Chat desactivado de momento: import ChatWidget from '../components/ChatWidget.jsx';
 
 
@@ -27,6 +28,7 @@ export default function MyApp({ Component, pageProps }) {
     </Head>
       <Header />
       <CookieConsent />
+      <Medicion />
       <Component {...pageProps} />
       <Footer></Footer>
       {/* <ChatWidget /> — desactivado de momento */}

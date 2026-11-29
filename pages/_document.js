@@ -1,4 +1,5 @@
 import { Html, Head, Main, NextScript } from 'next/document'
+import { codigoCabecera } from '../lib/medicion'
 
 export default function Document() {
   return (
@@ -8,34 +9,9 @@ export default function Document() {
           href="https://assets.calendly.com/assets/external/widget.css"
           rel="stylesheet"
         />
-        {/* Meta Pixel Code */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2192299064919513');
-fbq('track', 'PageView');
-fbq('track', 'InitiateCheckout');
-            `,
-          }}
-        />
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: 'none' }}
-            src="https://www.facebook.com/tr?id=2192299064919513&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
-        {/* End Meta Pixel Code */}
+        {/* Google Analytics (modo de consentimiento) y píxel de Meta: no guardan cookies ni envían nada
+            que identifique a la visita hasta que pulsa «Aceptar» en el aviso de cookies. Ver lib/medicion.js */}
+        <script dangerouslySetInnerHTML={{ __html: codigoCabecera() }} />
       </Head>
       <body>
         <Main />
