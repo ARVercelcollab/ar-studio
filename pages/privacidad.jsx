@@ -1,7 +1,15 @@
 import ButtonArrow from "../components/button"
+import Seo from "../components/Seo"
 
 export default function PoliticaPrivacidad() {
   return (
+    <>
+      <Seo
+        titulo="Política de privacidad | AR Studio"
+        descripcion="Cómo trata AR Studio tus datos personales."
+        ruta="/privacidad"
+        indexar={false}
+      />
     <main>
       <section className="legal__master">
         <h1>Política de privacidad</h1>
@@ -11,7 +19,7 @@ export default function PoliticaPrivacidad() {
         <ul className="legal__lista">
           <li><strong>Nombre:</strong>Arianny Rivas</li>
           <li><strong>Correo electrónico:</strong> <a href="mailto:arstudiospain@gmail.com">arstudiospain@gmail.com</a></li>
-          <li><strong>Teléfono:</strong> 661 85 56 12</li>
+          <li><strong>Teléfono:</strong> 613 39 55 33</li>
           <li><strong>Finalidad:</strong> Gestionar las reservas del estudio, responder a consultas y garantizar el cumplimiento de nuestras condiciones de contratación.</li>
         </ul>
 
@@ -55,5 +63,6 @@ export default function PoliticaPrivacidad() {
         </div>
       </section>
     </main>
+    </>
   )
 }

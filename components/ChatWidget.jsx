@@ -344,12 +344,12 @@ Sí, están permitidos los perros y gatos con un suplemento adicional de 40€ +
 22. ENTRAR ANTES AL ESTUDIO
 Pregunta: "Podemos entrar antes al estudio?" / "Puedo llegar más temprano?"
 Respuesta:
-Puedes contratar una hora adicional según la disponibilidad, el precio es de 50€/h + IVA entre semana y de 60€/h + IVA fines de semana y festivos. Si tu reserva es para mañana o en los próximos días, escríbenos con los detalles a arstudiospain@gmail.com, si tu reserva es para hoy, por favor llámanos al número +34 622 174 376 y Rosa te confirmará si es posible
+Puedes contratar una hora adicional según la disponibilidad, el precio es de 50€/h + IVA entre semana y de 60€/h + IVA fines de semana y festivos. Si tu reserva es para mañana o en los próximos días, escríbenos con los detalles a arstudiospain@gmail.com, si tu reserva es para hoy, por favor llámanos o escríbenos por WhatsApp al +34 613 39 55 33 y te confirmaremos si es posible
 
 23. MÁS TIEMPO EXTRA / HAY DISPONIBILIDAD
 Pregunta: "Necesito más tiempo extra, hay disponibilidad?" / "Puedo extender la reserva?"
 Respuesta:
-Puedes contratar una hora adicional según la disponibilidad, el precio es de 50€/h + IVA entre semana y de 60€/h + IVA fines de semana y festivos. Si te interesa, por favor llámanos al número +34 622 174 376 y Rosa te confirmará si es posible
+Puedes contratar una hora adicional según la disponibilidad, el precio es de 50€/h + IVA entre semana y de 60€/h + IVA fines de semana y festivos. Si te interesa, por favor llámanos o escríbenos por WhatsApp al +34 613 39 55 33 y te confirmaremos si es posible
 
 24. TELEPROMPTER
 Pregunta: "Tienen teleprompter?" / "Tienen telepronter?"
@@ -494,13 +494,13 @@ Reglas de Oro
 │      → Ver PREGUNTA FRECUENTE #22                                   │
 │      → Consultar TABLA DE PRECIOS                                   │
 │      → 50€/h+IVA entre semana, 60€/h+IVA fin de semana              │
-│      → Si próximos días: email, si hoy: llamar +34 622 174 376      │
+│      → Si próximos días: email, si hoy: llamar +34 613 39 55 33      │
 │                                                                     │
 │  "Necesito más tiempo extra?" / "Puedo extender la reserva?"        │
 │      → Ver PREGUNTA FRECUENTE #23                                   │
 │      → Consultar TABLA DE PRECIOS                                   │
 │      → 50€/h+IVA entre semana, 60€/h+IVA fin de semana              │
-│      → Llamar +34 622 174 376                                       │
+│      → Llamar +34 613 39 55 33                                       │
 │                                                                     │
 │  "Tienen teleprompter?"                                             │
 │      → Ver PREGUNTA FRECUENTE #24                                   │
