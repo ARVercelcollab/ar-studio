@@ -19,7 +19,7 @@ export default function PoliticaPrivacidad() {
         <ul className="legal__lista">
           <li><strong>Nombre:</strong>Arianny Rivas</li>
           <li><strong>Correo electrónico:</strong> <a href="mailto:arstudiospain@gmail.com">arstudiospain@gmail.com</a></li>
-          <li><strong>Teléfono:</strong> 661 85 56 12</li>
+          <li><strong>Teléfono:</strong> 613 39 55 33</li>
           <li><strong>Finalidad:</strong> Gestionar las reservas del estudio, responder a consultas y garantizar el cumplimiento de nuestras condiciones de contratación.</li>
         </ul>
 

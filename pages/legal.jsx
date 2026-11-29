@@ -19,7 +19,7 @@ export default function AvisoLegal() {
         <ul className="legal__lista">
           <li><strong>Nombre:</strong> Arianny Rivas</li>
           <li><strong>Email de contacto:</strong> <a href="mailto:arstudiospain@gmail.com">arstudiospain@gmail.com</a></li>
-          <li><strong>Teléfono:</strong> 661 85 56 12</li>
+          <li><strong>Teléfono:</strong> 613 39 55 33</li>
           <li><strong>Actividad:</strong> Alquiler de estudio fotográfico y servicios relacionados.</li>
         </ul>
 
