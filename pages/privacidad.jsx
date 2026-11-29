@@ -1,5 +1,6 @@
 import ButtonArrow from "../components/button"
 import Seo from "../components/Seo"
+import Link from "next/link"
 
 export default function PoliticaPrivacidad() {
   return (
@@ -49,6 +50,7 @@ export default function PoliticaPrivacidad() {
         <h2>5. Destinatarios de los datos</h2>
         <ul className="legal__lista">
           <li>No se cederán datos a terceros, salvo obligación legal o colaboración con proveedores de servicios esenciales como por ejemplo Calendly.</li>
+          <li>Si aceptas las cookies, Google Analytics y el píxel de Meta reciben datos de navegación para las estadísticas de la web, nunca tu nombre ni los datos de tu reserva. Más detalles en la <Link href="/cookies"><strong>política de cookies</strong></Link>.</li>
           <li>Todos los proveedores cumplen con la normativa vigente en protección de datos.</li>
         </ul>
 
