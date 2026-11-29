@@ -92,7 +92,8 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
         <section className="info__master">
 
           <div className="info__title">
-            <h1>Un espacio pensado para lo que no se improvisa.</h1>
+            <h1 className="info__kicker">Alquiler de estudio fotográfico en Valencia</h1>
+            <h2 className="info__lema">Un espacio pensado para lo que no se improvisa.</h2>
 
             <div className="buttons">
               <ButtonArrow texto="RESERVAR" onClick={abrirCalendly} />

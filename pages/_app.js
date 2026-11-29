@@ -12,6 +12,8 @@ export default function MyApp({ Component, pageProps }) {
     <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#594538" />
+        {/* Verificación de Google Search Console: no quitar */}
+        <meta name="google-site-verification" content="9ntayDKdbEkorNvgiMsi0fPxo70CZ_t5xT9AcYwst3I" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link
           href="https://assets.calendly.com/assets/external/widget.css"
