@@ -284,7 +284,18 @@ strong{
   }
 
   .info__title {
-    h1 {
+    // Título corto para Google, encima del lema
+    .info__kicker {
+      font-family: $aktiv;
+      color: $brown;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .info__lema {
       font-family: $aktiv;
       color: $brown;
       font-size: 3.5rem;
