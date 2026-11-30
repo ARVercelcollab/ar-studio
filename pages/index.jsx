@@ -6,6 +6,29 @@ import { useEffect } from 'react';
 import Script from 'next/script';
 import Link from 'next/link';
 import Image from 'next/image';
+import HeroFotos from '../components/HeroFotos';
+
+// Fotos de la portada (29/11/2026). En ordenador la franja es muy ancha y en móvil, vertical,
+// por eso cada una tiene su lista. «posicion» dice qué parte de la foto se ve cuando se recorta.
+const FOTOS_ESCRITORIO = [
+  { src: '/media/portada/taller-de-yoga.jpg', alt: 'Taller de yoga en AR Studio, estudio con luz natural en Valencia', posicion: '50% 28%' },
+  { src: '/media/portada/silla-de-director.jpg', alt: 'Chica sentada en la silla de director junto a los ventanales de AR Studio', posicion: '50% 22%' },
+  { src: '/media/portada/arco-y-planta.jpg', alt: 'Estudio AR Studio en Valencia con arco, planta y luz natural', posicion: '50% 55%' },
+  { src: '/media/portada/contenido-fitness.jpg', alt: 'Creadora grabando contenido de fitness en AR Studio', posicion: '50% 55%' },
+  { src: '/media/portada/sillones.jpg', alt: 'Sillones nórdicos y mesa baja en AR Studio', posicion: '50% 60%' },
+  { src: '/media/portada/sesion-lifestyle.jpg', alt: 'Chica leyendo en un sillón de AR Studio', posicion: '50% 24%' },
+  { src: '/media/portada/silla-y-softbox.jpg', alt: 'Silla de director y softbox con luz natural en AR Studio', posicion: '50% 55%' },
+]
+
+const FOTOS_MOVIL = [
+  { src: '/media/portada/taller-de-yoga.jpg', alt: 'Taller de yoga en AR Studio, estudio con luz natural en Valencia', posicion: '40% 50%' },
+  { src: '/media/portada/silla-de-director.jpg', alt: 'Chica sentada en la silla de director junto a los ventanales de AR Studio', posicion: '100% 50%' },
+  { src: '/media/portada/arco-y-planta.jpg', alt: 'Estudio AR Studio en Valencia con arco, planta y luz natural', posicion: '40% 50%' },
+  { src: '/media/portada/contenido-fitness.jpg', alt: 'Creadora grabando contenido de fitness en AR Studio', posicion: '45% 50%' },
+  { src: '/media/portada/sillones.jpg', alt: 'Sillones nórdicos y mesa baja en AR Studio', posicion: '35% 50%' },
+  { src: '/media/portada/sesion-lifestyle.jpg', alt: 'Chica leyendo en un sillón de AR Studio', posicion: '65% 50%' },
+  { src: '/media/portada/silla-y-softbox.jpg', alt: 'Silla de director y softbox con luz natural en AR Studio', posicion: '50% 50%' },
+]
 
 
 
@@ -70,15 +93,8 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
 
         <section className="hero__master">
 
-          <video className="hero__video_desktop" autoPlay muted loop playsInline>
-            <source src="/media/arstudio-1920.mp4" type="video/mp4" />
-            Tu navegador no soporta el vídeo.
-          </video>
-
-          <video className="hero__video_mobile" autoPlay muted loop playsInline>
-            <source src="/media/arstudio-1080.mp4" type="video/mp4" />
-            Tu navegador no soporta el vídeo.
-          </video>
+          <HeroFotos fotos={FOTOS_ESCRITORIO} className="hero__fotos--escritorio" sizes="(max-width: 900px) 1px, 94vw" />
+          <HeroFotos fotos={FOTOS_MOVIL} className="hero__fotos--movil" sizes="(max-width: 900px) 100vw, 1px" />
 
           <div className="hero__buttons">
             <ButtonArrow texto="RESERVAR" onClick={abrirCalendly} />
