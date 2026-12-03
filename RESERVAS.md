@@ -27,6 +27,8 @@ Reglas copiadas de Calendly (se cambian en `lib/reservas/config.js`):
 - La hora se guarda 20 minutos mientras el cliente paga; si no paga, se libera sola.
 - Precios con IVA: 2 h 96,80 €; 3 h 145,20 €; 4 h 183,92 € (finde 227,48 €); 6 h 275,88 € (326,70 €); 8 h 338,80 € (416,24 €); 10 h 399,30 € (484 €).
 - Política de cancelación de `/condiciones` (100 / 70 / 50 / 0 %).
+- Fondo (desde el 03-12-2026): se paga **al reservar**, de 1 a 3 metros por color a 20 € + IVA (24,20 €) el metro, y va en su propia línea de la factura. Si ese día usan más metros, la diferencia se paga allí por Bizum (*Añadir → Otro ingreso → Extras*).
+- Equipo: teleprompter, proyector y luz continua Nanlite Forza 150B van **incluidos** (se pregunta para tenerlo preparado). El kit de podcast ya no se ofrece.
 
 Diferencia con Calendly: el 6 h de fin de semana empezaba a las 10:00 y ahora a las 09:00, como el resto.
 
@@ -113,6 +115,7 @@ producción queda marcada y rechaza cualquier pago hecho con un TPV en modo prue
 | `RESERVAS_EMAIL_ESTUDIO` | Opcional. A dónde llegan los avisos; por defecto `arstudiospain@gmail.com` |
 | `ESTUDIO_IBAN` | Número de cuenta del estudio. Sale en la página del contrato y en los correos para que transfieran la fianza, y en el recordatorio de cuota por WhatsApp. Sin él, se les pide que escriban para pedirlo |
 | `CONTRATO_INCLUIR_NIF` | Opcional. `1` para que el contrato firmado ponga el NIF de quien firma por el estudio (`FACTURA_EMISOR_NIF`). Por defecto solo pone el nombre (`FACTURA_EMISOR_NOMBRE`) |
+| `WIFI_CLAVE` | Clave del WiFi del estudio (red «AR ESTUDIO»). Sale en la página de cada reserva confirmada (con «Copiar clave» y un QR en el ordenador) y en el recordatorio del día antes. Sin ella, esa caja no sale. No va en el código porque el repositorio es público |
 | `NEXT_PUBLIC_RESERVAS_PROPIAS` | `1` para activar. **Solo en Producción y el día del cambio** |
 
 Textos aleatorios: `openssl rand -base64 32`.
