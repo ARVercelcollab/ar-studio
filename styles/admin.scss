@@ -17,7 +17,7 @@
 @use './admin/entrada';
 
 .adm {
-  // Letra, colores y fondo: los pone styles/admin/_ui.scss (Inter, var(--fondo)…)
+  // Letra, colores y fondo: los pone styles/admin/_ui.scss (Geist, var(--fondo)…; la entrada, Inter)
   min-height: 100vh;
   // Evita que el margen del contenido deje una franja blanca arriba
   display: flow-root;
@@ -33,13 +33,27 @@
   background: var(--superficie);
   border: 1px solid var(--linea);
   border-radius: var(--radio);
-  padding: 20px;
-  margin-bottom: 18px;
+  box-shadow: var(--sombra);
+  padding: 18px 20px;
+  margin-bottom: 14px;
 
   h2 {
-    font-size: 1.05rem;
-    font-weight: 500;
-    margin-bottom: 14px;
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin: 0 8px 2px 0;
+      border-radius: 2px;
+      background: var(--marron);
+      vertical-align: middle;
+    }
   }
 
   p {
@@ -64,12 +78,14 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    font-size: 0.82rem;
+    font-size: 12.5px;
+    font-weight: 500;
     color: var(--texto-2);
   }
 
   label small {
-    font-size: 0.76rem;
+    font-weight: 400;
+    font-size: 11.5px;
     color: var(--texto-3);
     line-height: 1.4;
   }
@@ -112,16 +128,45 @@
   resize: vertical;
 }
 
+// Dentro del panel, los campos como los de la plataforma: 34 px, borde fino y esquinas de 8 px
+// (la entrada, .adm-entrada, se queda como está)
+.adm.adm-app input:not([type='checkbox']):not([type='radio']):not(.ui-control),
+.adm.adm-app select:not(.ui-control),
+.adm.adm-app textarea:not(.ui-control) {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-color: var(--linea);
+  border-radius: var(--radio-s);
+  box-shadow: var(--sombra-s);
+  font-size: 13.5px;
+  color: var(--tinta);
+
+  &:focus {
+    border-color: var(--marron);
+    box-shadow: 0 0 0 3px rgba(75, 56, 40, 0.12);
+  }
+
+  @media (max-width: 760px) {
+    font-size: 16px;
+  }
+}
+
+.adm.adm-app input[type='checkbox'],
+.adm.adm-app input[type='radio'] {
+  accent-color: var(--marron);
+}
+
 // ---------- Botones (como ui-boton: principal marrón, secundario blanco) ----------
 
 .adm-boton {
   background: var(--marron);
   color: $white;
-  padding: 10px 16px;
-  min-height: 40px;
-  border-radius: 10px;
+  padding: 0 14px;
+  min-height: 34px;
+  border-radius: var(--radio-s);
   border: 1px solid transparent;
-  font-size: 0.875rem;
+  box-shadow: var(--sombra-boton);
+  font-size: 13px;
   font-weight: 500;
   text-align: center;
   display: inline-flex;
@@ -143,12 +188,14 @@
 
   &--claro {
     background: var(--superficie);
-    color: var(--marron);
-    border: 1px solid var(--linea-fuerte);
+    color: var(--tinta);
+    border: 1px solid var(--linea);
+    box-shadow: var(--sombra-s);
 
     &:hover:not(:disabled) {
       background: var(--superficie-2);
-      color: var(--marron);
+      border-color: var(--linea-fuerte);
+      color: var(--tinta);
     }
   }
 
@@ -158,9 +205,9 @@
 }
 
 .adm-mini {
-  padding: 5px 9px 4px !important;
-  min-height: 0 !important;
-  font-size: 0.78rem !important;
+  padding: 0 10px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
 }
 
 .adm-acciones {
@@ -175,7 +222,7 @@
 
 .adm-mensaje {
   padding: 10px 12px;
-  font-size: 0.9rem;
+  font-size: 13px;
   margin: 10px 0;
   border-radius: var(--radio-s);
   background: var(--bien-fondo);
@@ -189,17 +236,17 @@
 }
 
 .adm-nota {
-  font-size: 0.85rem;
+  font-size: 12.5px;
   color: var(--texto-3);
 }
 
 .adm-avisos {
   background: var(--aviso-fondo);
-  border-left: 3px solid var(--aviso);
+  border: 1px solid var(--aviso-linea);
   border-radius: var(--radio-s);
   padding: 10px 12px;
   margin: 10px 0;
-  font-size: 0.88rem;
+  font-size: 13px;
   line-height: 1.5;
 
   strong {
@@ -249,12 +296,13 @@
   margin: 8px 0;
 
   button {
-    border: 1px solid var(--linea-fuerte);
+    border: 1px solid var(--linea);
     border-radius: var(--radio-s);
     background: var(--superficie);
-    color: var(--texto);
+    color: var(--tinta);
     padding: 5px 10px;
-    font-size: 0.85rem;
+    font-size: 12.5px;
+    font-weight: 500;
     cursor: pointer;
 
     &:hover {
@@ -282,19 +330,19 @@
 
 .adm-tabla {
   width: 100%;
-  font-size: 0.9rem;
+  font-size: 13px;
 
   th {
     text-align: left;
     color: var(--texto-3);
     font-weight: 500;
-    font-size: 0.78rem;
+    font-size: 11.5px;
     padding: 0 8px 8px 0;
   }
 
   td {
     padding: 8px 8px 8px 0;
-    border-top: 1px solid var(--linea);
+    border-top: 1px solid var(--linea-2);
     vertical-align: top;
   }
 
@@ -304,7 +352,7 @@
     color: inherit;
     font-weight: 400;
     padding: 8px 8px 8px 0;
-    border-top: 1px solid var(--linea);
+    border-top: 1px solid var(--linea-2);
     vertical-align: top;
   }
 
@@ -331,8 +379,9 @@
 
 .adm-fin-form {
   h2 {
-    font-size: 1rem;
-    font-weight: 500;
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 600;
     margin-bottom: 10px;
   }
 
@@ -345,7 +394,7 @@
   margin-bottom: 12px;
 
   h3 {
-    font-size: 0.78rem;
+    font-size: 11.5px;
     color: var(--texto-3);
     font-weight: 500;
     margin-bottom: 6px;
@@ -362,14 +411,16 @@
   }
 
   button {
-    border: 1px solid var(--linea-fuerte);
+    border: 1px solid var(--linea);
     border-radius: var(--radio-s);
     background: var(--superficie);
-    color: var(--texto);
-    padding: 10px;
-    font-size: 0.86rem;
+    box-shadow: var(--sombra-s);
+    color: var(--tinta);
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 500;
     text-align: left;
-    min-height: 44px;
+    min-height: 40px;
     cursor: pointer;
 
     &:hover {
@@ -394,13 +445,14 @@
 
 .adm .adm-fin-importe {
   font-size: 1.5rem !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   font-variant-numeric: tabular-nums;
 }
 
 .adm-fin-etq {
   display: block;
-  font-size: 0.82rem;
+  font-weight: 500;
+  font-size: 12.5px;
   color: var(--texto-2);
   margin-bottom: 6px;
 }
@@ -414,7 +466,8 @@
   gap: 6px;
 
   legend {
-    font-size: 0.82rem;
+    font-weight: 500;
+    font-size: 12.5px;
     color: var(--texto-2);
     margin-bottom: 6px;
   }
@@ -433,7 +486,8 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 0.82rem;
+  font-weight: 500;
+  font-size: 12.5px;
   color: var(--texto-2);
   max-width: 280px;
 }

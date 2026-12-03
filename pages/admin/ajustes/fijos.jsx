@@ -2,7 +2,6 @@
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import Panel from '../../../components/admin/Panel'
-import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
 import { Tarjeta, Boton, Etiqueta, Vacio } from '../../../components/admin/ui'
 import { SelectorMes, FormularioFijo, useAccion, Mensaje } from '../../../components/admin/Finanzas'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
@@ -111,9 +110,8 @@ export default function GastosFijos({ d, categorias, hoy }) {
   const [aviso, setAviso] = useState(null)
   const avisar = (m, { recargar = true } = {}) => { setAviso(m); if (recargar) router.replace(router.asPath, undefined, { scroll: false }) }
   return (
-    <Panel titulo="Gastos fijos" sub="Se apuntan solos en Movimientos cada mes que toca." clase="adm-ajustes"
+    <Panel titulo="Gastos fijos" grupo="finanzas" sub="Se apuntan solos en Movimientos cada mes que toca." clase="adm-ajustes"
       acciones={<Boton icono={nuevo ? 'x' : 'mas'} variante={nuevo ? 'secundario' : 'primario'} aria-expanded={nuevo} onClick={() => setNuevo((v) => !v)}>{nuevo ? 'Cerrar' : 'Nuevo gasto fijo'}</Boton>}>
-      <SubmenuAjustes />
       <div className="adm-ajustes__pila">
         <Tarjeta>
           <p className="adm-ajustes__cifra">Fijos al mes: <b className="ui-num ui-imp">{euros(d.alMes.conIvaCent)}</b> con IVA <span className="ui-t3">({euros(d.alMes.costeCent)} sin IVA)</span></p>

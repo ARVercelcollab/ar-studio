@@ -1,66 +1,107 @@
-// Panel del estudio · colores, letra y medidas (los del prototipo de noviembre de 2026).
-// Son variables CSS colgadas de .adm, así sirven también en estilos en línea (style={{ color: 'var(--marron)' }})
-// y no tocan la web pública.
+// Panel del estudio · colores, letra y medidas. Son los de la plataforma de AR Academy (tema
+// Precisión: grises fríos, Geist, datos ordenados, tarjetas blancas con borde fino); donde la
+// academia lleva el rojo, aquí van los marrones y beiges del estudio (maquetas del 03-12-2026,
+// panel-prototipo/plataforma). Variables CSS colgadas de .adm: sirven también en estilos en línea
+// (style={{ color: 'var(--marron)' }}) y no tocan la web pública.
 
 .adm {
-  // Marca
+  // Marca: el acento del panel (lo activo, lo principal) y la escala del marrón al beige
   --marron: #4b3828;
   --marron-oscuro: #3a2b1f;
-  --marron-suave: #EFE6DB;
-  --logo: #594538;
+  --marron-2: #7a5c44;
+  --arena: #b8895f;
+  --beige: #d4c4b2;
+  --beige-2: #e7dccd;
+  --beige-3: #f1e9df;
+  --marron-suave: #f1e9df;
+  --logo: #4b3828;
 
-  // Menú lateral (beige del estudio)
-  --lateral: #F1E9DF;
-  --lateral-hover: #E7DCCD;
-  --lateral-linea: #E0D3C3;
-  --lateral-texto: #4b3828;
-  --lateral-texto-2: #6B5848;
+  // Menú lateral (gris casi blanco, como la academia)
+  --lateral: #fbfbfb;
+  --lateral-hover: #f1f2f4;
+  --lateral-linea: #e4e6ea;
+  --lateral-texto: #4b515b;
+  --lateral-texto-2: #8b919b;
 
-  // Contenido
-  --fondo: #FBF8F4;
-  --superficie: #FFFFFF;
-  --superficie-2: #F8F3ED;
-  --superficie-3: #F3ECE3;
-  --linea: #E8DFD4;
-  --linea-fuerte: #D9CCBD;
+  // Contenido (grises fríos)
+  --fondo: #f6f6f7;
+  --superficie: #ffffff;
+  --superficie-2: #fafafb;
+  --superficie-3: #f1f2f4;
+  --gris-seg: #eef0f2;
+  --columna: #f0f1f3;
+  --linea: #e4e6ea;
+  --linea-2: #eef0f2;
+  --linea-fuerte: #c9cdd3;
 
-  --texto: #2B211A;
-  --texto-2: #5E4D40;
-  --texto-3: #756354;
+  --tinta: #111214;
+  --texto: #23262b;
+  --texto-2: #5b616b;
+  --texto-3: #8b919b;
 
   // Significado (verde y rojo SOLO para bien/mal)
-  --bien: #2A7549;
-  --bien-fondo: #E7F3EB;
-  --mal: #B42318;
-  --mal-fondo: #FDECEA;
-  --aviso: #8A5A00;
-  --aviso-fondo: #FFF4D6;
-  --aviso-linea: #F0D48A;
-  --info: #1F4E8C;
-  --info-fondo: #EAF1FB;
+  --bien: #0b6b45;
+  --bien-fondo: #e3f3ea;
+  --mal: #a63a12;
+  --mal-fondo: #fce8df;
+  --mal-linea: #f2c6b3;
+  --aviso: #7a5200;
+  --aviso-fondo: #fff1d6;
+  --aviso-linea: #f1d9a6;
+  --info: #1e57a8;
+  --info-fondo: #e5eefa;
 
-  // Gráficos (distinguibles también con daltonismo)
+  // Gráficos: del marrón al beige (#4b3828 · #7a5c44 · #b8895f · #d4c4b2 · #e7dccd)
+  --g-1: #4b3828;
+  --g-2: #7a5c44;
+  --g-3: #b8895f;
+  --g-4: #d4c4b2;
+  --g-5: #e7dccd;
   --g-ingresos: #4b3828;
-  --g-gastos: #B8895F;
-  --g-teal: #2F7D6D;
-  --g-azul: #5B7FB8;
-  --g-arcilla: #B5654A;
-  --g-gris: #A39A91;
+  --g-gastos: #d4c4b2;
+  --g-teal: #7a5c44;
+  --g-azul: #b8895f;
+  --g-arcilla: #a0623f;
+  --g-gris: #c9cdd3;
 
   // Medidas
   --radio: 12px;
   --radio-s: 8px;
-  --ancho-lateral: 252px;
-  --alto-cabecera: 58px;
-  --alto-barra: 66px;
-  --sombra-capa: 0 12px 40px rgba(43, 33, 26, 0.16);
+  --radio-tj: 10px;
+  --ancho-lateral: 240px;
+  --alto-cabecera: 50px;
+  --alto-barra: 62px;
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --sombra-s: 0 1px 2px rgba(16, 24, 40, 0.08);
+  --sombra-boton: 0 1px 2px rgba(17, 18, 20, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --sombra-activo: 0 2px 6px rgba(75, 56, 40, 0.28);
+  --sombra-capa: 0 12px 40px rgba(16, 24, 40, 0.14);
 
-  // Letra: Inter 400 (texto), 500 (títulos de tarjeta, menú, botones), 600 (títulos de pantalla y cifras)
-  --fuente: "Inter", "Helvetica Neue", Helvetica, "Segoe UI", Roboto, Arial, sans-serif;
+  // Letra: Geist (la carga components/LetrasPlataforma.jsx desde el armazón) y Geist Mono para
+  // códigos de factura y enlaces. 400 texto, 500 menú y botones, 600 títulos y cifras.
+  --fuente: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fuente-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-// Puntos de corte (los mismos del prototipo)
-$movil-max: 899px;
-$ancho-min: 900px;
+// Puntos de corte: móvil hasta 760 px (como las maquetas)
+$movil-max: 760px;
+$ancho-min: 761px;
 $tablet-min: 640px;
 $grande-min: 1100px;
+
+// La entrada (/admin/login y /admin/clave) se queda como estaba: foto, «Todo el estudio, en orden.»
+// e Inter, con los colores cálidos de antes. No se toca su diseño.
+.adm.adm-entrada {
+  --fondo: #FBF8F4;
+  --superficie-2: #F8F3ED;
+  --linea: #E8DFD4;
+  --linea-fuerte: #D9CCBD;
+  --texto: #2B211A;
+  --texto-2: #5E4D40;
+  --texto-3: #756354;
+  --bien: #2A7549;
+  --bien-fondo: #E7F3EB;
+  --mal: #B42318;
+  --mal-fondo: #FDECEA;
+  --fuente: "Inter", "Helvetica Neue", Helvetica, "Segoe UI", Roboto, Arial, sans-serif;
+}

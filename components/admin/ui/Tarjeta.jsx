@@ -29,12 +29,13 @@ export function Rejilla({ columnas = 2, className = '', children }) {
   return <div className={`ui-rejilla ui-rejilla--${columnas}${className ? ` ${className}` : ''}`}>{children}</div>
 }
 
-// Título de un bloque dentro de la página («Pendiente ahora», con algo a la derecha)
-export function Seccion({ titulo, derecha, children }) {
+// Título de un bloque dentro de la página («Diciembre de un vistazo», una nota gris al lado y algo a la derecha)
+export function Seccion({ titulo, nota, derecha, children }) {
   return (
     <>
       <div className="ui-seccion">
         <h2>{titulo}</h2>
+        {nota && <span className="ui-seccion__nota">{nota}</span>}
         {derecha && <div className="ui-seccion__derecha">{derecha}</div>}
       </div>
       {children}

@@ -161,15 +161,17 @@
   // ---------- Tablero ----------
 
   .mb-tablero__nota {
-    margin: 18px 0 10px;
+    margin: 14px 0 0;
     color: var(--texto-3);
-    font-size: 0.8125rem;
+    font-size: 12.5px;
+    line-height: 1.5;
   }
 
   .mb-tablero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 10px;
+    align-items: start;
 
     @media (min-width: $tablet-min) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -180,57 +182,84 @@
     }
   }
 
+  // En el móvil, las columnas se pasan de lado
+  @media (max-width: $movil-max) {
+    .mb-tablero {
+      display: flex;
+      margin: 0 -16px;
+      padding: 0 16px 6px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .mb-columna {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+    }
+  }
+
   .mb-columna {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
-    padding: 12px;
+    padding: 8px;
+    border: 1px solid var(--linea-2);
     border-radius: var(--radio);
-    background: var(--superficie-3);
-    border: 1px solid var(--linea);
+    background: var(--columna);
+  }
+
+  .mb-columna.es-alerta {
+    border-color: var(--mal);
+    background: var(--mal-fondo);
+
+    .mb-columna__titulo {
+      color: var(--mal);
+    }
+  }
+
+  .mb-columna--baja {
+    opacity: 0.72;
   }
 
   .mb-columna__titulo {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 2px 4px 2px;
-    color: var(--texto);
-    font-size: 0.9063rem;
-    font-weight: 500;
+    gap: 7px;
+    margin: 0;
+    padding: 3px 4px 4px;
+    color: var(--tinta);
+    font: 600 12.5px var(--fuente);
   }
 
   .mb-columna__n {
-    min-width: 22px;
-    padding: 1px 7px;
-    border-radius: 99px;
+    margin-left: auto;
+    padding: 0 7px;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
     background: var(--superficie);
     color: var(--texto-2);
-    font-size: 0.75rem;
-    font-weight: 500;
-    text-align: center;
-  }
-
-  .mb-columna--impago .mb-columna__n.es-alguno {
-    background: var(--mal-fondo);
-    color: var(--mal);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
   }
 
   .mb-columna__vacia {
-    margin: 4px;
+    margin: 2px 4px 6px;
     color: var(--texto-3);
-    font-size: 0.8125rem;
+    font-size: 12px;
   }
 
   .mb-tarjeta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--superficie);
+    gap: 7px;
+    padding: 10px;
     border: 1px solid var(--linea);
+    border-radius: var(--radio-tj);
+    background: var(--superficie);
+    box-shadow: var(--sombra);
     color: var(--texto);
     text-decoration: none;
     transition: border-color 0.15s;
@@ -245,25 +274,83 @@
     }
   }
 
+  .mb-tarjeta__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1px;
+  }
+
+  .mb-tarjeta__av {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 11px;
+  }
+
+  .mb-tarjeta__quien {
+    min-width: 0;
+  }
+
   .mb-tarjeta__nombre {
-    font-weight: 500;
+    display: block;
+    overflow: hidden;
+    color: var(--tinta);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mb-tarjeta__sub {
+    display: block;
     color: var(--texto-3);
-    font-size: 0.8125rem;
+    font-size: 11px;
+  }
+
+  .mb-tarjeta__dato {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--texto-3);
+    font-size: 11.5px;
+
+    b {
+      color: var(--tinta);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  .mb-tarjeta__barra {
+    display: block;
+    height: 4px;
+    margin: 1px 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--linea-2);
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--marron);
+    }
   }
 
   .mb-tarjeta__detalle {
-    margin-top: 6px;
-    padding-top: 8px;
-    border-top: 1px solid var(--linea);
-    color: var(--texto-2);
-    font-size: 0.8438rem;
+    color: var(--texto-3);
+    font-size: 11px;
   }
 
-  .mb-columna--impago .mb-tarjeta__detalle {
+  .mb-columna.es-alerta .mb-tarjeta__detalle {
     color: var(--mal);
+    font-weight: 600;
   }
 
   // ---------- Mensajes y piezas pequeñas ----------

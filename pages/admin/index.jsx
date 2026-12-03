@@ -1,12 +1,13 @@
-// Inicio del panel: cómo va el mes de un vistazo (como el Inicio de AR Academy). Arriba, el saludo,
-// «Por revisar» (lo pendiente, en una lista que se abre) y el mes; luego las cuatro cifras, la frase
-// del mes, el gráfico por meses con «En qué se va el dinero» y los últimos movimientos. Dinero sin IVA (salvo los últimos
-// movimientos, que van con IVA como en Movimientos).
+// Inicio del panel: cómo va el mes de un vistazo (como el Inicio de AR Academy). Arriba, el saludo, el
+// mes y «Añadir»; luego las cuatro cifras del mes, la frase, «Hoy en el estudio», «Por revisar» y los
+// últimos movimientos, y abajo el gráfico por meses con «En qué se va el dinero». Dinero sin IVA (salvo
+// los últimos movimientos, que van con IVA como en Movimientos).
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import Panel from '../../components/admin/Panel'
-import { Cifra, Rejilla, Tarjeta, SelectorFlechas, EnlaceFlecha, Vacio, ocultoEnCookie, useImportesOcultos } from '../../components/admin/ui'
+import { Cifra, Rejilla, Tarjeta, Seccion, SelectorFlechas, EnlaceFlecha, Boton, Vacio, Etiqueta, Contacto, ocultoEnCookie, useImportesOcultos } from '../../components/admin/ui'
+import { estadoReserva } from '../../components/admin/reservas/comun'
 import { useEuros, aEuros } from '../../components/admin/graficas'
 import PorRevisar from '../../components/admin/inicio/PorRevisar'
 import { GraficoMeses, EnQueSeVa } from '../../components/admin/inicio/Graficos'
@@ -60,23 +61,52 @@ function useDelta(d) {
   }
 }
 
+// La etiqueta de arriba a la derecha de cada cifra: «Por delante», «Por detrás», «Igual»
+function estadoDe(delta, modo) {
+  if (!delta) return null
+  if (delta.tono === 'bien') return { texto: modo === 'gasto' ? 'Menos gasto' : 'Por delante', tono: 'bien' }
+  if (delta.tono === 'mal') return { texto: modo === 'gasto' ? 'Más gasto' : 'Por detrás', tono: 'aviso' }
+  if (/^Igual/.test(delta.texto)) return { texto: 'Igual', tono: 'gris' }
+  return null
+}
+
 function Cifras({ d }) {
   const e = useEuros()
+  const oculto = useImportesOcultos()
   const delta = useDelta(d)
   const { ingresos, gastos, beneficio, ocupacion } = d.kpis
   const p = d.periodo.clave
   const bv = aEuros(ingresos.actual) - aEuros(gastos.actual)
+  const cuotas = (d.fuentes || []).filter((f) => f.fuente === 'cuota').reduce((a, f) => a + f.baseCent, 0)
+  const { porHoras, plan } = d.apoyo || {}
+  const dIng = delta.dinero(ingresos.actual, ingresos.comp)
+  const dGas = delta.dinero(gastos.actual, gastos.comp, 'gasto')
+  const dBen = delta.dinero(beneficio.actual, beneficio.comp, 'resultado')
+  const dHor = delta.horas(ocupacion.horas, ocupacion.compHoras)
   return (
     <Rejilla columnas="cifras" className="ini-cifras">
-      <Cifra nombre="Ingresos" valor={e(ingresos.actual)} delta={delta.dinero(ingresos.actual, ingresos.comp)} href={`/admin/movimientos?p=${p}&tipo=entra`} />
-      <Cifra nombre="Gastos" valor={e(gastos.actual)} delta={delta.dinero(gastos.actual, gastos.comp, 'gasto')} href={`/admin/movimientos?p=${p}&tipo=sale`} />
+      <Cifra
+        nombre="Ingresos" valor={e(ingresos.actual)} delta={dIng} estado={estadoDe(dIng)} href={`/admin/movimientos?p=${p}&tipo=entra`}
+        mini={[['Con IVA', e(ingresos.conIvaCent)], ['Cuotas de miembros', e(cuotas)]]}
+      />
+      <Cifra
+        nombre="Gastos" valor={e(gastos.actual)} delta={dGas} estado={estadoDe(dGas, 'gasto')} href={`/admin/movimientos?p=${p}&tipo=sale`}
+        mini={[['Fijos', e(gastos.fijosCent)], ['Apuntes', String(gastos.n ?? 0)]]}
+      />
       <Cifra
         nombre="Beneficio" valor={<span className={bv < 0 ? 'ui-mal' : ''}>{e(bv, { signo: true })}</span>}
-        delta={delta.dinero(beneficio.actual, beneficio.comp, 'resultado')} href="/admin/mes-a-mes"
+        delta={dBen} estado={estadoDe(dBen)} href="/admin/mes-a-mes"
+        mini={beneficio.deCada100 === null || beneficio.deCada100 === undefined ? null : [
+          ['De cada 100 € que entran', oculto ? '•••' : `${beneficio.deCada100} €`, oculto ? null : 'se quedan'],
+        ]}
       />
       <Cifra
         nombre="Horas reservadas" valor={`${cifraHoras(ocupacion.horas)} h`} sufijo={ocupacion.futurasPeriodo > 0 ? `· ${cifraHoras(ocupacion.futurasPeriodo)} h por venir` : ocupacion.actual !== null ? `· ${ocupacion.actual} % ocupado` : null}
-        delta={delta.horas(ocupacion.horas, ocupacion.compHoras)} href="/admin/reservas"
+        delta={dHor} estado={estadoDe(dHor)} href="/admin/reservas"
+        mini={porHoras && plan ? [
+          ['Por horas', `${cifraHoras(porHoras.horas)} h`, `· ${porHoras.n} ${porHoras.n === 1 ? 'reserva' : 'reservas'}`],
+          ['Miembros', `${cifraHoras(plan.horas)} h`, `· ${plan.n} ${plan.n === 1 ? 'sesión' : 'sesiones'}`],
+        ] : null}
       />
     </Rejilla>
   )
@@ -106,30 +136,31 @@ function Frase({ d }) {
   )
 }
 
+// Color del puntito de cada movimiento (del marrón al beige, como el resto del panel)
 const PUNTO = {
-  horas: 'var(--g-ingresos)', horas_aparte: 'var(--g-teal)', cuota: 'var(--g-teal)', calendly: 'var(--g-azul)',
-  devolucion: 'var(--g-arcilla)', gasto: 'var(--g-gastos)',
+  horas: 'var(--g-1)', horas_aparte: 'var(--g-2)', cuota: 'var(--g-3)', calendly: 'var(--g-4)',
+  devolucion: 'var(--mal)', gasto: 'var(--g-gris)',
 }
 
 function Ultimos({ lista }) {
   const oculto = useImportesOcultos()
   const imp = (c) => (oculto ? '••• €' : `${c > 0 ? '+' : ''}${euros(c, { decimales: true })}`)
   return (
-    <Tarjeta tabla titulo="Últimos movimientos" acciones={<EnlaceFlecha href="/admin/movimientos">Ver todos</EnlaceFlecha>} className="ini-ultimos">
+    <Tarjeta titulo="Últimos movimientos" acciones={<EnlaceFlecha href="/admin/movimientos">Ver todos</EnlaceFlecha>} className="ini-ultimos">
       {lista.length === 0 ? (
         <Vacio texto="Todavía no hay movimientos." compacto />
       ) : (
-        <ul className="ini-filas">
+        <ul className="ui-filas ini-filas">
           {lista.map((m) => {
             const cuerpo = (
               <>
-                <b>{m.concepto}</b>
-                <span><i className="ui-punto" style={{ background: PUNTO[m.fuente] || 'var(--g-gris)' }} aria-hidden="true" />{m.categoria}{m.quien ? ` · ${m.quien}` : ''}{m.fijo ? ' · fijo' : ''}</span>
+                <strong>{m.concepto}</strong>
+                <span className="ui-filas__sub"><i className="ui-punto" style={{ background: PUNTO[m.fuente] || 'var(--g-gris)' }} aria-hidden="true" />{m.categoria}{m.quien ? ` · ${m.quien}` : ''}{m.fijo ? ' · fijo' : ''}</span>
               </>
             )
             return (
               <li key={m.clave}>
-                <span className="ini-filas__fecha">{textoFechaCorta(m.fecha)}</span>
+                <time dateTime={m.fecha} className="ini-filas__fecha">{textoFechaCorta(m.fecha)}</time>
                 {m.enlace ? <Link href={m.enlace} className="ini-filas__principal">{cuerpo}</Link> : <span className="ini-filas__principal">{cuerpo}</span>}
                 <span className={`ini-filas__importe${m.importeCent > 0 && !oculto ? ' ui-bien' : ''}`}>{imp(m.importeCent)}</span>
               </li>
@@ -141,16 +172,75 @@ function Ultimos({ lista }) {
   )
 }
 
+// «Hoy en el estudio»: las reservas de hoy (hasta tres) con su hora, quién, para qué y cómo está el pago
+function Hoy({ h }) {
+  if (!h) return null
+  const vez = (n) => (n === 1 ? 'primera vez' : n ? `${n}.ª vez` : null)
+  return (
+    <Tarjeta titulo="Hoy en el estudio" acciones={<EnlaceFlecha href="/admin/reservas">Reservas</EnlaceFlecha>} className="ini-hoy">
+      {h.n === 0 ? (
+        <>
+          <Vacio compacto icono="cal" texto="Hoy no hay reservas." />
+          {h.proxima && (
+            <p className="ini-hoy__nota">
+              La próxima: <strong>{h.proxima.fechaTexto}, a las {h.proxima.hora}</strong> · {h.proxima.nombre} · {h.proxima.duracionTexto}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <ul className="ui-filas ini-hoy__lista">
+            {h.reservas.map((r) => {
+              const [texto, tono] = r.esPlan ? ['Miembro', 'arena'] : estadoReserva(r)
+              const sub = [r.esPlan ? r.planTexto : r.actividad, vez(r.vez)].filter(Boolean).join(' · ')
+              return (
+                <li key={r.id} className={`ui-filas__con-contacto${r.hecha ? ' es-hecha' : ''}`}>
+                  <time>{r.horaInicio}</time>
+                  <Link href={`/admin/reserva/${r.id}`} className="ini-hoy__quien">
+                    <strong>{r.nombreCorto} · {r.duracionTexto}</strong>
+                    <span className="ui-filas__sub">{sub || `Hasta las ${r.horaFin}`}</span>
+                  </Link>
+                  <Contacto telefono={r.telefono} nombre={r.nombre} />
+                  <Etiqueta tono={tono}>{texto}</Etiqueta>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="ini-hoy__nota">
+            {h.n} {h.n === 1 ? 'reserva' : 'reservas'} · {cifraHoras(h.horas)} h{h.ocupacionPct !== null && h.ocupacionPct !== undefined ? ` · ${h.ocupacionPct} % del día ocupado` : ''}
+            {h.n > h.reservas.length && <> · <Link href="/admin/reservas" className="ini-hoy__mas">ver las {h.n}</Link></>}
+            {h.manana && <><br />Mañana: {h.manana.n} {h.manana.n === 1 ? 'reserva' : 'reservas'}, la primera a las {h.manana.primera}.</>}
+          </p>
+        </>
+      )}
+    </Tarjeta>
+  )
+}
+
 function Contenido({ d }) {
   const p = d.periodo
   const mesTexto = textoMes(p.clave)
   if (p.antesDeDatos) {
     return <Vacio texto={`Sin datos de ${mesTexto}: el panel lleva las cuentas desde ${textoMes(d.desdeDatos)}.`} accion={<EnlaceFlecha href="/admin">Ir al mes de hoy</EnlaceFlecha>} />
   }
+  const comp = d.comparado
+  const mesAnt = comp ? textoMes(mesDe(comp.desde), { soloNombre: true }) : null
+  const esHoy = p.clave === mesDe(d.hoy)
   return (
     <>
+      <Seccion
+        titulo={`${may(textoMes(p.clave, { soloNombre: true }))} de un vistazo`}
+        nota={mesAnt ? `Sin IVA · comparado con ${mesAnt}${d.tramo.enCurso ? ' a estas alturas' : ''}` : 'Sin IVA'}
+        derecha={<EnlaceFlecha href={`/admin/movimientos?p=${p.clave}`}>Finanzas</EnlaceFlecha>}
+      />
       <Cifras d={d} />
       <Frase d={d} />
+
+      <div className={`ini-tres ini-tres--${esHoy ? 3 : 2}`}>
+        {esHoy && <Hoy h={d.hoyBloque} />}
+        <PorRevisar porCobrar={d.porCobrar} porResolver={d.porResolver} avisos={d.otrosAvisos} />
+        <Ultimos lista={d.ultimos} />
+      </div>
 
       <div className="ini-dos">
         <GraficoMeses
@@ -164,8 +254,6 @@ function Contenido({ d }) {
           hrefGastos={`/admin/movimientos?p=${p.clave}&tipo=sale`}
         />
       </div>
-
-      <Ultimos lista={d.ultimos} />
     </>
   )
 }
@@ -195,12 +283,12 @@ export default function Inicio(d) {
       ocultoInicial={Boolean(d.oculto)}
       acciones={(
         <>
-          <PorRevisar porCobrar={d.porCobrar} porResolver={d.porResolver} avisos={d.otrosAvisos} />
           <SelectorFlechas
-          etiqueta="Mes" texto={may(textoMes(p.clave))}
-          anterior={p.anterior ? `/admin?p=${p.anterior}` : null}
-          siguiente={p.siguiente ? (p.siguiente === mesDe(d.hoy) ? '/admin' : `/admin?p=${p.siguiente}`) : null}
+            etiqueta="Mes" texto={may(textoMes(p.clave))}
+            anterior={p.anterior ? `/admin?p=${p.anterior}` : null}
+            siguiente={p.siguiente ? (p.siguiente === mesDe(d.hoy) ? '/admin' : `/admin?p=${p.siguiente}`) : null}
           />
+          <Boton href="/admin/anadir" icono="mas" className="ini-anadir">Añadir</Boton>
         </>
       )}
     >

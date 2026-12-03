@@ -59,7 +59,7 @@ export default function VistaLista({ filtros, meses, filas, totales, calendario 
   ].filter(Boolean)
 
   return (
-    <Panel titulo="Reservas" sub="Todas las reservas, con lo que se ha cobrado y su factura." acciones={<AccionesReservas />} clase="adm-reservas">
+    <Panel titulo="Reservas" grupo="reservas" sub="Todas las reservas, con lo que se ha cobrado y su factura." acciones={<AccionesReservas />} clase="adm-reservas">
       <Buscador valor={q} onCambio={setQ} placeholder="Buscar por nombre, correo, teléfono o código" etiqueta="Buscar reservas" />
       <BarraFiltros columnas={3}>
         <Campo etiqueta="Mes">

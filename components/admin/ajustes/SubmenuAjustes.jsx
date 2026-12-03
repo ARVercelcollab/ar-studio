@@ -1,11 +1,11 @@
 // Submenú de Ajustes (chips como en el prototipo): vuelve al resumen y salta entre los apartados.
+// Los gastos fijos ya no van aquí: son una pestaña de Finanzas (components/admin/ui/Pestanas.jsx).
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Icono } from '../ui'
 import { usePersonaPanel } from '../Panel'
 
 export const APARTADOS = [
-  { href: '/admin/ajustes/fijos', texto: 'Gastos fijos' },
   { href: '/admin/ajustes/google', texto: 'Google Calendar' },
   { href: '/admin/ajustes/calendly', texto: 'Calendly' },
   { href: '/admin/ajustes/festivos', texto: 'Festivos' },

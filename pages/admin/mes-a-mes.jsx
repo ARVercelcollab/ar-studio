@@ -34,6 +34,7 @@ export default function MesAMes({ t, oculto }) {
   return (
     <Panel
       titulo="Mes a mes"
+      grupo="finanzas"
       sub="Cada categoría, mes por mes, y cómo va el año."
       ocultoInicial={oculto}
       clase="mov"

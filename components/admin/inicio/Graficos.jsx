@@ -8,8 +8,8 @@ import { useEuros, aEuros, ImportesOcultos } from '../graficas'
 import { escalaBonita, textoMes } from '../../../lib/finanzas/calculos'
 
 const may = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t)
-// Colores de las categorías, por orden (distinguibles también con daltonismo)
-export const COLORES = ['var(--g-ingresos)', 'var(--g-teal)', 'var(--g-azul)', 'var(--g-arcilla)', 'var(--g-gris)', 'var(--g-gastos)']
+// Colores de las categorías, por orden: del marrón al beige, como en la plataforma
+export const COLORES = ['var(--g-1)', 'var(--g-2)', 'var(--g-3)', 'var(--g-4)', 'var(--g-5)', 'var(--g-gris)']
 
 // Eje: «6 mil €», «3 mil €», «500 €»
 function eurosEje(cent) {
@@ -49,10 +49,10 @@ export function GraficoMeses({ grafico, graficoAnio, mesElegido, hrefMes, hoy, n
       ) : (
         <>
           <div className="ini-lectura-mes" aria-live="polite">
-            <span className="ini-lectura-mes__mes">{nombre(sel)} {sel.mes.slice(0, 4)}{sel.estado === 'en_curso' ? ' · en curso' : ''}</span>
             <span><i className="ini-muestra" style={{ background: 'var(--g-ingresos)' }} />Ingresos <strong>{e(sel.facturacionCent)}</strong></span>
             <span><i className="ini-muestra" style={{ background: 'var(--g-gastos)' }} />Gastos <strong>{e(sel.gastosCent)}</strong></span>
             <span>Beneficio <strong className={oculto ? '' : beneficio(sel) < 0 ? 'ui-mal' : 'ui-bien'}>{e(beneficio(sel), { signo: true })}</strong></span>
+            <span className="ini-lectura-mes__mes">{nombre(sel)} {sel.mes.slice(0, 4)}{sel.estado === 'en_curso' ? ', en curso' : ''}</span>
           </div>
           <div className="ini-grafico">
             <div className="ini-grafico__eje" aria-hidden="true">
@@ -112,10 +112,10 @@ export function EnQueSeVa({ categorias, totalCent, textoMesElegido, hrefCategori
         <p className="ini-vacio">Sin gastos este mes.</p>
       ) : (
         <>
-          <div className="ini-medidor" role="img" aria-label={`Reparto de los gastos: ${filas.map((c) => `${c.nombre} ${pct(c.costeCent)} %`).join(', ')}`}>
-            {filas.map((c) => <i key={c.nombre} style={{ width: `${(c.costeCent * 100) / total}%`, background: c.color }} />)}
+          <div className="ui-apilada ini-medidor" role="img" aria-label={`Reparto de los gastos: ${filas.map((c) => `${c.nombre} ${pct(c.costeCent)} %`).join(', ')}`}>
+            {filas.map((c) => <i key={c.nombre} style={{ flex: `${c.costeCent} 1 0`, background: c.color }} />)}
           </div>
-          <ul className="ini-leyenda">
+          <ul className="ui-reparto ini-leyenda">
             {filas.map((c) => (
               <li key={c.nombre}>
                 <Link href={c.id ? hrefCategoria(c.id) : hrefGastos}>

@@ -1,4 +1,4 @@
-// Botones del panel. Principal: marrón con texto blanco. Secundario: blanco con borde.
+// Botones del panel. Principal: marrón con texto blanco. Secundario: blanco con borde fino.
 //   <Boton href="/admin/anadir" icono="mas">Añadir</Boton>
 //   <Boton variante="secundario" onClick={…}>Exportar CSV</Boton>
 //   <BotonIcono icono="x" etiqueta="Cerrar" onClick={…} />
@@ -38,7 +38,7 @@ export function BotonIcono({ icono, etiqueta, href, externo = false, className =
   return <button type="button" className={cl} aria-label={etiqueta} title={etiqueta} {...resto}><Icono nombre={icono} /></button>
 }
 
-// Enlace con flecha («Ver todos ›»)
+// Enlace pequeño con flecha («Finanzas ↗», «Ver todos ↗»)
 export function EnlaceFlecha({ href, children, className = '' }) {
-  return <Link href={href} className={`ui-enlace-flecha${className ? ` ${className}` : ''}`}>{children}<Icono nombre="der" /></Link>
+  return <Link href={href} className={`ui-enlace-flecha${className ? ` ${className}` : ''}`}>{children}<Icono nombre="flecha" /></Link>
 }

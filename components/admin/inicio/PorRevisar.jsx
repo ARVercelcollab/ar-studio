@@ -1,30 +1,16 @@
-// «Por revisar» del Inicio, como en AR Academy: un botón pequeño en la cabecera con lo que hay que
-// mirar (cobros pendientes, miembros por resolver y avisos). Al pulsarlo se abre la lista y cada
-// fila lleva a su ficha. Lo urgente va primero y pone el punto en rojo.
+// «Por revisar» del Inicio, como en la plataforma: una caja con lo que hay que mirar (cobros
+// pendientes, miembros por resolver y avisos). Cada fila lleva a su ficha. Lo urgente va primero
+// con el punto en rojo. Si hay muchas, se enseñan cinco y el resto con «Ver todo».
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useEuros } from '../graficas'
+import { Tarjeta, Vacio, Icono } from '../ui'
+
+const VISIBLES = 5
 
 export default function PorRevisar({ porCobrar, porResolver, avisos = [] }) {
   const e = useEuros()
-  const [abierto, setAbierto] = useState(false)
-  const caja = useRef(null)
-
-  useEffect(() => {
-    if (!abierto) return
-    const fuera = (ev) => {
-      if (caja.current && !caja.current.contains(ev.target)) setAbierto(false)
-    }
-    const tecla = (ev) => {
-      if (ev.key === 'Escape') setAbierto(false)
-    }
-    document.addEventListener('mousedown', fuera)
-    document.addEventListener('keydown', tecla)
-    return () => {
-      document.removeEventListener('mousedown', fuera)
-      document.removeEventListener('keydown', tecla)
-    }
-  }, [abierto])
+  const [todas, setTodas] = useState(false)
 
   const filas = [
     ...(porCobrar?.items || []).map((x) => ({
@@ -39,41 +25,40 @@ export default function PorRevisar({ porCobrar, porResolver, avisos = [] }) {
   ].sort((a, b) => Number(b.urgente) - Number(a.urgente))
 
   const n = filas.length
-  const urgentes = filas.filter((f) => f.urgente).length
-  const tono = !n ? 'bien' : urgentes ? 'mal' : 'aviso'
+  const visibles = todas ? filas : filas.slice(0, VISIBLES)
 
   return (
-    <div className="ini-revisar" ref={caja}>
-      <button
-        type="button" className="ini-revisar__boton" aria-expanded={abierto} aria-controls="ini-revisar-lista"
-        onClick={() => setAbierto((v) => !v)} disabled={!n}
-      >
-        <span className={`ini-revisar__punto ini-revisar__punto--${tono}`} aria-hidden="true" />
-        {n ? <span>Por revisar: <strong>{n === 1 ? '1 cosa' : `${n} cosas`}</strong></span> : <span>Nada por revisar</span>}
-      </button>
-      {abierto && n > 0 && (
-        <div className="ini-revisar__panel" id="ini-revisar-lista">
-          <ul>
-            {filas.map((f) => {
+    <Tarjeta titulo="Por revisar" acciones={n > 0 ? <span className="ui-contador" aria-label={`${n} ${n === 1 ? 'cosa' : 'cosas'}`}>{n}</span> : null} className="ini-revisar">
+      {n === 0 ? (
+        <Vacio compacto icono="ok" tono="bien" texto="Nada por revisar. Todo en orden." />
+      ) : (
+        <>
+          <ul className="ui-filas ini-revisar__lista">
+            {visibles.map((f) => {
               const dentro = (
                 <>
-                  <span className={`ini-revisar__punto ini-revisar__punto--${f.urgente ? 'mal' : 'aviso'}`} aria-hidden="true" />
+                  <span className={`ui-punto ini-revisar__punto ini-revisar__punto--${f.urgente ? 'mal' : 'aviso'}`} aria-hidden="true" />
                   <span className="ini-revisar__texto">
-                    <b>{f.titulo}</b>
-                    <span>{f.detalle}</span>
+                    <strong>{f.titulo}{f.importe ? <span className="ini-revisar__importe"> · {f.importe}</span> : null}</strong>
+                    <span className="ui-filas__sub">{f.detalle}</span>
                   </span>
-                  {f.importe ? <span className="ini-revisar__importe">{f.importe}</span> : <span />}
+                  {f.enlace ? <Icono nombre="der" /> : <span />}
                 </>
               )
               return (
                 <li key={f.clave}>
-                  {f.enlace ? <Link href={f.enlace} onClick={() => setAbierto(false)}>{dentro}</Link> : <div>{dentro}</div>}
+                  {f.enlace ? <Link href={f.enlace} className="ini-revisar__fila">{dentro}</Link> : <div className="ini-revisar__fila">{dentro}</div>}
                 </li>
               )
             })}
           </ul>
-        </div>
+          {n > VISIBLES && (
+            <button type="button" className="ui-boton ui-boton--texto ui-boton--peq ini-revisar__mas" onClick={() => setTodas(!todas)} aria-expanded={todas}>
+              {todas ? 'Ver menos' : `Ver todo (${n})`}
+            </button>
+          )}
+        </>
       )}
-    </div>
+    </Tarjeta>
   )
 }

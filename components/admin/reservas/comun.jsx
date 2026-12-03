@@ -1,7 +1,6 @@
 // Piezas de la sección Reservas (Calendario, Lista, Clientes y la ficha de una reserva)
 import Link from 'next/link'
 import { Boton, Etiqueta } from '../ui'
-import VistasReservas from './VistasReservas'
 
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -67,13 +66,13 @@ export function EtiquetasCliente({ c, enlazar = false }) {
   )
 }
 
-// Acciones de la cabecera: el conmutador de vistas y «Añadir reserva»
+// Acciones de la cabecera: lo que pida cada vista (la semana, «Hoy») y «Nueva reserva».
+// Calendario | Lista | Clientes van en las pestañas de debajo del título (Panel grupo="reservas").
 export function AccionesReservas({ antes = null }) {
   return (
     <>
       {antes}
-      <VistasReservas />
-      <Boton href="/admin/anadir?tipo=reserva" icono="mas">Añadir reserva</Boton>
+      <Boton href="/admin/anadir?tipo=reserva" icono="mas">Nueva reserva</Boton>
     </>
   )
 }

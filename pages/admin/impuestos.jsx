@@ -3,7 +3,7 @@
 // que presente la gestoría.
 import { useState } from 'react'
 import Panel from '../../components/admin/Panel'
-import { SelectorFlechas, Tarjeta, Aviso, Conmutador, Tabla, Celda, Vacio, Punto } from '../../components/admin/ui'
+import { SelectorFlechas, Tarjeta, Aviso, Conmutador, Tabla, Celda, Vacio, Punto, colorPanel } from '../../components/admin/ui'
 import { EtiquetaFactura, FichaMovimiento, ExportarCsv, Importe, fechaCorta, eur, eurRedondo } from '../../components/admin/movimientos/comun'
 import { redirigirSiNoAdmin } from '../../lib/admin/auth'
 import { ocultoEnCookie } from '../../components/admin/ui/Importes'
@@ -51,6 +51,7 @@ export default function Impuestos({ i, oculto }) {
   return (
     <Panel
       titulo="Impuestos"
+      grupo="finanzas"
       sub="El IVA del trimestre, para saber cuánto apartar."
       ocultoInicial={oculto}
       clase="mov"
@@ -92,7 +93,7 @@ export default function Impuestos({ i, oculto }) {
                 <>
                   {totalBarra > 0 && (
                     <div className="imp-medidor" aria-hidden="true">
-                      {conBarra.map((x) => <i key={x.clase} style={{ width: `${(100 * x.baseCent) / totalBarra}%`, background: x.color }} />)}
+                      {conBarra.map((x) => <i key={x.clase} style={{ width: `${(100 * x.baseCent) / totalBarra}%`, background: colorPanel(x.color) }} />)}
                     </div>
                   )}
                   <ul className="imp-leyenda">

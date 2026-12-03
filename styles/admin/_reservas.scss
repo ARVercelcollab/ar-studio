@@ -51,56 +51,67 @@
   }
 
   // ---------- Calendario ----------
-  .rsv-barra {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 18px;
-    margin-bottom: 12px;
-  }
-
-  .rsv-barra__semana {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
+  // Chips de la semana (cuántas hay de cada tipo)
   .rsv-leyenda {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
-    color: var(--texto-2);
-    font-size: 0.8125rem;
-
-    span {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
+    gap: 6px;
+    margin-bottom: 12px;
   }
 
   .rsv-muestra {
     display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    border-left: 3px solid var(--g-teal);
-    background: #E8F2EF;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--marron);
 
     &--plan {
-      border-left-color: var(--marron);
-      background: var(--marron-suave);
+      background: var(--arena);
     }
 
     &--sinpagar {
-      border-left-color: #C48A2C;
-      background: var(--aviso-fondo);
+      background: var(--aviso);
+    }
+
+    &--revisar {
+      background: var(--mal);
     }
 
     &--bloqueo {
-      border-left-color: var(--g-gris);
-      background: repeating-linear-gradient(135deg, #F3EFEA 0 3px, #E2DBD2 3px 6px);
+      background: var(--texto-3);
+    }
+  }
+
+  // Puntos del resumen de la semana
+  .rsv-punto--horas { background: var(--marron); }
+  .rsv-punto--plan { background: var(--arena); }
+  .rsv-punto--sinpagar { background: var(--aviso); }
+  .rsv-punto--revisar { background: var(--mal); }
+  .rsv-punto--bloqueo { background: var(--texto-3); }
+
+  // La semana y la columna de al lado
+  .rsv-cal {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .rsv-cal__principal {
+    min-width: 0;
+  }
+
+  .rsv-cal__lado {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  @media (min-width: $grande-min) {
+    .rsv-cal {
+      grid-template-columns: minmax(0, 3fr) minmax(280px, 1.25fr);
     }
   }
 
@@ -114,19 +125,26 @@
       background: var(--superficie);
       border: 1px solid var(--linea);
       border-radius: var(--radio);
+      box-shadow: var(--sombra);
       overflow: hidden;
     }
 
-    .rsv-movil {
+    .ui-tarjeta.rsv-movil {
+      display: none;
+    }
+  }
+
+  @media (max-width: $movil-max) {
+    .rsv-hoy {
       display: none;
     }
   }
 
   .rsv-semana__cab {
     display: grid;
-    grid-template-columns: 54px repeat(7, minmax(0, 1fr));
+    grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+    height: 38px;
     border-bottom: 1px solid var(--linea);
-    background: var(--superficie-2);
   }
 
   .rsv-semana__esquina {
@@ -135,44 +153,50 @@
 
   .rsv-semana__dia {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    padding: 9px 6px 8px;
-    border-left: 1px solid var(--linea);
+    justify-content: center;
+    gap: 0 6px;
+    padding: 0 4px;
+    border-left: 1px solid var(--linea-2);
     color: var(--texto-2);
-    font-size: 0.8125rem;
-    line-height: 1.25;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.1;
 
     b {
-      color: var(--texto);
-      font-size: 1.0625rem;
-      font-weight: 500;
+      color: var(--tinta);
+      font: 600 13px var(--fuente);
+      font-variant-numeric: tabular-nums;
     }
 
     small {
+      flex-basis: 100%;
       color: var(--aviso);
-      font-size: 0.6875rem;
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
     }
 
     &.es-festivo {
       background: var(--aviso-fondo);
     }
 
-    &.es-hoy {
+    &.es-hoy b {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
       background: var(--marron);
-      color: rgba(255, 255, 255, 0.85);
-
-      b,
-      small {
-        color: #fff;
-      }
+      color: #fff;
     }
   }
 
   .rsv-semana__cuerpo {
     position: relative;
     display: grid;
-    grid-template-columns: 54px repeat(7, minmax(0, 1fr));
+    grid-template-columns: 52px repeat(7, minmax(0, 1fr));
     height: calc(var(--alto-hora) * var(--horas) + 8px);
     padding-top: 8px;
   }
@@ -185,7 +209,7 @@
       height: var(--alto-hora);
       padding-right: 8px;
       color: var(--texto-3);
-      font-size: 0.6875rem;
+      font-size: 10.5px;
       text-align: right;
       transform: translateY(-7px);
       font-variant-numeric: tabular-nums;
@@ -194,30 +218,31 @@
 
   .rsv-semana__col {
     position: relative;
-    border-left: 1px solid var(--linea);
+    border-left: 1px solid var(--linea-2);
     // Una raya por hora (un degradado del alto de una hora que se repite hacia abajo)
-    background-image: linear-gradient(to bottom, var(--linea) 0, var(--linea) 1px, transparent 1px);
+    background-image: linear-gradient(to bottom, var(--linea-2) 0, var(--linea-2) 1px, transparent 1px);
     background-size: 100% var(--alto-hora);
     background-repeat: repeat-y;
 
     &.es-hoy {
-      background-color: #FDFAF6;
+      background-color: #fcfaf7;
     }
   }
 
   .rsv-evento {
     position: absolute;
-    left: 4px;
-    right: 4px;
+    left: 3px;
+    right: 3px;
+    z-index: 1;
     display: block;
     overflow: hidden;
-    padding: 5px 8px;
-    border-left: 3px solid var(--g-teal);
-    border-radius: 7px;
-    background: #E8F2EF;
-    color: #1F574B;
-    font-size: 0.75rem;
-    line-height: 1.3;
+    padding: 4px 7px;
+    border-left: 3px solid var(--marron);
+    border-radius: 5px;
+    background: var(--beige-3);
+    color: var(--texto-2);
+    font-size: 11px;
+    line-height: 1.25;
     text-decoration: none;
     transition: filter 0.12s;
 
@@ -225,79 +250,74 @@
       filter: brightness(0.97);
     }
 
-    b {
+    strong {
       display: block;
-      font-weight: 500;
-      white-space: nowrap;
       overflow: hidden;
+      color: var(--tinta);
+      font-size: 11.5px;
+      font-weight: 600;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     span {
       display: block;
-      opacity: 0.9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: var(--texto-2);
     }
 
     &--plan {
-      border-left-color: var(--marron);
-      background: var(--marron-suave);
-      color: var(--marron);
+      border-left-color: var(--arena);
+      background: #f8f3ed;
     }
 
     &--sinpagar {
-      border-left-color: #C48A2C;
+      border-left: 3px dashed var(--aviso);
       background: var(--aviso-fondo);
-      color: #6B4500;
     }
 
     &--revisar {
       border-left-color: var(--mal);
       background: var(--mal-fondo);
-      color: #7A1A12;
     }
 
     &--bloqueo {
-      border-left-color: var(--g-gris);
-      background: repeating-linear-gradient(135deg, #F3EFEA 0 6px, #EAE4DC 6px 12px);
-      color: var(--texto-2);
+      border-left-color: var(--texto-3);
+      background: var(--superficie-2);
     }
   }
 
-  // Móvil: tira de días y lista del día
+  // Móvil: tira de días (dentro de la caja) y la lista del día
   .rsv-dias {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 12px;
+    display: flex;
+    gap: 6px;
+    margin: 0 -2px 14px;
+    padding: 0 2px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
 
     button {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      display: grid;
+      flex: 1 0 44px;
+      place-items: center;
       gap: 1px;
-      min-height: 58px;
-      padding: 6px 0;
+      min-width: 44px;
+      padding: 6px 0 5px;
       border: 1px solid var(--linea);
-      border-radius: 10px;
+      border-radius: var(--radio-s);
       background: var(--superficie);
-      color: var(--texto-2);
-      font-family: var(--fuente);
-      font-size: 0.75rem;
+      color: var(--texto-3);
+      font: 500 10.5px var(--fuente);
       cursor: pointer;
 
       b {
-        color: var(--texto);
-        font-size: 1rem;
-        font-weight: 500;
+        color: var(--tinta);
+        font: 600 15px var(--fuente);
       }
 
       &[aria-pressed='true'] {
         background: var(--marron);
         border-color: var(--marron);
-        color: rgba(255, 255, 255, 0.85);
+        color: rgba(255, 255, 255, 0.8);
 
         b {
           color: #fff;
@@ -312,69 +332,46 @@
 
   .rsv-dias__punto,
   .rsv-dias__vacio {
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
   }
 
   .rsv-dias__punto {
-    background: var(--marron);
+    background: var(--arena);
   }
 
-  .rsv-dia-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .rsv-fila-evento {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 10px;
+  .rsv-movil__cab {
     align-items: center;
-    padding: 12px 14px;
-    border: 1px solid var(--linea);
-    border-left: 3px solid var(--g-teal);
-    border-radius: 10px;
-    background: var(--superficie);
-    color: var(--texto);
-    text-decoration: none;
-
-    b {
-      display: block;
-      font-weight: 500;
-    }
-
-    .ui-t3 {
-      display: block;
-      font-size: 0.8125rem;
-    }
-
-    &--plan {
-      border-left-color: var(--marron);
-    }
-
-    &--sinpagar {
-      border-left-color: #C48A2C;
-    }
-
-    &--revisar {
-      border-left-color: var(--mal);
-    }
-
-    &--bloqueo {
-      border-left-color: var(--g-gris);
-      background: var(--superficie-2);
-    }
   }
 
-  .rsv-fila-evento__hora {
-    color: var(--texto-2);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
+  // Filas de un día (hoy y móvil)
+  .rsv-filas-dia__quien {
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.rsv-filas-dia__quien:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .rsv-filas-dia > li > .ui-etiqueta {
+    justify-self: end;
+  }
+
+  // Resumen de la semana
+  .rsv-resumen > li {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+
+    > b {
+      color: var(--tinta);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
   }
 
   // ---------- Lista ----------

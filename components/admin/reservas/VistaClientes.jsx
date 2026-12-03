@@ -56,7 +56,7 @@ export default function VistaClientes({ clientes, ficha, hoy, anio, inicial }) {
   }
 
   return (
-    <Panel titulo="Reservas" sub="Cada persona que ha reservado en el estudio, con todas sus reservas." acciones={<AccionesReservas />} clase="adm-reservas">
+    <Panel titulo="Reservas" grupo="reservas" sub="Cada persona que ha reservado en el estudio, con todas sus reservas." acciones={<AccionesReservas />} clase="adm-reservas">
       <Totales items={[
         { nombre: 'Clientes', valor: String(cifras.clientes) },
         { nombre: 'Nuevos este mes', valor: String(cifras.nuevosMes) },

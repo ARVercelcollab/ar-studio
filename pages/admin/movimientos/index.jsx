@@ -134,6 +134,7 @@ export default function Movimientos({ periodo, hoy, d, meses, inicial, ok, ocult
   return (
     <Panel
       titulo="Movimientos"
+      grupo="finanzas"
       sub="Todo lo que entra y sale, apunte a apunte. Importes con IVA."
       ocultoInicial={oculto}
       clase="mov"

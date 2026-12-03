@@ -1,16 +1,23 @@
-// Cifra grande con su comparación (las del Inicio: Ingresos, Gastos, Beneficio, Horas reservadas).
-//   <Cifra nombre="Ingresos" valor="5.633 €" delta={{ texto: '2.643 € más que a estas alturas de octubre', tono: 'bien', direccion: 'sube' }} />
+// Cifra grande con su comparación, como las de la plataforma: el nombre arriba (con su estado a la
+// derecha, si lo hay), la cifra, una línea debajo y, si se pide, dos datos pequeños al pie.
+//   <Cifra nombre="Ingresos" valor="5.633 €" delta={{ texto: '2.643 € más que a estas alturas de octubre', tono: 'bien', direccion: 'sube' }}
+//          estado={{ texto: 'Por delante', tono: 'bien' }} mini={[['Con IVA', '6.816 €'], ['Reservas', '19']]} />
 //   <Cifra nombre="Horas reservadas" valor="109 h" sufijo="· 42 % ocupado" href="/admin/reservas" />
-// tono: 'bien' | 'mal' | 'neutro' (colorea la flecha y la cifra del delta) · direccion: 'sube' | 'baja' | null
-// importe: si es true, la cifra se difumina con «Ocultar importes»
+// tono: 'bien' | 'mal' | 'neutro' (colorea la flecha del delta) · direccion: 'sube' | 'baja' | null
+// estado.tono: 'bien' | 'aviso' | 'mal' | 'gris' · importe: si es true, la cifra se difumina con «Ocultar importes»
 import Link from 'next/link'
 import Icono from './Icono'
+import Etiqueta from './Etiqueta'
 
-export default function Cifra({ nombre, valor, sufijo, delta, href, importe = false, destacada = false, className = '' }) {
+export default function Cifra({ nombre, valor, sufijo, delta, estado, mini, href, importe = false, destacada = false, className = '' }) {
   const cl = ['ui-cifra', destacada ? 'ui-cifra--destacada' : '', className].filter(Boolean).join(' ')
+  const filasMini = (mini || []).filter(Boolean)
   const cuerpo = (
     <>
-      <p className="ui-cifra__nombre">{nombre}</p>
+      <div className="ui-cifra__cab">
+        <p className="ui-cifra__nombre">{nombre}</p>
+        {estado && <Etiqueta tono={estado.tono || 'gris'} punto>{estado.texto}</Etiqueta>}
+      </div>
       <p className="ui-cifra__valor">
         <span className={importe ? 'ui-imp' : ''}>{valor}</span>
         {sufijo && <small> {sufijo}</small>}
@@ -20,6 +27,16 @@ export default function Cifra({ nombre, valor, sufijo, delta, href, importe = fa
           {delta.direccion && <Icono nombre={delta.direccion === 'baja' ? 'baja' : 'sube'} />}
           <span>{delta.texto}</span>
         </p>
+      )}
+      {filasMini.length > 0 && (
+        <>
+          <span className="ui-cifra__hueco" aria-hidden="true" />
+          <dl className="ui-cifra__mini">
+            {filasMini.map(([k, v, s]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}{s && <small> {s}</small>}</dd></div>
+            ))}
+          </dl>
+        </>
       )}
     </>
   )
