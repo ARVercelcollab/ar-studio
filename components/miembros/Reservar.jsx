@@ -7,7 +7,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { pedirJson, irAlTpv } from '../../lib/reservas/navegador'
 import { fechaMadrid, diaSemana, nombreMes } from '../../lib/reservas/tiempo'
-import { h, euros, horaFin, fechaLarga, capital, partesSesion, diaCorto, WHATSAPP } from './formato'
+import { h, euros, horaFin, fechaLarga, fechaCorta, capital, partesSesion, diaCorto, WHATSAPP } from './formato'
+import Marco, { useRutas } from './Marco'
+import { Icono } from './Iconos'
 import { deReservar } from './datos'
 
 const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
@@ -43,12 +45,12 @@ function mapaDias(r) {
 function Lista({ items, tono }) {
   if (!items?.length) return null
   return (
-    <ul className={`mbr-mensajes mbr-mensajes--${tono}`}>
+    <ul className={`mb-mensajes mb-mensajes--${tono}`}>
       {items.map((x, i) => (
         <li key={`${x.codigo || ''}${i}`}>
           {x.texto || x}
           {/* Otra sesión suya esperando el pago: enlace para ir a ella en su área */}
-          {x.codigo === 'retenida' && x.sesion && <> <Link className="mbr-enlace" href={`/miembros#sesion-${encodeURIComponent(x.sesion)}`}>Ir a esa sesión</Link></>}
+          {x.codigo === 'retenida' && x.sesion && <> <Link className="ed-enl-s" href={`/miembros#sesion-${encodeURIComponent(x.sesion)}`}>Ir a esa sesión</Link></>}
         </li>
       ))}
     </ul>
@@ -56,28 +58,29 @@ function Lista({ items, tono }) {
 }
 
 function Hecho({ hecho, cambiando, onOtra }) {
+  const rutas = useRutas()
   return (
-    <main className="mbr">
-      <section className="mbr-tarjeta mbr-hecho" aria-live="polite">
-        <p className="mbr-hecho__marca" aria-hidden="true">✓</p>
-        <h1>{cambiando ? 'Sesión cambiada' : 'Sesión reservada'}</h1>
-        <p className="mbr-hecho__cuando">{capital(fechaLarga(hecho.fecha))}<br />de {hecho.desde} a {hecho.hasta}</p>
-        {hecho.restantes != null && (Number(hecho.restantes) > 0
-          ? <p>Te quedan <strong>{h(hecho.restantes)}</strong> de tu plan este mes.</p>
-          : <p>Con esta, ya tienes reservadas todas las horas de tu plan de este mes.</p>)}
-        <p className="mbr-nota">Te hemos mandado la confirmación por correo{hecho.codigo ? ` (${hecho.codigo})` : ''}.</p>
-        <div className="mbr-fila mbr-fila--centro">
-          <Link className="mbr-boton" href="/miembros">Volver a mi área</Link>
-          {!cambiando && <button type="button" className="mbr-boton mbr-boton--claro" onClick={onOtra}>Reservar otra</button>}
-        </div>
-      </section>
-    </main>
+    <section className="ed-fin mb-hecho" aria-live="polite">
+      <p className="ed-fin__check" aria-hidden="true"><Icono n="ok" /></p>
+      <p className="ed-ante">{capital(fechaLarga(hecho.fecha))} · de {hecho.desde} a {hecho.hasta}</p>
+      <h1 className="ed-t1">{cambiando ? <>Sesión <b>cambiada</b></> : <>Sesión <b>reservada</b></>}</h1>
+      {hecho.restantes != null && (Number(hecho.restantes) > 0
+        ? <p className="mb-hecho__txt">Te quedan <strong>{h(hecho.restantes)}</strong> de tu plan este mes.</p>
+        : <p className="mb-hecho__txt">Con esta, ya tienes reservadas todas las horas de tu plan de este mes.</p>)}
+      <p className="ed-nota">Te hemos mandado la confirmación por correo{hecho.codigo ? ` (${hecho.codigo})` : ''}.</p>
+      <div className="mb-hecho__acciones">
+        <Link className="ed-btn ed-btn--p ed-btn--sin ed-btn--grande" href={rutas.inicio}>Volver a mi área</Link>
+        {!cambiando && <button type="button" className="ed-btn ed-btn--s ed-btn--grande" onClick={onOtra}>Reservar otra</button>}
+      </div>
+    </section>
   )
 }
 
 export default function Reservar(props) {
   const api = props.api || API_MIEMBROS
-  const { duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar } = deReservar(props)
+  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar } = deReservar(props)
+  const rutas = useRutas()
+  const plan = planNombre ? `Plan ${planNombre}` : 'Tu plan'
   const original = cambiando ? partesSesion(cambiando) : null
   const [horas, setHoras] = useState(horasIniciales)
   const [mes, setMes] = useState(() => (primerDia || fechaMadrid(new Date())).slice(0, 7))
@@ -224,60 +227,78 @@ export default function Reservar(props) {
     router.replace(router.asPath, undefined, { scroll: true })
   }
 
-  if (hecho) return <Hecho hecho={hecho} cambiando={Boolean(cambiando)} onOtra={otra} />
+  const marco = (hijos) => <Marco activo="reservar" nombre={props.nombre} plan={plan}>{hijos}</Marco>
+  if (hecho) return marco(<Hecho hecho={hecho} cambiando={Boolean(cambiando)} onOtra={otra} />)
 
-  const titulo = cambiando ? 'Cambiar la sesión' : 'Reservar sesión'
+  // Lo de arriba: lo que le queda del mes (o la sesión que cambia) y su franja
+  const actual = periodos[0] || null
+  const franja = franjaDesde && franjaHasta ? `de lunes a viernes, de ${franjaDesde} a ${franjaHasta}` : null
+  const ante = cambiando
+    ? `Ahora: ${capital(fechaLarga(original.fecha))}, de ${original.desde} a ${original.hasta}`
+    : [actual ? `Te quedan ${h(actual.restantes)}${actual.ultimoDia ? ` hasta el ${fechaCorta(actual.ultimoDia)}` : ''}` : null, franja].filter(Boolean).join(' · ')
+  const cabecera = (
+    <header className="ed-cab mb-cab">
+      <div>
+        {ante && <p className="ed-ante">{ante}</p>}
+        <h1 className="ed-t1">{cambiando ? <>Cambia tu <b>sesión</b></> : <>Reserva tu <b>sesión</b></>}</h1>
+      </div>
+      <Link className="ed-enl mb-cab__volver" href={rutas.inicio}><Icono n="izq" /> Mi área</Link>
+    </header>
+  )
+
   if (!puede) {
-    return (
-      <main className="mbr">
-        <Link className="mbr-volver" href="/miembros">‹ Mi área</Link>
-        <h1 className="mbr-titulo">{titulo}</h1>
-        <p className="mbr-aviso mbr-aviso--aviso">{motivoNoReservar || 'Ahora mismo no puedes reservar desde aquí.'}</p>
-        <p className="mbr-nota">Si crees que es un error, escríbenos por <a className="mbr-enlace" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
-      </main>
+    return marco(
+      <>
+        {cabecera}
+        <section className="ed-caja mb-caja mb-noreserva">
+          <p className="ed-aviso ed-aviso--aviso">{motivoNoReservar || 'Ahora mismo no puedes reservar desde aquí.'}</p>
+          <p className="ed-texto">Si crees que es un error, escríbenos por <a className="ed-enl-s" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+        </section>
+      </>
     )
   }
 
-  return (
-    <main className="mbr">
-      <Link className="mbr-volver" href="/miembros">‹ Mi área</Link>
-      <h1 className="mbr-titulo">{titulo}</h1>
-      {cambiando ? (
-        <p className="mbr-intro">Ahora: {capital(fechaLarga(original.fecha))}, de {original.desde} a {original.hasta}. Elige el nuevo día y la hora.</p>
-      ) : (
-        <p className="mbr-intro">
-          {franjaDesde && franjaHasta ? `Tu plan es de lunes a viernes, de ${franjaDesde} a ${franjaHasta}. ` : ''}
-          {antelacionH ? `Se reserva con ${antelacionH} horas de antelación como mínimo.` : 'Los días que ves son los que puedes reservar.'}
-        </p>
-      )}
+  const nPaso = (n) => (duraciones.length > 1 ? n : n - 1)
+  return marco(
+    <>
+      {cabecera}
+      <div className="ed-rejilla ed-rejilla--21 mb-reservar">
+        <section className="ed-caja mb-elegir" aria-labelledby="mb-elegir">
+          <div className="ed-caja__cab">
+            <h2 id="mb-elegir" className="ed-t2">Elige día y hora</h2>
+            <span className="ed-peq ed-muted">{horas ? `Sesión de ${h(horas)}` : ''}</span>
+          </div>
+          <p className="mb-elegir__intro">
+            {cambiando
+              ? 'Elige el nuevo día y la hora.'
+              : <>{franjaDesde && franjaHasta ? `Tu plan es de lunes a viernes, de ${franjaDesde} a ${franjaHasta}. ` : ''}{antelacionH ? `Se reserva con ${antelacionH} horas de antelación como mínimo.` : 'Los días que ves son los que puedes reservar.'}</>}
+          </p>
 
-      <div className="mbr-reservar">
-        <div>
           {duraciones.length > 1 && (
-            <section className="mbr-paso" aria-labelledby="mbr-paso-1">
-              <h2 id="mbr-paso-1"><span className="mbr-paso__num">1</span> ¿Cuántas horas?</h2>
-              <div className="mbr-chips" role="group" aria-label="Duración">
+            <div className="mb-elegir__paso" role="group" aria-labelledby="mb-paso-1">
+              <p id="mb-paso-1" className="ed-rot"><span className="mb-elegir__num">1</span> ¿Cuántas horas?</p>
+              <div className="ed-seg mb-elegir__seg">
                 {duraciones.map((x) => (
-                  <button key={x.horas} type="button" className={`mbr-chip mbr-chip--grande${horas === x.horas ? ' is-activo' : ''}`} aria-pressed={horas === x.horas} onClick={() => elegirDuracion(x.horas)}>{x.texto || h(x.horas)}</button>
+                  <button key={x.horas} type="button" className={horas === x.horas ? 'is-on' : undefined} aria-pressed={horas === x.horas} onClick={() => elegirDuracion(x.horas)}>{x.texto || h(x.horas)}</button>
                 ))}
               </div>
-            </section>
+            </div>
           )}
 
-          <section className={`mbr-paso${horas ? '' : ' is-cerrado'}`} aria-labelledby="mbr-paso-2">
-            <h2 id="mbr-paso-2"><span className="mbr-paso__num">{duraciones.length > 1 ? 2 : 1}</span> Elige el día{duraciones.length === 1 && horas ? <span className="mbr-paso__extra"> · sesión de {h(horas)}</span> : ''}</h2>
-            <div className="mbr-cal">
-              <div className="mbr-cal__mes">
-                <button type="button" aria-label="Mes anterior" disabled={!primerDia || mes <= primerDia.slice(0, 7)} onClick={() => setMes(moverMes(mes, -1))}>‹</button>
+          <div className="mb-elegir__rejilla">
+            <div className={`mb-elegir__paso${horas ? '' : ' is-cerrado'}`} aria-labelledby="mb-paso-2" role="group">
+              <p id="mb-paso-2" className="ed-rot"><span className="mb-elegir__num">{nPaso(2)}</span> Elige el día</p>
+              <div className="ed-cal__mes">
+                <button type="button" aria-label="Mes anterior" disabled={!primerDia || mes <= primerDia.slice(0, 7)} onClick={() => setMes(moverMes(mes, -1))}><Icono n="izq" /></button>
                 <p>{nombreMes(numMes)} {anio}</p>
-                <button type="button" aria-label="Mes siguiente" disabled={!ultimoDia || mes >= ultimoDia.slice(0, 7)} onClick={() => setMes(moverMes(mes, 1))}>›</button>
+                <button type="button" aria-label="Mes siguiente" disabled={!ultimoDia || mes >= ultimoDia.slice(0, 7)} onClick={() => setMes(moverMes(mes, 1))}><Icono n="der" /></button>
               </div>
-              <div className="mbr-cal__semana" aria-hidden="true">{SEMANA.map((s) => <span key={s}>{s}</span>)}</div>
-              <div className="mbr-cal__dias">
+              <div className="ed-cal__semana" aria-hidden="true">{SEMANA.map((s) => <span key={s}>{s}</span>)}</div>
+              <div className="ed-cal__dias">
                 {celdas.map((f, i) => {
                   if (!f) return <span key={`v${i}`} />
                   const n = Number(dias[f] || 0)
-                  const cl = `mbr-cal__dia${n ? ' is-libre' : ''}${fecha === f ? ' is-elegido' : ''}`
+                  const cl = `${n ? 'is-libre' : ''}${fecha === f ? ' is-sel' : ''}`.trim() || undefined
                   return n ? (
                     <button key={f} type="button" className={cl} onClick={() => elegirDia(f)} aria-label={fechaLarga(f)} aria-pressed={fecha === f}>{Number(f.slice(8))}</button>
                   ) : (
@@ -285,65 +306,79 @@ export default function Reservar(props) {
                   )
                 })}
               </div>
-              <p className="mbr-cargando" aria-live="polite">
-                {cargandoDias ? 'Buscando huecos…' : horas && !Object.values(dias).some((n) => Number(n) > 0) ? 'Este mes no queda ningún hueco para ti. Prueba el siguiente.' : ''}
+              <p className="mb-cargando" aria-live="polite">
+                {cargandoDias ? <><span className="ed-giro" aria-hidden="true" />Buscando huecos…</> : horas && !Object.values(dias).some((n) => Number(n) > 0) ? 'Este mes no queda ningún hueco para ti. Prueba el siguiente.' : ''}
               </p>
             </div>
-          </section>
 
-          <section ref={refDia} className={`mbr-paso${fecha ? '' : ' is-cerrado'}`} aria-labelledby="mbr-paso-3">
-            <h2 id="mbr-paso-3"><span className="mbr-paso__num">{duraciones.length > 1 ? 3 : 2}</span> Elige la hora{fecha ? <span className="mbr-paso__extra"> · {fechaLarga(fecha)}</span> : ''}</h2>
-            {fecha && (libres === null ? (
-              <p className="mbr-cargando">Cargando horas…</p>
-            ) : libres.length === 0 ? (
-              <p className="mbr-cargando">Ese día ya no queda hueco de {h(horas)}.</p>
-            ) : (
-              <div className="mbr-horas" role="group" aria-label="Hora de empezar">
-                {libres.map((x) => (
-                  <button key={x} type="button" className={`mbr-hora${hora === x ? ' is-activo' : ''}`} aria-pressed={hora === x} onClick={() => elegirHora(x)}>{x}</button>
-                ))}
-              </div>
-            ))}
-            <p className="mbr-nota">Entre una reserva y otra dejamos 30 minutos para preparar el estudio.</p>
-          </section>
-        </div>
+            <div ref={refDia} className={`mb-elegir__paso${fecha ? '' : ' is-cerrado'}`} aria-labelledby="mb-paso-3" role="group">
+              <p id="mb-paso-3" className="ed-rot"><span className="mb-elegir__num">{nPaso(3)}</span> Elige la hora</p>
+              <p className="mb-elegir__dia">{fecha ? `${capital(fechaLarga(fecha)).replace(/ de \d{4}$/, '')}${horas ? ` · ${h(horas)}` : ''}` : 'Primero, elige un día.'}</p>
+              {fecha && (libres === null ? (
+                <p className="mb-cargando"><span className="ed-giro" aria-hidden="true" />Cargando horas…</p>
+              ) : libres.length === 0 ? (
+                <p className="mb-cargando">Ese día ya no queda hueco de {h(horas)}.</p>
+              ) : (
+                <div className="ed-horas" role="group" aria-label="Hora de empezar">
+                  {libres.map((x) => (
+                    <button key={x} type="button" className={hora === x ? 'is-sel' : undefined} aria-pressed={hora === x} onClick={() => elegirHora(x)}>{x}</button>
+                  ))}
+                </div>
+              ))}
+              <p className="ed-nota">Entre una reserva y otra dejamos 30 minutos para preparar el estudio.</p>
+            </div>
+          </div>
+        </section>
 
-        <aside ref={refResumen} className="mbr-resumen" aria-labelledby="mbr-resumen-titulo">
-          <h2 id="mbr-resumen-titulo">Tu sesión</h2>
-          <dl>
-            <dt>Día</dt>
-            <dd>{fecha ? capital(diaCorto(fecha)) : '—'}</dd>
-            <dt>Hora</dt>
-            <dd>{hora && horas ? `${hora} – ${horaFin(hora, horas)}` : '—'}</dd>
-            <dt>Del plan</dt>
-            <dd>{revision ? h(revision.horasPlan) : '—'}</dd>
-            {extra > 0 && (
-              <>
-                <dt>Aparte</dt>
-                <dd>{h(extra)}{precioExtra ? ` · ${precioExtra}` : ''}</dd>
-              </>
+        <aside className="ed-pila mb-reservar__lado">
+          <section ref={refResumen} className="ed-caja mb-resumen" aria-labelledby="mb-resumen-titulo">
+            <div className="ed-caja__cab">
+              <h2 id="mb-resumen-titulo" className="ed-t2">Tu sesión</h2>
+            </div>
+            <dl className="ed-dl">
+              <div><dt>Día</dt><dd>{fecha ? capital(diaCorto(fecha)) : '—'}</dd></div>
+              <div><dt>Hora</dt><dd>{hora && horas ? `${hora} – ${horaFin(hora, horas)}` : '—'}</dd></div>
+              <div><dt>Del plan</dt><dd>{revision ? h(revision.horasPlan) : '—'}</dd></div>
+              {extra > 0 && <div><dt>Aparte</dt><dd>{h(extra)}{precioExtra ? ` · ${precioExtra}` : ''}</dd></div>}
+              <div><dt>Te quedarán</dt><dd>{hora && revision?.restantesDespues != null ? h(revision.restantesDespues) : '—'}</dd></div>
+            </dl>
+            {revisando && <p className="mb-cargando"><span className="ed-giro" aria-hidden="true" />Comprobando…</p>}
+            <Lista items={errores} tono="mal" />
+            <Lista items={(revision?.notas || []).filter((n) => n.codigo !== 'extra')} tono="info" />
+            {extra > 0 && !errores.length && (
+              <p className="ed-aviso ed-aviso--info mb-resumen__aviso">No te quedan horas del plan para toda la sesión: {h(extra)} van aparte{precioExtra ? ` (${precioExtra}, IVA incluido)` : ''} y se pagan ahora con tarjeta o Bizum. Te guardamos la hora unos minutos mientras pagas.</p>
             )}
-            <dt>Te quedarán</dt>
-            <dd>{hora && revision?.restantesDespues != null ? h(revision.restantesDespues) : '—'}</dd>
-          </dl>
-          {revisando && <p className="mbr-cargando">Comprobando…</p>}
-          <Lista items={errores} tono="mal" />
-          <Lista items={(revision?.notas || []).filter((n) => n.codigo !== 'extra')} tono="info" />
-          {extra > 0 && !errores.length && (
-            <p className="mbr-aviso mbr-aviso--info">No te quedan horas del plan para toda la sesión: {h(extra)} van aparte{precioExtra ? ` (${precioExtra}, IVA incluido)` : ''} y se pagan ahora con tarjeta o Bizum. Te guardamos la hora unos minutos mientras pagas.</p>
+            {error && (
+              <p className="ed-aviso ed-aviso--mal mb-resumen__aviso" role="alert">
+                {error.texto || error}
+                {error.retenida && <> <Link className="ed-enl-s" href={`/miembros#sesion-${encodeURIComponent(error.retenida)}`}>Ir a esa sesión</Link></>}
+              </p>
+            )}
+            <button type="button" className={`ed-btn ed-btn--p ed-btn--grande ed-btn--ancho mb-resumen__boton${extra > 0 && !cambiando ? '' : ' ed-btn--sin'}`} disabled={!listo || enviando} aria-busy={enviando} onClick={confirmar}>
+              {enviando ? (extra > 0 && !cambiando ? 'Abriendo el pago…' : 'Guardando…') : cambiando ? 'Cambiar a esta hora' : extra > 0 ? `Pagar ${precioExtra || ''} y reservar`.replace('  ', ' ') : 'Reservar'}
+            </button>
+            {!hora && <p className="ed-nota mb-resumen__nota">Elige día y hora.</p>}
+          </section>
+
+          {periodos.length > 0 && (
+            <section className="ed-caja mb-caja" aria-labelledby="mb-tushoras">
+              <div className="ed-caja__cab">
+                <h2 id="mb-tushoras" className="ed-t2">Tus horas</h2>
+              </div>
+              <ul className="ed-filas">
+                {periodos.map((p) => (
+                  <li key={p.numero ?? p.texto}>
+                    <div className="ed-filas__txt">
+                      <strong>{capital(p.texto || '')}</strong>
+                      <span className="ed-filas__s">Te quedan {h(p.restantes)} de {h(p.horas)}{p.ultimoDia ? ` · hasta el ${fechaCorta(p.ultimoDia)}` : ''}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          {error && (
-            <p className="mbr-aviso mbr-aviso--mal" role="alert">
-              {error.texto || error}
-              {error.retenida && <> <Link className="mbr-enlace" href={`/miembros#sesion-${encodeURIComponent(error.retenida)}`}>Ir a esa sesión</Link></>}
-            </p>
-          )}
-          <button type="button" className="mbr-boton" disabled={!listo || enviando} aria-busy={enviando} onClick={confirmar}>
-            {enviando ? (extra > 0 && !cambiando ? 'Abriendo el pago…' : 'Guardando…') : cambiando ? 'Cambiar a esta hora' : extra > 0 ? `Pagar ${precioExtra || ''} y reservar`.replace('  ', ' ') : 'Reservar'}
-          </button>
-          {!hora && <p className="mbr-nota mbr-nota--centro">Elige día y hora.</p>}
         </aside>
       </div>
-    </main>
+    </>
   )
 }

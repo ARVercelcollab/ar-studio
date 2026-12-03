@@ -46,11 +46,11 @@ export default function Dialogo({ abierto, titulo, onCerrar, children, acciones 
 
   if (!abierto) return null
   return (
-    <div className="mbr-dialogo" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div className="mbr-dialogo__caja" role="dialog" aria-modal="true" aria-labelledby="mbr-dialogo-titulo" ref={ref}>
-        <h2 id="mbr-dialogo-titulo">{titulo}</h2>
-        <div className="mbr-dialogo__cuerpo">{children}</div>
-        {acciones && <div className="mbr-dialogo__acciones">{acciones}</div>}
+    <div className="mb-dialogo" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
+      <div className="mb-dialogo__caja" role="dialog" aria-modal="true" aria-labelledby="mb-dialogo-titulo" ref={ref}>
+        <h2 id="mb-dialogo-titulo" className="ed-t2 mb-dialogo__titulo">{titulo}</h2>
+        <div className="mb-dialogo__cuerpo">{children}</div>
+        {acciones && <div className="mb-dialogo__acciones">{acciones}</div>}
       </div>
     </div>
   )

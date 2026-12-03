@@ -11,6 +11,8 @@ export const CASOS = {
   fianza: 'Fianza pendiente',
   usada: 'Cancelar cuenta como usada',
   'pago-ko': 'Pago sin completar',
+  pagos: 'Pagos',
+  'pagos-pendiente': 'Pagos con contrato y fianza',
   entrada: 'Entrada (sin sesión)',
   entrar: 'Enlace del correo',
   reservar: 'Reservar',
@@ -43,7 +45,9 @@ function sesion(codigo, fecha, desde, horas, extra = {}) {
   }
 }
 
-export function datosMuestra(caso, hoy) {
+export function datosMuestra(casoPedido, hoy) {
+  // Las páginas de pagos usan los datos de «Normal» y de «Contrato por firmar»
+  const caso = casoPedido === 'pagos' ? 'normal' : casoPedido === 'pagos-pendiente' ? 'contrato' : casoPedido
   const desde = sumarDias(hoy, -9)
   const ultimoDia = sumarDias(hoy, 20)
   const proxima = laborable(sumarDias(hoy, 4))
@@ -84,7 +88,9 @@ export function datosMuestra(caso, hoy) {
     importeTexto: '199 €', estado, estadoTexto: estado === 'pagada' ? `Pagada el ${Number(d.slice(8))} ${MES[Number(d.slice(5, 7)) - 1]}` : 'Sin pagar',
     factura: estado === 'pagada' ? { id: 900 + n, numero: `AR-W-2026-00${30 + n}`, url: '#factura' } : null, enlacePago: null, ...extra,
   })
+  const siguiente = sumarDias(ultimoDia, 1)
   const cuotas = [
+    cuota(4, siguiente, 'proxima', { estadoTexto: `Se cobra sola el ${Number(siguiente.slice(8))} ${MES[Number(siguiente.slice(5, 7)) - 1]}` }),
     cuota(3, desde, caso === 'impago' ? 'pendiente' : 'pagada', caso === 'impago' ? { enlacePago: '/miembros/muestra-local?caso=impago' } : {}),
     cuota(2, sumarDias(desde, -30), 'pagada'),
     cuota(1, sumarDias(desde, -61), 'pagada'),

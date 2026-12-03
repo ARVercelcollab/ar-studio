@@ -77,10 +77,10 @@ export default function Firma({ onCambio, error }) {
   }
 
   return (
-    <div className={`rsv-firma${error ? ' is-error' : ''}`}>
+    <div className={`mb-firma${error ? ' is-error' : ''}`}>
       <canvas
         ref={lienzo}
-        className="rsv-firma__lienzo"
+        className="mb-firma__lienzo"
         aria-label="Recuadro para firmar"
         onPointerDown={empezar}
         onPointerMove={mover}
@@ -88,11 +88,11 @@ export default function Firma({ onCambio, error }) {
         onPointerCancel={terminar}
         onPointerLeave={terminar}
       />
-      <div className="rsv-firma__pie">
+      <div className="mb-firma__pie">
         <span>{vacia ? 'Firma aquí con el dedo o el ratón' : 'Firma lista'}</span>
-        <button type="button" className="rsv-enlace" onClick={borrar}>Borrar</button>
+        <button type="button" className="ed-enl" onClick={borrar}>Borrar</button>
       </div>
-      {error && <span className="rsv__error">{error}</span>}
+      {error && <span className="ed-error">{error}</span>}
     </div>
   )
 }

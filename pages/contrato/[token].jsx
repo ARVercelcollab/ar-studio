@@ -1,25 +1,31 @@
 // Contrato de suscripción de cada miembro (el enlace llega por correo y al volver del pago).
 // Solo funciona con el pago confirmado: antes enseña que se está confirmando el pago.
+// Diseño Editorial (como la maqueta «contrato»): el contrato en su hoja a la izquierda, con la
+// fianza debajo, y a la derecha tus datos, la firma y el botón. En el móvil, uno debajo de otro.
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useEffect, useMemo, useState } from 'react'
 import TextoContrato from '../../components/suscripciones/TextoContrato'
 import Firma from '../../components/suscripciones/Firma'
 import FianzaTransferencia from '../../components/suscripciones/Fianza'
+import Cabecera from '../../components/suscripciones/Cabecera'
 import { contratoSecciones } from '../../lib/suscripciones/contrato'
 import { PLANES, ESTUDIO, formatoEuros } from '../../lib/reservas/config'
 import { textoFechaCorta, fechaMadrid, horaMadrid } from '../../lib/reservas/tiempo'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
 
-function Campo({ etiqueta, error, ancho, children }) {
+function Campo({ etiqueta, error, children }) {
   return (
-    <label className={`rsv__campo${error ? ' is-error' : ''}${ancho ? ' rsv__ancho' : ''}`}>
-      <span>{etiqueta}</span>
+    <label className={`ed-campo${error ? ' is-error' : ''}`}>
+      <span className="ed-campo__etq">{etiqueta}</span>
       {children}
-      {error && <span className="rsv__error">{error}</span>}
+      {error && <span className="ed-error">{error}</span>}
     </label>
   )
 }
+
+// Un campo de texto con su error marcado
+const Entrada = ({ error, ...p }) => <input className="ed-input" aria-invalid={error ? 'true' : undefined} {...p} />
 
 const wa = `https://wa.me/${ESTUDIO.whatsapp}`
 
@@ -53,33 +59,33 @@ function EsperandoPago({ alta, token, pago, soloTarjeta }) {
   if (alta.estado === 'duplicada') {
     return (
       <>
-        <span className="rsv-ficha__estado is-aviso">Ya eres miembro</span>
-        <h1>Ya tienes una suscripción activa</h1>
-        <p className="rsv__intro">Con este correo ya hay una suscripción en marcha, así que no hemos creado otra. Te devolvemos este pago en los próximos días.</p>
-        <p className="rsv__nota">Si querías cambiar de plan o es un error, escríbenos por <a className="rsv-enlace" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+        <span className="ed-estado ed-estado--aviso">Ya eres miembro</span>
+        <h1 className="ed-t1 mb-ficha__t">Ya tienes una suscripción <b>activa</b></h1>
+        <p className="mb-ficha__intro">Con este correo ya hay una suscripción en marcha, así que no hemos creado otra. Te devolvemos este pago en los próximos días.</p>
+        <p className="ed-nota">Si querías cambiar de plan o es un error, escríbenos por <a className="ed-enl-s" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
       </>
     )
   }
   if (fallido) {
     return (
       <>
-        <span className="rsv-ficha__estado is-error">Pago no completado</span>
-        <h1>El pago no se ha completado</h1>
-        <p className="rsv__intro">No se ha cobrado nada. Puedes intentarlo de nuevo {soloTarjeta ? 'con tarjeta (la cuota de cada mes se cobra en ella)' : 'con tarjeta o Bizum'}.</p>
-        {error && <p className="rsv__alerta is-error">{error}</p>}
-        <button type="button" className="rsv__boton" style={{ maxWidth: 320 }} disabled={pagando} onClick={reintentar}>
+        <span className="ed-estado ed-estado--mal">Pago no completado</span>
+        <h1 className="ed-t1 mb-ficha__t">El pago no se ha <b>completado</b></h1>
+        <p className="mb-ficha__intro">No se ha cobrado nada. Puedes intentarlo de nuevo {soloTarjeta ? 'con tarjeta (la cuota de cada mes se cobra en ella)' : 'con tarjeta o Bizum'}.</p>
+        {error && <p className="ed-aviso ed-aviso--mal" role="alert">{error}</p>}
+        <button type="button" className="ed-btn ed-btn--p ed-btn--grande mb-ficha__boton" disabled={pagando} onClick={reintentar} aria-busy={pagando}>
           {pagando ? 'Abriendo el pago…' : `Pagar ${formatoEuros(alta.importeCent)}`}
         </button>
-        <p className="rsv__nota">¿Algún problema? Escríbenos por <a className="rsv-enlace" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+        <p className="ed-nota">¿Algún problema? Escríbenos por <a className="ed-enl-s" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
       </>
     )
   }
   return (
     <>
-      <span className="rsv-ficha__estado is-aviso">Confirmando el pago</span>
-      <h1>Un momento…</h1>
-      <p className="rsv__intro"><span className="rsv__spinner" />Estamos esperando la confirmación del banco. En cuanto llegue, aquí mismo podrás firmar tu contrato.</p>
-      {intentos >= 15 && <p className="rsv__nota">Está tardando más de lo normal. Si has pagado, te llegará un correo con el enlace para firmar. Si no, escríbenos por <a className="rsv-enlace" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
+      <span className="ed-estado ed-estado--aviso">Confirmando el pago</span>
+      <h1 className="ed-t1 mb-ficha__t">Un <b>momento…</b></h1>
+      <p className="mb-ficha__intro"><span className="ed-giro" aria-hidden="true" />Estamos esperando la confirmación del banco. En cuanto llegue, aquí mismo podrás firmar tu contrato.</p>
+      {intentos >= 15 && <p className="ed-nota">Está tardando más de lo normal. Si has pagado, te llegará un correo con el enlace para firmar. Si no, escríbenos por <a className="ed-enl-s" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
     </>
   )
 }
@@ -90,7 +96,12 @@ export default function PaginaContrato(p) {
     return (
       <>
         <Head><title>Tu suscripción | AR Studio</title><meta name="robots" content="noindex, nofollow" /></Head>
-        <main className="rsv rsv-ficha"><EsperandoPago alta={p.alta} token={p.token} pago={p.pago} soloTarjeta={Boolean(p.soloTarjeta)} /></main>
+        <div className="ed mb-suelta">
+          <Cabecera paso={1} />
+          <main className="ed-cuerpo ed-cuerpo--estrecho mb-ficha">
+            <EsperandoPago alta={p.alta} token={p.token} pago={p.pago} soloTarjeta={Boolean(p.soloTarjeta)} />
+          </main>
+        </div>
       </>
     )
   }
@@ -147,90 +158,98 @@ function Contrato({ token, pago, contrato, sus, c, estudio, iban, titular, onFir
   }
 
   const fianzaPendiente = sus.fianzaEstado === 'pendiente' && sus.fianzaCent > 0
+  const fianza = fianzaPendiente && <FianzaTransferencia importeCent={sus.fianzaCent} iban={iban} titular={titular} codigo={sus.codigo} limite={sus.fianzaLimite || null} />
+  const plan = `Plan ${PLANES[sus.plan]?.nombre} · ${formatoEuros(sus.cuotaCent)}/mes`
   return (
     <>
       <Head><title>Tu contrato | AR Studio</title><meta name="robots" content="noindex, nofollow" /></Head>
-      <main className="rsv rsv-ficha" style={{ maxWidth: 760 }}>
+      <div className="ed mb-suelta">
+        <Cabecera paso={firmado ? 3 : 2} />
         {firmado ? (
-          <>
-            <span className="rsv-ficha__estado is-ok">Contrato firmado</span>
-            <h1>Tu contrato está firmado</h1>
-            <p className="rsv__intro">Lo firmaste el {textoFechaCorta(fecha)} a las {horaMadrid(contrato.firmadoEn)}. Te hemos enviado una copia en PDF por correo.</p>
-            <p style={{ margin: '0 0 28px' }}><a className="rsv__boton" style={{ maxWidth: 320 }} href={`/api/suscripciones/contrato-pdf/${token}`} target="_blank" rel="noopener noreferrer">Descargar el contrato (PDF)</a></p>
-          </>
-        ) : (
-          <>
-            {pago === 'ok' && <p className="rsv__alerta is-ok">Pago recibido. ¡Ya eres miembro de AR Studio! Te hemos enviado la factura por correo.</p>}
-            <span className="rsv-ficha__estado is-aviso">Falta firmar</span>
-            <h1>Firma tu contrato</h1>
-            <p className="rsv__intro">Plan {PLANES[sus.plan]?.nombre} · {formatoEuros(sus.cuotaCent)}/mes. Rellena tus datos, lee el contrato y fírmalo abajo.</p>
-          </>
-        )}
-
-        {fianzaPendiente && <FianzaTransferencia importeCent={sus.fianzaCent} iban={iban} titular={titular} codigo={sus.codigo} limite={sus.fianzaLimite || null} />}
-
-        {!firmado && (
-          <section className="rsv__paso">
-            <h2><span className="rsv__num">1</span> Tus datos</h2>
-            <div className="rsv__form">
-              <Campo etiqueta="Nombre" error={errores.nombre}>
-                <input value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="given-name" />
-              </Campo>
-              <Campo etiqueta="Apellidos" error={errores.apellidos}>
-                <input value={d.apellidos} onChange={(e) => cambiar('apellidos', e.target.value)} autoComplete="family-name" />
-              </Campo>
-              <Campo etiqueta="DNI, NIE o pasaporte" error={errores.documento}>
-                <input value={d.documento} onChange={(e) => cambiar('documento', e.target.value)} autoCapitalize="characters" />
-              </Campo>
-              <Campo etiqueta="Teléfono" error={errores.telefono}>
-                <input type="tel" value={d.telefono} onChange={(e) => cambiar('telefono', e.target.value)} autoComplete="tel" />
-              </Campo>
-              <Campo etiqueta="Dirección completa (calle, número, código postal y ciudad)" error={errores.direccion} ancho>
-                <input value={d.direccion} onChange={(e) => cambiar('direccion', e.target.value)} autoComplete="street-address" />
-              </Campo>
-              <label className="rsv__check rsv__ancho">
-                <input type="checkbox" checked={empresa} onChange={(e) => setEmpresa(e.target.checked)} />
-                Quiero las facturas a nombre de una empresa o con otros datos
-              </label>
-              {empresa && (
-                <>
-                  <Campo etiqueta="Nombre o razón social" error={errores.facturaNombre}>
-                    <input value={f.nombre} onChange={(e) => setF((x) => ({ ...x, nombre: e.target.value }))} autoComplete="organization" />
-                  </Campo>
-                  <Campo etiqueta="NIF o CIF" error={errores.facturaNif}>
-                    <input value={f.nif} onChange={(e) => setF((x) => ({ ...x, nif: e.target.value }))} />
-                  </Campo>
-                  <Campo etiqueta="Dirección de facturación" error={errores.facturaDireccion} ancho>
-                    <input value={f.direccion} onChange={(e) => setF((x) => ({ ...x, direccion: e.target.value }))} />
-                  </Campo>
-                </>
-              )}
+          <main className="ed-cuerpo ed-cuerpo--estrecho mb-contrato">
+            <p className="ed-ante">Contrato firmado · {plan}</p>
+            <h1 className="ed-t1">Tu contrato está <b>firmado</b></h1>
+            <p className="mb-ficha__intro">Lo firmaste el {textoFechaCorta(fecha)} a las {horaMadrid(contrato.firmadoEn)}. Te hemos enviado una copia en PDF por correo.</p>
+            <p className="mb-contrato__descargar">
+              <a className="ed-btn ed-btn--p ed-btn--grande" href={`/api/suscripciones/contrato-pdf/${token}`} target="_blank" rel="noopener noreferrer">Descargar el contrato (PDF)</a>
+            </p>
+            <div className="ed-pila">
+              {fianza}
+              <TextoContrato t={t} completo papel />
             </div>
-          </section>
-        )}
+          </main>
+        ) : (
+          <main className="ed-cuerpo mb-contrato">
+            {pago === 'ok' && <p className="ed-aviso ed-aviso--bien mb-contrato__ok" role="status">Pago recibido. ¡Ya eres miembro de AR Studio! Te hemos enviado la factura por correo.</p>}
+            <p className="ed-ante">Paso 3 de 4 · Falta firmar</p>
+            <h1 className="ed-t1">Firma tu <b>contrato</b></h1>
+            <p className="mb-ficha__intro">{plan}. Rellena tus datos, lee el contrato y fírmalo.</p>
 
-        <section className="rsv__paso">
-          {!firmado && <h2><span className="rsv__num">2</span> Lee el contrato</h2>}
-          <TextoContrato t={t} completo={firmado} />
-        </section>
+            <div className="ed-rejilla ed-rejilla--31 mb-contrato__rejilla">
+              <div className="ed-pila">
+                <section aria-labelledby="mb-leer">
+                  <h2 id="mb-leer" className="ed-sr">Lee el contrato</h2>
+                  <TextoContrato t={t} papel />
+                </section>
+                {fianza}
+              </div>
 
-        {!firmado && (
-          <section className="rsv__paso">
-            <h2><span className="rsv__num">3</span> Firma</h2>
-            <Firma onCambio={setFirma} error={errores.firma} />
-            <label className="rsv__check" style={{ marginTop: 16 }}>
-              <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-              <span>He leído el contrato y lo acepto. Firmo con mis datos de arriba.</span>
-            </label>
-            {errores.acepta && <span className="rsv__error">{errores.acepta}</span>}
-            {aviso && <p className="rsv__alerta is-error">{aviso}</p>}
-            <button type="button" className="rsv__boton" style={{ marginTop: 18 }} disabled={enviando} onClick={firmar}>
-              {enviando ? 'Guardando…' : 'Firmar y guardar'}
-            </button>
-            <p className="rsv__seguro">Al firmar te llega el contrato en PDF por correo.</p>
-          </section>
+              <section className="ed-caja mb-firmar" aria-labelledby="mb-firmar">
+                <div className="ed-caja__cab">
+                  <h2 id="mb-firmar" className="ed-t2">Tus datos para el contrato</h2>
+                </div>
+                <div className="ed-campos ed-campos--1">
+                  <Campo etiqueta="Nombre" error={errores.nombre}>
+                    <Entrada error={errores.nombre} value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="given-name" />
+                  </Campo>
+                  <Campo etiqueta="Apellidos" error={errores.apellidos}>
+                    <Entrada error={errores.apellidos} value={d.apellidos} onChange={(e) => cambiar('apellidos', e.target.value)} autoComplete="family-name" />
+                  </Campo>
+                  <Campo etiqueta="DNI, NIE o pasaporte" error={errores.documento}>
+                    <Entrada error={errores.documento} value={d.documento} onChange={(e) => cambiar('documento', e.target.value)} autoCapitalize="characters" />
+                  </Campo>
+                  <Campo etiqueta="Teléfono" error={errores.telefono}>
+                    <Entrada error={errores.telefono} type="tel" value={d.telefono} onChange={(e) => cambiar('telefono', e.target.value)} autoComplete="tel" />
+                  </Campo>
+                  <Campo etiqueta="Dirección completa (calle, número, código postal y ciudad)" error={errores.direccion}>
+                    <Entrada error={errores.direccion} value={d.direccion} onChange={(e) => cambiar('direccion', e.target.value)} autoComplete="street-address" />
+                  </Campo>
+                  <label className="ed-check">
+                    <input type="checkbox" checked={empresa} onChange={(e) => setEmpresa(e.target.checked)} />
+                    <span>Quiero las facturas a nombre de una empresa o con otros datos</span>
+                  </label>
+                  {empresa && (
+                    <>
+                      <Campo etiqueta="Nombre o razón social" error={errores.facturaNombre}>
+                        <Entrada error={errores.facturaNombre} value={f.nombre} onChange={(e) => setF((x) => ({ ...x, nombre: e.target.value }))} autoComplete="organization" />
+                      </Campo>
+                      <Campo etiqueta="NIF o CIF" error={errores.facturaNif}>
+                        <Entrada error={errores.facturaNif} value={f.nif} onChange={(e) => setF((x) => ({ ...x, nif: e.target.value }))} />
+                      </Campo>
+                      <Campo etiqueta="Dirección de facturación" error={errores.facturaDireccion}>
+                        <Entrada error={errores.facturaDireccion} value={f.direccion} onChange={(e) => setF((x) => ({ ...x, direccion: e.target.value }))} />
+                      </Campo>
+                    </>
+                  )}
+                </div>
+
+                <p className="ed-rot mb-firmar__rot">Tu firma</p>
+                <Firma onCambio={setFirma} error={errores.firma} />
+                <label className={`ed-check mb-firmar__acepta${errores.acepta ? ' is-error' : ''}`}>
+                  <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+                  <span>He leído el contrato y lo acepto. Firmo con mis datos de arriba.</span>
+                </label>
+                {errores.acepta && <span className="ed-error">{errores.acepta}</span>}
+                {aviso && <p className="ed-aviso ed-aviso--mal mb-firmar__aviso" role="alert">{aviso}</p>}
+                <button type="button" className="ed-btn ed-btn--p ed-btn--sin ed-btn--grande ed-btn--ancho mb-firmar__boton" disabled={enviando} onClick={firmar} aria-busy={enviando}>
+                  {enviando ? 'Guardando…' : 'Firmar el contrato'}
+                </button>
+                <p className="ed-nota">Al firmar te llega el contrato en PDF por correo.</p>
+              </section>
+            </div>
+          </main>
         )}
-      </main>
+      </div>
     </>
   )
 }

@@ -1,0 +1,1644 @@
+// ============================================================================================
+// EDITORIAL · la base de todo lo que ve el cliente: área de miembros, hazte miembro, contrato,
+// cuota y las páginas públicas de reservar.
+//
+// Es el tema «Editorial» de la plataforma de AR Academy (variante «Galería»: fondo blanco,
+// filetes finos, sin esquinas ni sombras, títulos en Inter Tight mayúscula fina con una parte
+// en negrita, rótulos espaciados) con los colores de AR Studio: donde la academia rellena de
+// negro (el apartado activo, la hora elegida, lo hecho, el plan elegido, la caja de las horas)
+// aquí va el marrón #4b3828. Sale de las maquetas aprobadas: panel-prototipo/plataforma/_fuente
+// (sistema.css, temas.css · .tema-editorial.var-galeria y estudio.css · «Lo que ve el cliente»).
+//
+// USO
+//   @use './editorial';                 emite estas clases (y deja las variables: editorial.$marron…)
+//   <div className="ed"> … </div>       todo va DENTRO de la raíz .ed (no en el mismo elemento)
+//   <LetrasPlataforma />                carga Inter e Inter Tight (components/LetrasPlataforma.jsx)
+//
+// ESPECIFICIDAD (importante)
+//   Todas las reglas van como `:where(.ed) .ed-x`: pesan lo que UNA clase. Este archivo se emite
+//   dos veces (desde miembros.scss y desde reservas.scss) y la copia de miembros.scss se carga
+//   después. Para cambiar algo en una página, usa al menos DOS clases (`.rsv-paso .ed-btn`,
+//   `.ed-btn.rsv-grande`…): así gana siempre, se carguen en el orden que sea. Nunca una sola.
+//
+// CLASES (todas con el prefijo ed-; los estados con is-)
+//   Raíz        .ed                       letra, color y fondo blanco
+//               .ed-sr                    solo para lectores de pantalla
+//               .ed-ic                    icono de trazo (svg 24×24, currentColor), 18 px
+//   Textos      .ed-ante                  antetítulo pequeño y espaciado (encima del título)
+//               .ed-t1                    título grande en mayúsculas finas; su <b> va en negrita
+//               .ed-t2                    título de caja (mayúsculas pequeñas y espaciadas)
+//               .ed-t3                    título de fila
+//               .ed-rot                   rótulo (aún más pequeño, gris)
+//               .ed-peq · .ed-muted · .ed-fuerte · .ed-texto (párrafo de lectura)
+//               .ed-cab                   cabecera de página: ante + t1, con filete negro debajo
+//   Página      .ed-top                   barra de arriba: logo (.ed-top__logo), pasos y ayuda
+//               .ed-pasos                 pasos con número (<li class="is-hecho | is-on"><i>1</i>Texto</li>)
+//               .ed-ayuda                 «¿Dudas? Escríbenos» (icono de WhatsApp)
+//               .ed-cuerpo (--estrecho)   el contenido centrado, con su margen
+//               .ed-pie                   fila de acciones al final (Volver · texto · botón)
+//               .ed-fin                   pantalla de «hecho» centrada (.ed-fin__check)
+//   Cajas       .ed-caja (--s, --0, --plana, --beige)
+//               .ed-caja__cab             cabecera de caja: lo primero a la izquierda, lo último a la derecha
+//               .ed-pegadas (--2, --3)    cajas pegadas con filete negro (cifras, planes); en el móvil,
+//                                         dos por fila (--1m: una por fila)
+//               .ed-rejilla (--2, --3, --21, --31) columnas con hueco; en el móvil, una
+//               .ed-pila                  columna de cajas con hueco
+//   Cifras      .ed-kpi (__rot, __cifra, __sub) · .ed-cifra-xl
+//               .ed-barra                 barra fina; cada <i style="width:…"> es un tramo
+//   Botones     .ed-btn                   base (alto 38, mayúsculas espaciadas)
+//                 --p                     marrón, con ↗ detrás (--sin quita la flecha)
+//                 --s                     transparente con filete negro
+//                 --claro                 beige sobre fondo marrón
+//                 --chico · --grande · --ancho
+//               .ed-enl                   enlace en mayúsculas pequeñas (con icono de flecha)
+//               .ed-enl-s                 enlace subrayado dentro de un texto
+//   Etiquetas   .ed-estado (--bien marrón, --neutro, --aviso, --mal, --beige)
+//               .ed-n                     numerito redondo
+//               .ed-av                    círculo con la inicial (--s, --claro)
+//   Formulario  .ed-campos                rejilla de 2 campos (.ed-ancho = fila entera; --1 una columna)
+//               .ed-campo                 <label class="ed-campo"><span class="ed-campo__etq">…</span><input class="ed-input">…</label>
+//               .ed-input                 input, select o textarea (.is-error)
+//               .ed-error                 texto de error debajo · .ed-nota texto de ayuda debajo
+//               .ed-check                 <label class="ed-check"><input type="checkbox"><span>…</span></label>
+//               .ed-chips / .ed-chip      opciones en fila (.is-on; puede llevar un input radio dentro)
+//               .ed-seg                   botones pegados con filete negro (.is-on)
+//   Listas      .ed-filas                 filas con filete gris (__txt, __s, __dia)
+//               .ed-dl                    pares dato · valor en filas
+//               .ed-tareas                lista con casilla (__bola; li.is-hecha, li.is-cita, li.is-mal)
+//               .ed-total                 total con filete negro encima
+//               .ed-tabla                 tabla sencilla (.ed-r: celda alineada a la derecha)
+//   Avisos      .ed-aviso (--bien, --info, --aviso, --mal) · .ed-aviso__tit · texto suelto, o
+//                 <div>texto</div> + botón (con un <div> dentro se pone en fila)
+//               .ed-fianza                caja beige con los datos de una transferencia (__datos, __copiar)
+//   Reservar    .ed-cal                   calendario (__mes, __semana, __dias; días .is-libre, .is-sel)
+//               .ed-horas                 rejilla de horas (botones .is-sel)
+//   Varios      .ed-giro                  rueda de «cargando»
+//
+// En el móvil (≤ 760 px, $movil) las rejillas van a una columna, el título baja a 34 px y los
+// campos usan 16 px de letra (si no, el iPhone hace zoom al escribir).
+// ============================================================================================
+
+// ---------- Colores y letras ----------
+
+$tinta: #161616;
+$texto: #232323;
+$texto-2: #555555;
+$texto-3: #868686;
+$linea: #dcdcdc;
+$linea-2: #e6e6e6;
+$caja-linea: #e2e2e2;
+$panel-2: #f7f7f7;
+$neutro-bg: #efefef;
+
+$marron: #4b3828;
+$marron-oscuro: #3a2b1e;
+$marron-2: #7a5c44;
+$arena: #b8895f;
+$beige: #d4c4b2;
+$beige-2: #e7dccd;
+$beige-3: #f1e9df;
+$beige-linea: #e0d3c2;
+
+$aviso: #6b5a2e;
+$aviso-bg: #f1ecdf;
+$mal: #9b1c31;
+$mal-bg: #f6e5e8;
+$verde-wa: #1f8f4e;
+
+$letra: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$letra-t: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+$movil: 760px;
+
+@mixin movil {
+  @media (max-width: $movil) {
+    @content;
+  }
+}
+
+// Tick blanco para casillas marcadas
+$tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4 4 9-9'/%3E%3C/svg%3E");
+
+// ---------- Raíz ----------
+
+.ed {
+  --ed-tinta: #{$tinta};
+  --ed-texto: #{$texto};
+  --ed-texto-2: #{$texto-2};
+  --ed-texto-3: #{$texto-3};
+  --ed-linea: #{$linea};
+  --ed-linea-2: #{$linea-2};
+  --ed-marron: #{$marron};
+  --ed-marron-2: #{$marron-2};
+  --ed-arena: #{$arena};
+  --ed-beige: #{$beige};
+  --ed-beige-2: #{$beige-2};
+  --ed-beige-3: #{$beige-3};
+  --ed-mal: #{$mal};
+  --ed-letra: #{$letra};
+  --ed-letra-t: #{$letra-t};
+
+  font-family: $letra;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: $texto;
+  background: #fff;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+// (con .ed delante, no con :where: variables.scss pone `a, button { all: unset }`, que devuelve
+// los enlaces y botones a content-box y pesa más que un :where(.ed) *)
+.ed,
+.ed *,
+.ed *::before,
+.ed *::after {
+  box-sizing: border-box;
+}
+
+:where(.ed) {
+
+  // (la web pone «strong» a 400 y quita la negrita de «b»)
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid $marron;
+    outline-offset: 2px;
+  }
+
+  // ------------------------------------------------------------------ utilidades
+
+  .ed-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ed-ic {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ed-peq {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .ed-muted {
+    color: $texto-3;
+  }
+
+  .ed-fuerte {
+    color: $tinta;
+    font-weight: 600;
+  }
+
+  .ed-texto {
+    font-size: 14px;
+    line-height: 1.6;
+    color: $texto-2;
+
+    b,
+    strong {
+      color: $tinta;
+    }
+  }
+
+  // ------------------------------------------------------------------ textos
+
+  .ed-ante {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $texto-3;
+  }
+
+  .ed-t1 {
+    font-family: $letra-t;
+    font-size: 46px;
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: $tinta;
+    overflow-wrap: break-word;
+
+    b,
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  .ed-t2 {
+    font-family: $letra-t;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $tinta;
+  }
+
+  .ed-t3 {
+    font-family: $letra-t;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $tinta;
+  }
+
+  .ed-rot {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $texto-3;
+  }
+
+  .ed-cab {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid $tinta;
+  }
+
+  // ------------------------------------------------------------------ página suelta (sin menú)
+
+  .ed-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 32px;
+    background: #fff;
+    border-bottom: 1px solid $linea-2;
+  }
+
+  .ed-top__logo {
+    display: inline-flex;
+    color: $marron;
+    flex: none;
+  }
+
+  .ed-pasos {
+    display: flex;
+    gap: 6px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: $texto-3;
+    }
+
+    i {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid $tinta;
+      font: 700 10.5px/1 $letra;
+      font-style: normal;
+      letter-spacing: 0;
+      color: $tinta;
+
+      .ed-ic {
+        width: 11px;
+        height: 11px;
+        stroke-width: 2.8;
+      }
+    }
+
+    .is-hecho {
+      color: $texto-2;
+
+      i {
+        background: $marron;
+        border-color: $marron;
+        color: #fff;
+      }
+    }
+
+    .is-on {
+      color: $tinta;
+
+      i {
+        background: $marron;
+        border-color: $marron;
+        color: #fff;
+      }
+    }
+  }
+
+  .ed-ayuda {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 12.5px;
+    color: $texto-2;
+    white-space: nowrap;
+
+    .ed-ic {
+      width: 16px;
+      height: 16px;
+      color: $verde-wa;
+    }
+
+    &:hover span {
+      color: $tinta;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .ed-pasos + .ed-ayuda {
+    margin-left: 0;
+  }
+
+  .ed-cuerpo {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 32px 56px;
+  }
+
+  .ed-cuerpo--estrecho {
+    max-width: 720px;
+  }
+
+  .ed-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-top: 22px;
+  }
+
+  .ed-fin {
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+
+    .ed-ante {
+      justify-content: center;
+    }
+
+    .ed-t1 {
+      font-size: clamp(36px, 6vw, 64px);
+    }
+  }
+
+  .ed-fin__check {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: $marron;
+    color: #fff;
+
+    .ed-ic {
+      width: 34px;
+      height: 34px;
+      stroke-width: 2.4;
+    }
+  }
+
+  // ------------------------------------------------------------------ cajas y rejillas
+
+  .ed-caja {
+    min-width: 0;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid $caja-linea;
+  }
+
+  .ed-caja--s {
+    padding: 14px 16px;
+  }
+
+  .ed-caja--0 {
+    padding: 0;
+  }
+
+  .ed-caja--plana {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .ed-caja--beige {
+    background: $beige-3;
+    border-color: $beige-3;
+  }
+
+  .ed-caja__cab {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 14px;
+
+    > :last-child:not(:first-child) {
+      margin-left: auto;
+    }
+  }
+
+  .ed-pegadas {
+    display: grid;
+    grid-template-columns: repeat(var(--ed-cols, 3), minmax(0, 1fr));
+    border-top: 1px solid $tinta;
+    border-left: 1px solid $tinta;
+    margin-bottom: 28px;
+
+    > * {
+      min-width: 0;
+      padding: 18px 20px;
+      background: #fff;
+      border: 0;
+      border-right: 1px solid $tinta;
+      border-bottom: 1px solid $tinta;
+    }
+  }
+
+  .ed-pegadas--2 {
+    --ed-cols: 2;
+  }
+
+  .ed-pegadas--3 {
+    --ed-cols: 3;
+  }
+
+  .ed-rejilla {
+    display: grid;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .ed-rejilla--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ed-rejilla--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ed-rejilla--21 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .ed-rejilla--31 {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1.25fr);
+    gap: 24px;
+  }
+
+  .ed-pila {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    align-content: start;
+  }
+
+  // ------------------------------------------------------------------ cifras
+
+  .ed-kpi__rot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ed-kpi__cifra {
+    font-family: $letra-t;
+    font-size: 40px;
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: $tinta;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    small {
+      margin-left: 6px;
+      font: 500 13px $letra;
+      letter-spacing: 0;
+      color: $texto-3;
+    }
+  }
+
+  .ed-kpi__sub {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: $texto-2;
+  }
+
+  .ed-cifra-xl {
+    font-family: $letra-t;
+    font-size: 48px;
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: $tinta;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-barra {
+    display: flex;
+    height: 3px;
+    margin: 14px 0 9px;
+    background: #dddddd;
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: $marron;
+    }
+  }
+
+  // ------------------------------------------------------------------ botones y enlaces
+
+  .ed-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: $neutro-bg;
+    color: $tinta;
+    font-family: $letra;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+
+    .ed-ic {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .ed-btn--p {
+    background: $marron;
+    border-color: $marron;
+    color: #fff;
+
+    &::after {
+      content: '↗';
+      margin-left: 1px;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    &:hover:not(:disabled) {
+      background: $marron-oscuro;
+      border-color: $marron-oscuro;
+    }
+  }
+
+  .ed-btn--sin::after {
+    content: none;
+  }
+
+  .ed-btn--s {
+    background: transparent;
+    border-color: $tinta;
+    color: $tinta;
+
+    &:hover:not(:disabled) {
+      background: $panel-2;
+    }
+  }
+
+  .ed-btn--claro {
+    background: $beige-3;
+    border-color: $beige-3;
+    color: $marron;
+
+    &:hover:not(:disabled) {
+      background: #fff;
+      border-color: #fff;
+    }
+  }
+
+  .ed-btn--chico {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 10.5px;
+  }
+
+  .ed-btn--grande {
+    height: 46px;
+    padding: 0 24px;
+    font-size: 12px;
+  }
+
+  .ed-btn--ancho {
+    width: 100%;
+  }
+
+  .ed-enl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: $tinta;
+    cursor: pointer;
+
+    .ed-ic {
+      width: 14px;
+      height: 14px;
+    }
+
+    &:hover:not(:disabled) {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+
+  .ed-enl-s {
+    color: $tinta;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: $beige;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration-color: $tinta;
+    }
+  }
+
+  // ------------------------------------------------------------------ etiquetas
+
+  .ed-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: $neutro-bg;
+    color: $texto-2;
+  }
+
+  .ed-estado--bien {
+    background: $marron;
+    color: #fff;
+  }
+
+  .ed-estado--neutro {
+    background: $neutro-bg;
+    color: $texto-2;
+  }
+
+  .ed-estado--aviso {
+    background: $aviso-bg;
+    color: $aviso;
+  }
+
+  .ed-estado--mal {
+    background: $mal-bg;
+    color: $mal;
+  }
+
+  .ed-estado--beige {
+    background: $beige-3;
+    color: $marron-2;
+  }
+
+  .ed-n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: $marron;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .ed-av {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: $marron;
+    color: #fff;
+    font: 600 12px/1 $letra-t;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .ed-av--s {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .ed-av--claro {
+    background: $beige-3;
+    color: $marron;
+  }
+
+  // ------------------------------------------------------------------ formularios
+
+  .ed-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+
+    .ed-ancho {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .ed-campos--1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ed-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ed-campo__etq {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $texto-2;
+  }
+
+  .ed-input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid $linea;
+    border-radius: 0;
+    background: #fff;
+    color: $tinta;
+    font-family: $letra;
+    font-size: 14.5px;
+    line-height: 1.3;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &::placeholder {
+      color: $texto-3;
+      opacity: 1;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $marron;
+      box-shadow: 0 0 0 1px $marron;
+    }
+
+    &.is-error,
+    &[aria-invalid='true'] {
+      border-color: $mal;
+    }
+  }
+
+  textarea.ed-input {
+    height: auto;
+    min-height: 96px;
+    padding: 11px 14px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .ed-error {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: $mal;
+  }
+
+  .ed-nota {
+    font-size: 12px;
+    line-height: 1.45;
+    color: $texto-3;
+  }
+
+  .ed-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: $tinta;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      border: 1.5px solid $tinta;
+      border-radius: 0;
+      background: #fff center / 12px no-repeat;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+
+      &:checked {
+        background-color: $marron;
+        background-image: $tick;
+        border-color: $marron;
+      }
+    }
+
+    &.is-error input {
+      border-color: $mal;
+    }
+  }
+
+  .ed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid $tinta;
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    color: $texto-2;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    &:focus-within {
+      outline: 2px solid $marron;
+      outline-offset: 2px;
+    }
+
+    &.is-on {
+      background: $marron;
+      border-color: $marron;
+      color: #fff;
+    }
+  }
+
+  .ed-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid $tinta;
+
+    > button,
+    > a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      min-height: 36px;
+      padding: 8px 14px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: $texto-2;
+      background: #fff;
+
+      &:hover:not(.is-on) {
+        background: $panel-2;
+        color: $tinta;
+      }
+
+      &.is-on {
+        background: $marron;
+        color: #fff;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ listas
+
+  .ed-filas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 12px 0;
+      border-top: 1px solid $linea-2;
+
+      &:first-child {
+        border-top: 0;
+        padding-top: 2px;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+
+      > .ed-ic {
+        width: 16px;
+        height: 16px;
+        color: $texto-3;
+      }
+    }
+
+    strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: $tinta;
+    }
+  }
+
+  .ed-filas__txt {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .ed-filas__s {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: $texto-3;
+  }
+
+  .ed-filas__dia {
+    flex: none;
+    min-width: 64px;
+    font: 500 13.5px/1.3 $letra-t;
+    color: $tinta;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-dl {
+    margin: 0;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px 14px;
+      padding: 9px 0;
+      border-top: 1px solid $linea-2;
+      font-size: 13.5px;
+
+      &:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    dt {
+      color: $texto-3;
+    }
+
+    dd {
+      margin: 0;
+      color: $tinta;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .ed-tareas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 6px 14px;
+      padding: 14px 0;
+      border-top: 1px solid $linea-2;
+
+      &:first-child {
+        border-top: 0;
+        padding-top: 2px;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+
+    strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: $tinta;
+    }
+
+    .ed-filas__s {
+      margin-top: 3px;
+    }
+
+    > li > :last-child:not(:nth-child(2)) {
+      align-self: start;
+      margin-top: 1px;
+    }
+  }
+
+  .ed-tareas__bola {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border: 1.5px solid $tinta;
+    color: #fff;
+
+    .ed-ic {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.6;
+    }
+  }
+
+  .ed-tareas .is-hecha {
+    .ed-tareas__bola {
+      background: $marron;
+      border-color: $marron;
+    }
+
+    strong {
+      color: $texto-3;
+      text-decoration: line-through;
+      font-weight: 500;
+    }
+  }
+
+  .ed-tareas .is-cita .ed-tareas__bola {
+    background: $marron;
+    box-shadow: inset 0 0 0 4px #fff;
+  }
+
+  .ed-tareas .is-mal {
+    .ed-tareas__bola {
+      border-color: $mal;
+      background: $mal;
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
+    strong {
+      color: $mal;
+    }
+  }
+
+  .ed-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 16px 0 14px;
+    padding-top: 14px;
+    border-top: 1px solid $tinta;
+
+    span {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: $texto-2;
+    }
+
+    b,
+    strong {
+      font: 500 26px/1 $letra-t;
+      color: $tinta;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .ed-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+
+    th {
+      padding: 8px 10px;
+      border-bottom: 1px solid $tinta;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: left;
+      color: $texto-3;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid $linea-2;
+      vertical-align: middle;
+      color: $texto;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+
+    .ed-r {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // ------------------------------------------------------------------ avisos
+
+  // Texto suelto (con <strong> o enlaces dentro) o, si lleva acción, <div>texto</div> + botón:
+  // entonces se pone en fila (el texto a la izquierda, el botón a la derecha).
+  .ed-aviso {
+    display: block;
+    padding: 13px 16px;
+    border-left: 3px solid $tinta;
+    background: $panel-2;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: $texto;
+
+    &:has(> div) {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    > div {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    p + p {
+      margin-top: 4px;
+    }
+  }
+
+  .ed-aviso__tit {
+    font-weight: 600;
+    color: $tinta;
+  }
+
+  .ed-aviso--bien {
+    border-left-color: $marron;
+    background: $beige-3;
+  }
+
+  .ed-aviso--info {
+    border-left-color: $beige;
+    background: $panel-2;
+  }
+
+  .ed-aviso--aviso {
+    border-left-color: $arena;
+    background: #f8f3ed;
+  }
+
+  .ed-aviso--mal {
+    border-left-color: $mal;
+    background: $mal-bg;
+
+    .ed-aviso__tit {
+      color: $mal;
+    }
+  }
+
+  .ed-fianza {
+    padding: 22px 24px;
+    background: $beige-3;
+    color: $texto;
+
+    .ed-rot {
+      color: $marron-2;
+    }
+
+    .ed-cifra-xl {
+      margin: 8px 0 12px;
+    }
+  }
+
+  .ed-fianza__datos {
+    display: grid;
+    margin: 14px 0 16px;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid $beige-linea;
+      font-size: 13.5px;
+    }
+
+    dt {
+      color: $marron-2;
+    }
+
+    dd {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px 12px;
+      margin: 0;
+      font-weight: 600;
+      color: $tinta;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+  }
+
+  .ed-fianza__copiar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid $tinta;
+    background: transparent;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $tinta;
+    white-space: nowrap;
+
+    .ed-ic {
+      width: 13px;
+      height: 13px;
+    }
+
+    &:hover {
+      background: #fff;
+    }
+  }
+
+  // ------------------------------------------------------------------ reservar: calendario y horas
+
+  .ed-cal__mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    p {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: $tinta;
+      text-transform: capitalize;
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid $linea;
+      color: $tinta;
+
+      &:hover:not(:disabled) {
+        border-color: $tinta;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+
+      .ed-ic {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .ed-cal__semana,
+  .ed-cal__dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+  }
+
+  .ed-cal__semana span {
+    padding: 4px 0 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: $texto-3;
+  }
+
+  .ed-cal__dias > * {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    font-size: 13px;
+    color: $texto-3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-cal__dias .is-libre {
+    background: $beige-3;
+    color: $tinta;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: $beige-2;
+    }
+  }
+
+  .ed-cal__dias .is-sel,
+  .ed-cal__dias .is-sel:hover {
+    background: $marron;
+    color: #fff;
+  }
+
+  .ed-horas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    > button,
+    > span {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      border: 1px solid $linea;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: $tinta;
+      font-variant-numeric: tabular-nums;
+    }
+
+    > button:hover:not(.is-sel) {
+      border-color: $tinta;
+    }
+
+    .is-sel {
+      background: $marron;
+      border-color: $marron;
+      color: #fff;
+    }
+  }
+
+  // ------------------------------------------------------------------ varios
+
+  .ed-giro {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border: 2px solid $beige-2;
+    border-top-color: $marron;
+    border-radius: 50%;
+    vertical-align: -3px;
+    animation: ed-gira 0.8s linear infinite;
+  }
+
+  // ------------------------------------------------------------------ móvil
+
+  @include movil {
+    .ed-t1 {
+      font-size: 34px;
+    }
+
+    .ed-cab {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+    }
+
+    .ed-top {
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 12px 16px;
+    }
+
+    .ed-pasos {
+      order: 3;
+      width: 100%;
+      margin: 0 -4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      li {
+        padding: 4px 6px;
+        font-size: 10.5px;
+      }
+    }
+
+    .ed-ayuda span {
+      display: none;
+    }
+
+    .ed-pasos + .ed-ayuda {
+      margin-left: auto;
+    }
+
+    .ed-cuerpo {
+      padding: 20px 16px 40px;
+    }
+
+    .ed-pie {
+      flex-direction: column;
+      align-items: stretch;
+
+      .ed-btn {
+        width: 100%;
+      }
+    }
+
+    .ed-rejilla--2,
+    .ed-rejilla--3,
+    .ed-rejilla--21,
+    .ed-rejilla--31,
+    .ed-campos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ed-pegadas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .ed-pegadas--1m {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ed-kpi__cifra {
+      font-size: 34px;
+    }
+
+    // (con menos de 16 px el iPhone hace zoom al escribir)
+    .ed-input {
+      font-size: 16px;
+    }
+
+    .ed-fianza {
+      padding: 20px 18px;
+    }
+  }
+}
+
+@keyframes ed-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}

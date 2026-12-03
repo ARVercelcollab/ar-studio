@@ -4,14 +4,14 @@ import Head from 'next/head'
 import Entrada from '../../components/miembros/Entrada'
 import Area, { avisoDeVuelta } from '../../components/miembros/Area'
 
-export default function Miembros({ area, aviso, avisoEntrada, cerrada = false }) {
+export default function Miembros({ area, aviso, avisoEntrada, cerrada = false, minutosEnlace = null }) {
   return (
     <>
       <Head>
         <title>Área de miembros | AR Studio</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      {area ? <Area {...area} aviso={aviso} /> : <Entrada aviso={avisoEntrada} cerrada={cerrada} />}
+      {area ? <Area {...area} aviso={aviso} /> : <Entrada aviso={avisoEntrada} cerrada={cerrada} minutosEnlace={minutosEnlace} />}
     </>
   )
 }
@@ -24,7 +24,7 @@ export async function getServerSideProps(ctx) {
   // Mientras las reservas propias no estén abiertas, el área tampoco (las rutas dan 503)
   const { areaAbierta } = await import('../../lib/miembros/api')
   if (!areaAbierta()) return { props: { area: null, aviso: null, avisoEntrada: null, cerrada: true } }
-  const { miembroDeLaPeticion } = await import('../../lib/miembros/acceso')
+  const { miembroDeLaPeticion, MINUTOS_ENLACE } = await import('../../lib/miembros/acceso')
   const { datosArea } = await import('../../lib/miembros/area')
   const miembro = await miembroDeLaPeticion(ctx.req)
   const area = miembro ? await datosArea(miembro.email) : null
@@ -32,5 +32,5 @@ export async function getServerSideProps(ctx) {
   const avisoEntrada = miembro && !area
     ? { tono: 'aviso', texto: 'No encontramos un plan activo con tu correo. Si crees que es un error, escríbenos.' }
     : null
-  return { props: { area: aJson(area), aviso: avisoDeVuelta(ctx.query), avisoEntrada } }
+  return { props: { area: aJson(area), aviso: avisoDeVuelta(ctx.query), avisoEntrada, minutosEnlace: MINUTOS_ENLACE } }
 }

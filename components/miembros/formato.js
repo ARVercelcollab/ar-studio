@@ -52,6 +52,20 @@ export function estadoCuota(c) {
 // (pendiente: ya ha empezado el mes y no está pagada)
 const TONO_CUOTA = { pagada: 'bien', sin_cargo: 'gris', anulada: 'gris', devuelta: 'gris', proxima: 'info', pendiente: 'mal', sin_pagar: 'mal', atrasada: 'mal' }
 
+// La etiqueta corta de una cuota (Pagada, Próxima, Sin pagar…) y el tono de su chip
+// (bien, neutro, aviso, mal). El texto largo («Pagada el 7 dic») va debajo, en estadoTexto.
+const CORTO_CUOTA = { ...ESTADOS_CUOTA, pendiente: 'Sin pagar', atrasada: 'Atrasada' }
+const TONO_CORTO = { pagada: 'bien', proxima: 'neutro', pendiente: 'mal', sin_pagar: 'mal', atrasada: 'mal' }
+export function estadoCorto(c) {
+  const clave = c.chip || c.estado
+  if (/^Cobr/.test(c.estadoTexto || '')) return { texto: 'Cobrándose', tono: 'aviso' }
+  return { texto: CORTO_CUOTA[clave] || c.estadoTexto || clave || '', tono: TONO_CORTO[clave] || 'gris' }
+}
+
+// La cuota que dice lo que cuesta el plan: la más reciente que no sea gratis ni anulada
+export const cuotaDelPlan = (cuotas = []) =>
+  cuotas.find((c) => !['sin_cargo', 'anulada', 'devuelta'].includes(c.estado) && (c.importeTexto || Number(c.importeCent) > 0)) || null
+
 // Lista de condiciones (texto con saltos o lista)
 export function lineas(v) {
   if (!v) return []

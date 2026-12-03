@@ -1,12 +1,17 @@
-// Texto del contrato de suscripción (el de contratoSecciones), para la web
-export default function TextoContrato({ t, completo = false }) {
+// Texto del contrato de suscripción (el de contratoSecciones), para la web.
+// papel: como una hoja (diseño Editorial de /contrato/<token>): en una caja con su propio
+// scroll y el botón «Ver el contrato entero» para abrirla del todo. Sin papel, como antes
+// (lo usa también pages/planmensual/contrato.jsx, con los estilos .rsv-contrato).
+import { useState } from 'react'
+
+function Cuerpo({ t, cl }) {
   return (
-    <article className={`rsv-contrato${completo ? ' is-completo' : ''}`}>
-      <h2>{t.titulo}</h2>
-      <p className="rsv-contrato__sub">{t.subtitulo}</p>
-      <p>{t.lugarFecha}</p>
+    <>
+      <h2 className={cl.titulo}>{t.titulo}</h2>
+      <p className={cl.sub}>{t.subtitulo}</p>
+      <p className={cl.lugar}>{t.lugarFecha}</p>
       {t.partes.map((p) => (
-        <div key={p.titulo} className="rsv-contrato__parte">
+        <div key={p.titulo} className={cl.parte}>
           <h3>{p.titulo}</h3>
           {p.texto && <p>{p.texto}</p>}
           {p.lineas && (
@@ -27,6 +32,32 @@ export default function TextoContrato({ t, completo = false }) {
         </section>
       ))}
       <p>{t.cierre}</p>
-    </article>
+    </>
+  )
+}
+
+const CLASES = { titulo: undefined, sub: 'rsv-contrato__sub', lugar: undefined, parte: 'rsv-contrato__parte' }
+const CLASES_PAPEL = { titulo: 'mb-papel__titulo', sub: 'mb-papel__sub', lugar: 'mb-papel__lugar', parte: 'mb-papel__parte' }
+
+export default function TextoContrato({ t, completo = false, papel = false }) {
+  const [abierto, setAbierto] = useState(completo)
+  if (!papel) {
+    return (
+      <article className={`rsv-contrato${completo ? ' is-completo' : ''}`}>
+        <Cuerpo t={t} cl={CLASES} />
+      </article>
+    )
+  }
+  return (
+    <div className={`mb-papel${abierto ? ' is-abierto' : ''}`}>
+      <article className="mb-papel__hoja" tabIndex={abierto ? undefined : 0} aria-label={abierto ? undefined : 'Texto del contrato (se puede desplazar)'}>
+        <Cuerpo t={t} cl={CLASES_PAPEL} />
+      </article>
+      {!completo && (
+        <button type="button" className="ed-btn ed-btn--s ed-btn--chico mb-papel__abrir" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto}>
+          {abierto ? 'Ver menos' : 'Ver el contrato entero'}
+        </button>
+      )}
+    </div>
   )
 }

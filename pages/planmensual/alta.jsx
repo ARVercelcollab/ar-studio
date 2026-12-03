@@ -6,16 +6,22 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { PLANES, PLAN_COMUN, formatoEuros, textoDuracion } from '../../lib/reservas/config'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
+import Cabecera from '../../components/suscripciones/Cabecera'
+import { Icono } from '../../components/miembros/Iconos'
 
+// Diseño: «Hazte miembro» de la plataforma (Editorial, en marrón): los planes en tres cajas
+// pegadas, tus datos debajo y, al final, el resumen de las condiciones junto al botón de pagar.
 function Campo({ etiqueta, error, ancho, children }) {
   return (
-    <label className={`rsv__campo${error ? ' is-error' : ''}${ancho ? ' rsv__ancho' : ''}`}>
-      <span>{etiqueta}</span>
+    <label className={`ed-campo${error ? ' is-error' : ''}${ancho ? ' ed-ancho' : ''}`}>
+      <span className="ed-campo__etq">{etiqueta}</span>
       {children}
-      {error && <span className="rsv__error">{error}</span>}
+      {error && <span className="ed-error">{error}</span>}
     </label>
   )
 }
+
+const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 
 const h = (x) => textoDuracion(x)
 function textoSesiones(p) {
@@ -61,76 +67,85 @@ export default function Alta({ planInicial, cobroAuto }) {
         <meta name="description" content="Únete al plan mensual de AR Studio en Valencia: elige tu plan, paga el primer mes y firma tu contrato online." />
         <meta name="robots" content="noindex" />
       </Head>
-      <main className="rsv">
-        <h1>Hazte miembro</h1>
-        <p className="rsv__intro">Elige tu plan y paga el primer mes. Justo después rellenas y firmas tu contrato aquí mismo, desde el móvil o el ordenador.</p>
-        <div className="rsv__grid">
-          <div>
-            <section className="rsv__paso">
-              <h2><span className="rsv__num">1</span> Elige tu plan</h2>
-              <div className="rsv-alta__planes">
-                {Object.entries(PLANES).map(([id, x]) => (
-                  <button key={id} type="button" className={`rsv__duracion${plan === id ? ' is-activo' : ''}`} onClick={() => setPlan(id)}>
-                    <span>{x.nombre}</span>
-                    <strong>{formatoEuros(x.cuotaCent)}<small>/mes</small></strong>
-                    <span>{h(x.horasPeriodo)} al mes · {textoSesiones(x)}</span>
-                    <span className="rsv__finde">L–V de {x.franja[0]} a {x.franja[1]}</span>
-                  </button>
-                ))}
-              </div>
-              {errores.plan && <span className="rsv__error">{errores.plan}</span>}
-            </section>
+      <div className="ed mb-suelta">
+        <Cabecera paso={0} />
+        <main className="ed-cuerpo mb-alta">
+          <p className="ed-ante">Plan mensual · IVA incluido</p>
+          <h1 className="ed-t1">Hazte <b>miembro</b></h1>
+          <p className="mb-alta__intro">Elige tu plan y paga el primer mes. Justo después rellenas y firmas tu contrato aquí mismo, desde el móvil o el ordenador.</p>
 
-            <section className="rsv__paso">
-              <h2><span className="rsv__num">2</span> Tus datos</h2>
-              <div className="rsv__form">
-                <Campo etiqueta="Nombre" error={errores.nombre}>
-                  <input value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="given-name" />
-                </Campo>
-                <Campo etiqueta="Apellidos" error={errores.apellidos}>
-                  <input value={d.apellidos} onChange={(e) => cambiar('apellidos', e.target.value)} autoComplete="family-name" />
-                </Campo>
-                <Campo etiqueta="Correo electrónico" error={errores.email}>
-                  <input type="email" value={d.email} onChange={(e) => cambiar('email', e.target.value)} autoComplete="email" inputMode="email" />
-                </Campo>
-                <Campo etiqueta="WhatsApp" error={errores.telefono}>
-                  <input type="tel" value={d.telefono} onChange={(e) => cambiar('telefono', e.target.value)} autoComplete="tel" placeholder="+34" />
-                </Campo>
-              </div>
-              <p className="rsv__nota">El contrato y la factura te llegan a este correo. El DNI y la dirección los pones al firmar el contrato.</p>
-            </section>
+          <section aria-labelledby="mb-alta-planes">
+            <h2 id="mb-alta-planes" className="ed-sr">Elige tu plan</h2>
+            <div className="ed-pegadas ed-pegadas--3 ed-pegadas--1m mb-alta__planes">
+              {Object.entries(PLANES).map(([id, x]) => (
+                <button key={id} type="button" className={`mb-plan${plan === id ? ' is-on' : ''}`} aria-pressed={plan === id} onClick={() => setPlan(id)}>
+                  <span className="ed-kpi__rot">
+                    <span className="ed-rot">{x.nombre}</span>
+                    {plan === id && <span className="ed-estado ed-estado--bien">Elegido</span>}
+                  </span>
+                  <span className="ed-kpi__cifra">{formatoEuros(x.cuotaCent)}<small>al mes</small></span>
+                  <span className="ed-kpi__sub ed-fuerte">{h(x.horasPeriodo)} al mes</span>
+                  <span className="mb-plan__lista">
+                    <span>{capital(textoSesiones(x))}</span>
+                    <span>De lunes a viernes, de {x.franja[0]} a {x.franja[1]}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {errores.plan && <p className="ed-error mb-alta__error-plan">{errores.plan}</p>}
+          </section>
 
-          </div>
+          <section className="ed-caja mb-alta__datos" aria-labelledby="mb-alta-datos">
+            <div className="ed-caja__cab">
+              <h2 id="mb-alta-datos" className="ed-t2">Tus datos</h2>
+              <span className="ed-peq ed-muted">para tu factura y tu área de miembro</span>
+            </div>
+            <div className="ed-campos">
+              <Campo etiqueta="Nombre" error={errores.nombre}>
+                <input className="ed-input" value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="given-name" aria-invalid={errores.nombre ? 'true' : undefined} />
+              </Campo>
+              <Campo etiqueta="Apellidos" error={errores.apellidos}>
+                <input className="ed-input" value={d.apellidos} onChange={(e) => cambiar('apellidos', e.target.value)} autoComplete="family-name" aria-invalid={errores.apellidos ? 'true' : undefined} />
+              </Campo>
+              <Campo etiqueta="Correo electrónico" error={errores.email}>
+                <input className="ed-input" type="email" value={d.email} onChange={(e) => cambiar('email', e.target.value)} autoComplete="email" inputMode="email" aria-invalid={errores.email ? 'true' : undefined} />
+              </Campo>
+              <Campo etiqueta="WhatsApp" error={errores.telefono}>
+                <input className="ed-input" type="tel" value={d.telefono} onChange={(e) => cambiar('telefono', e.target.value)} autoComplete="tel" placeholder="+34" aria-invalid={errores.telefono ? 'true' : undefined} />
+              </Campo>
+            </div>
+            <p className="ed-nota mb-alta__nota">El contrato y la factura te llegan a este correo. El DNI y la dirección los pones al firmar el contrato.</p>
+          </section>
 
-          <aside className="rsv__resumen">
-            <h3>Tu suscripción</h3>
-            <dl>
-              <dt>Plan</dt>
-              <dd>{p ? p.nombre : '—'}</dd>
-              <dt>Horas</dt>
-              <dd>{p ? `${h(p.horasPeriodo)} al mes` : '—'}</dd>
-              <dt>Cada mes</dt>
-              <dd>{p ? formatoEuros(p.cuotaCent) : '—'}</dd>
-              <dt>Fianza</dt>
-              <dd>{formatoEuros(PLAN_COMUN.fianzaCent)} (al firmar)</dd>
+          <div className="mb-alta__resumen">
+            <dl className="ed-dl">
+              <div><dt>Plan</dt><dd>{p ? p.nombre : '—'}</dd></div>
+              <div><dt>Horas</dt><dd>{p ? `${h(p.horasPeriodo)} al mes` : '—'}</dd></div>
+              <div><dt>Cada mes</dt><dd>{p ? formatoEuros(p.cuotaCent) : '—'}</dd></div>
+              <div><dt>Fianza</dt><dd>{formatoEuros(PLAN_COMUN.fianzaCent)} (al firmar)</dd></div>
             </dl>
-            <div className="rsv__total">
+            <div className="ed-total">
               <span>Hoy pagas</span>
               <strong>{p ? formatoEuros(p.cuotaCent) : '—'}</strong>
             </div>
-            {aviso && <p className="rsv__alerta is-error">{aviso}</p>}
-            <button type="button" className="rsv__boton" disabled={!p || enviando} onClick={pagar}>
-              {enviando ? 'Abriendo el pago…' : p ? `Pagar ${formatoEuros(p.cuotaCent)}` : 'Pagar'}
-            </button>
-            <p className="rsv__seguro">
+          </div>
+
+          {aviso && <p className="ed-aviso ed-aviso--mal mb-alta__aviso" role="alert">{aviso}</p>}
+
+          <div className="ed-pie mb-alta__pie">
+            <Link className="ed-btn ed-btn--s" href="/planmensual"><Icono n="izq" />Volver</Link>
+            <p className="ed-peq ed-muted mb-alta__condiciones">
               {p ? `${formatoEuros(p.cuotaCent)} al mes (IVA incluido). ` : ''}Permanencia de {PLAN_COMUN.permanenciaMeses} meses.{' '}
               {cobroAuto ? 'Pagas con tarjeta y cada mes se cobra sola en esa tarjeta hasta que te des de baja.' : 'Los meses siguientes te llega un enlace de pago por correo.'}{' '}
               Fianza de {formatoEuros(PLAN_COMUN.fianzaCent)} por transferencia después, al firmar el contrato.{' '}
-              Al pagar aceptas las <Link href="/condiciones" target="_blank">condiciones</Link> y la <Link href="/privacidad" target="_blank">privacidad</Link>.
+              Al pagar aceptas las <Link className="ed-enl-s" href="/condiciones" target="_blank">condiciones</Link> y la <Link className="ed-enl-s" href="/privacidad" target="_blank">privacidad</Link>.
             </p>
-          </aside>
-        </div>
-      </main>
+            <button type="button" className="ed-btn ed-btn--p ed-btn--grande mb-alta__pagar" disabled={!p || enviando} onClick={pagar} aria-busy={enviando}>
+              {enviando ? 'Abriendo el pago…' : p ? `Pagar el primer mes · ${formatoEuros(p.cuotaCent)}` : 'Pagar el primer mes'}
+            </button>
+          </div>
+        </main>
+      </div>
     </>
   )
 }
