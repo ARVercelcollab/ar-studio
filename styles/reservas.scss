@@ -870,3 +870,1316 @@ $error: #a33b2b;
     color: $brown;
   }
 }
+
+// ============================================================================================
+// RESERVAR Y TU RESERVA · diseño Editorial (maquetas «reservar», «reservar-datos» y «tu-reserva»
+// aprobadas por Carlos el 03-12-2026): blanco, filetes negros finos, sin esquinas, títulos en
+// Inter Tight mayúscula fina y el marrón del estudio donde la academia rellena de negro.
+// Todo va dentro de <main class="rsv-ed">. Letras: <LetrasPlataforma /> (Inter e Inter Tight).
+// ============================================================================================
+
+$ed-ink: #161616;
+$ed-texto: #232323;
+$ed-texto-2: #555555;
+$ed-texto-3: #868686;
+$ed-linea: #dcdcdc;
+$ed-linea-2: #e6e6e6;
+$ed-marron: #4b3828;
+$ed-marron-2: #7a5c44;
+$ed-marron-3: #b8895f;
+$ed-beige: #f1e9df;
+$ed-beige-2: #e7dccd;
+$ed-beige-3: #d4c4b2;
+$ed-mal: #9b1c31;
+$ed-letra: 'Inter', system-ui, sans-serif;
+$ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
+
+@mixin ed-movil {
+  @media (max-width: 760px) {
+    @content;
+  }
+}
+
+@mixin ed-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rsv-ed {
+  min-height: 100vh;
+  background: #fff;
+  color: $ed-texto;
+  font: 400 14px/1.5 $ed-letra;
+  -webkit-font-smoothing: antialiased;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  p,
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  // ---------- piezas sueltas ----------
+  .rsv-ic {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rsv-logo {
+    display: inline-flex;
+    color: $ed-marron;
+  }
+
+  .rsv-ante {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $ed-texto-3;
+  }
+
+  .rsv-t1 {
+    margin-bottom: 14px;
+    font: 300 46px/0.95 $ed-letra-t;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: $ed-ink;
+
+    b {
+      font-weight: 600;
+    }
+
+    @include ed-movil {
+      font-size: 34px;
+    }
+  }
+
+  .rsv-t2 {
+    font: 600 12px/1.25 $ed-letra-t;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $ed-ink;
+  }
+
+  .rsv-t3 {
+    margin: 6px 0 4px;
+    font: 600 15px/1.3 $ed-letra-t;
+    color: $ed-ink;
+  }
+
+  .rsv-t3--g {
+    margin: 8px 0 2px;
+    font-size: 17px;
+  }
+
+  .rsv-rot {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $ed-texto-3;
+  }
+
+  .rsv-peq {
+    font-size: 12.5px;
+  }
+
+  .rsv-muted {
+    color: $ed-texto-3;
+  }
+
+  .rsv-fuerte {
+    color: $ed-ink;
+    font-weight: 600;
+  }
+
+  .rsv-intro {
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: $ed-texto-2;
+  }
+
+  .rsv-texto {
+    margin: 14px 0 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: $ed-texto;
+
+    b {
+      color: $ed-ink;
+      font-weight: 600;
+    }
+  }
+
+  .rsv-texto--peq {
+    margin: 12px 0 0;
+    font-size: 13px;
+  }
+
+  .rsv-nota {
+    display: block;
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: $ed-texto-3;
+
+    a {
+      color: $ed-ink;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .rsv-nota--pie {
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid $ed-linea-2;
+  }
+
+  .rsv-enl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $ed-ink;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    .rsv-ic {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .rsv-caja__cab .rsv-enl {
+    margin-top: 0;
+  }
+
+  .rsv-enl-s {
+    color: $ed-ink;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  // ---------- botones ----------
+  .rsv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    .rsv-ic {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .rsv-btn--p {
+    background: $ed-marron;
+    color: #fff;
+
+    &::after {
+      content: '↗';
+      margin-left: 1px;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    &:not(:disabled):hover {
+      background: #3b2b1e;
+    }
+  }
+
+  .rsv-btn--s {
+    background: transparent;
+    border-color: $ed-ink;
+    color: $ed-ink;
+
+    &:not(:disabled):hover {
+      background: $ed-beige;
+    }
+  }
+
+  .rsv-btn--ancho {
+    width: 100%;
+  }
+
+  .rsv-btn--alto {
+    height: 48px;
+  }
+
+  .rsv-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+
+    .rsv-btn {
+      height: 44px;
+      padding: 0 22px;
+    }
+  }
+
+  .rsv-botones--izq {
+    justify-content: flex-start;
+    margin-top: 16px;
+
+    .rsv-btn {
+      height: 40px;
+      padding: 0 18px;
+    }
+  }
+
+  .rsv-alerta {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-left: 3px solid $ed-beige-3;
+    background: #f6f3ef;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $ed-texto;
+
+    &.is-error {
+      border-left-color: $ed-mal;
+      background: #f6e5e8;
+      color: #6e1423;
+    }
+
+    &.is-ok {
+      border-left-color: $ed-marron;
+      background: $ed-beige;
+      color: $ed-marron;
+    }
+  }
+
+  .rsv-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border: 2px solid $ed-beige-2;
+    border-top-color: $ed-marron;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: rsv-gira 0.8s linear infinite;
+  }
+
+  // ---------- cajas y rejillas (pegadas, como en una revista) ----------
+  .rsv-caja {
+    min-width: 0;
+    padding: 26px;
+    border: 1px solid $ed-ink;
+    background: #fff;
+
+    @include ed-movil {
+      padding: 20px 18px;
+    }
+  }
+
+  .rsv-caja__cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .rsv-rejilla {
+    display: grid;
+    width: 100%;
+    max-width: 1040px;
+    align-items: start;
+
+    > .rsv-caja + .rsv-caja {
+      margin-left: -1px;
+    }
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr) !important;
+
+      > .rsv-caja + .rsv-caja {
+        margin-left: 0;
+        margin-top: -1px;
+      }
+    }
+  }
+
+  .rsv-rejilla--12 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .rsv-rejilla--21 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .rsv-rejilla--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    max-width: none;
+  }
+
+  .rsv-caja.is-cerrado {
+    opacity: 0.55;
+  }
+
+  .rsv-caja--sola {
+    padding: 28px;
+
+    @include ed-movil {
+      padding: 20px 18px;
+    }
+  }
+
+  // ---------- reservar: la página suelta ----------
+  &.rsv-suelta {
+    display: flex;
+    justify-content: center;
+    padding: 56px 24px 64px;
+
+    @include ed-movil {
+      padding: 16px 14px 32px;
+    }
+
+    .rsv-logo + .rsv-ante {
+      margin-top: 26px;
+    }
+  }
+
+  .rsv-durs {
+    margin-top: 8px;
+    border-top: 1px solid $ed-linea;
+
+    button {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 0;
+      border-bottom: 1px solid $ed-linea;
+      background: none;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        background: #f7f4f0;
+      }
+
+      &.is-activo {
+        background: $ed-marron;
+
+        b,
+        span {
+          color: #fff;
+        }
+      }
+    }
+
+    b {
+      font-weight: 600;
+      color: $ed-ink;
+    }
+
+    span {
+      font-variant-numeric: tabular-nums;
+      color: $ed-texto-2;
+    }
+  }
+
+  .rsv-dia-hora {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rsv-mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+
+    p {
+      font: 600 12px $ed-letra-t;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: $ed-ink;
+    }
+
+    button {
+      width: 32px;
+      height: 32px;
+      border: 1px solid $ed-linea;
+      background: #fff;
+      font-size: 18px;
+      line-height: 1;
+      color: $ed-ink;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+    }
+  }
+
+  .rsv-semana,
+  .rsv-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+  }
+
+  .rsv-semana span {
+    padding-bottom: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: $ed-texto-3;
+  }
+
+  .rsv-d {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border: 0;
+    background: none;
+    font-size: 12.5px;
+    color: $ed-texto-3;
+
+    &.is-libre {
+      background: $ed-beige;
+      color: $ed-ink;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        background: $ed-beige-2;
+      }
+    }
+
+    &.is-lleno {
+      color: #b5b5b5;
+    }
+
+    &.is-finde.is-libre::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: $ed-marron-3;
+    }
+
+    &.is-elegido,
+    &.is-elegido:hover {
+      background: $ed-marron;
+      color: #fff;
+
+      &::after {
+        background: $ed-beige;
+      }
+    }
+  }
+
+  .rsv-cargando {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: $ed-texto-3;
+  }
+
+  .rsv-horas-col > .rsv-fuerte {
+    margin-bottom: 10px;
+  }
+
+  .rsv-horas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    button {
+      display: grid;
+      place-items: center;
+      height: 42px;
+      padding: 0;
+      border: 1px solid $ed-linea;
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: $ed-ink;
+      cursor: pointer;
+
+      &:hover {
+        border-color: $ed-ink;
+      }
+
+      &.is-activo {
+        background: $ed-marron;
+        border-color: $ed-marron;
+        color: #fff;
+      }
+    }
+  }
+
+  .rsv-franja {
+    margin-top: 12px;
+
+    b {
+      color: $ed-ink;
+      font-weight: 600;
+    }
+  }
+
+  .rsv-horas-col .rsv-btn {
+    height: 44px;
+    margin-top: 14px;
+
+    // En el móvil la lista de horas es larga: el botón se queda a la vista abajo
+    @include ed-movil {
+      position: sticky;
+      bottom: 12px;
+      z-index: 2;
+      box-shadow: 0 0 0 6px #fff;
+    }
+  }
+
+  // ---------- el formulario ----------
+  .rsv-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    margin-top: 20px;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rsv-form--3 {
+    grid-template-columns: 1fr 0.7fr 1.3fr;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rsv-form--1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rsv-ancho {
+    grid-column: 1 / -1;
+  }
+
+  .rsv-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+
+    input,
+    textarea {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 1px solid $ed-linea;
+      border-radius: 0;
+      background: #fff;
+      font: 400 14px $ed-letra;
+      color: $ed-ink;
+      -webkit-appearance: none;
+
+      &:focus {
+        outline: none;
+        border-color: $ed-ink;
+      }
+    }
+
+    textarea {
+      height: auto;
+      min-height: 84px;
+      padding: 12px 14px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    &.is-error input,
+    &.is-error textarea {
+      border-color: $ed-mal;
+    }
+
+    .rsv-nota {
+      margin-top: 0;
+    }
+  }
+
+  .rsv-campo__etq {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $ed-texto-2;
+  }
+
+  .rsv-error {
+    font-size: 12px;
+    color: $ed-mal;
+  }
+
+  .rsv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rsv-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid $ed-ink;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: $ed-texto;
+    cursor: pointer;
+    user-select: none;
+
+    input {
+      @include ed-oculto;
+    }
+
+    &:hover {
+      background: #f7f4f0;
+    }
+
+    &:focus-within {
+      outline: 2px solid $ed-marron-3;
+      outline-offset: 2px;
+    }
+
+    &.is-activo {
+      background: $ed-marron;
+      border-color: $ed-marron;
+      color: #fff;
+    }
+  }
+
+  .rsv-metros {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-left: 3px solid $ed-marron;
+    background: $ed-beige;
+
+    p {
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: $ed-ink;
+    }
+  }
+
+  .rsv-check {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $ed-ink;
+    cursor: pointer;
+
+    input {
+      @include ed-oculto;
+    }
+
+    i {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border: 1.5px solid $ed-ink;
+      border-radius: 3px;
+    }
+
+    &:focus-within i {
+      outline: 2px solid $ed-marron-3;
+      outline-offset: 2px;
+    }
+
+    &.is-activo i {
+      background: $ed-marron;
+      border-color: $ed-marron;
+
+      &::after {
+        content: '';
+        width: 9px;
+        height: 5px;
+        border: 2px solid #fff;
+        border-top: 0;
+        border-right: 0;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+    }
+
+    a {
+      color: $ed-ink;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    + .rsv-nota {
+      margin-top: 6px;
+    }
+  }
+
+  // ---------- el resumen y el carrito ----------
+  .rsv-resumen {
+    position: sticky;
+    top: 24px;
+
+    @include ed-movil {
+      position: static;
+    }
+  }
+
+  .rsv-filas li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 11px 0;
+    border-bottom: 1px solid $ed-linea-2;
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    span {
+      font-size: 12.5px;
+      color: $ed-texto-3;
+    }
+
+    strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: $ed-ink;
+    }
+  }
+
+  .rsv-carrito li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid $ed-linea-2;
+    font-size: 14px;
+    color: $ed-texto-2;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    b {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: $ed-ink;
+    }
+
+    b.is-incl {
+      font-weight: 500;
+      color: $ed-marron-2;
+    }
+  }
+
+  .rsv-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 6px 0 16px;
+    padding-top: 16px;
+    border-top: 1px solid $ed-ink;
+
+    span {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: $ed-texto-2;
+    }
+
+    b {
+      font: 500 30px $ed-letra-t;
+      font-variant-numeric: tabular-nums;
+      color: $ed-ink;
+    }
+  }
+
+  // ---------- tu reserva ----------
+  &.rsv-pag {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rsv-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 32px;
+    border-bottom: 1px solid $ed-linea-2;
+    background: #fff;
+
+    @include ed-movil {
+      padding: 12px 16px;
+
+      .rsv-logo svg {
+        width: 110px;
+        height: auto;
+      }
+    }
+  }
+
+  .rsv-top__ayuda {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 12.5px;
+    color: $ed-texto-2;
+    text-decoration: none;
+    white-space: nowrap;
+
+    .rsv-ic {
+      width: 16px;
+      height: 16px;
+      color: #1f8f4e;
+    }
+  }
+
+  .rsv-cuerpo {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 44px 32px 64px;
+
+    @include ed-movil {
+      padding: 24px 16px 40px;
+    }
+
+    > .rsv-alerta {
+      max-width: 900px;
+      margin: 18px auto 0;
+    }
+  }
+
+  .rsv-fin {
+    max-width: 980px;
+    margin: 0 auto;
+    text-align: center;
+
+    .rsv-t1 {
+      font-size: clamp(38px, 6vw, 72px);
+    }
+  }
+
+  .rsv-fin__check {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: $ed-marron;
+    color: #fff;
+
+    .rsv-ic {
+      width: 34px;
+      height: 34px;
+      stroke-width: 2.4;
+    }
+  }
+
+  .rsv-fin__intro {
+    max-width: 720px;
+    margin: 14px auto 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: $ed-texto-2;
+  }
+
+  .rsv-fin__google {
+    margin-top: 12px;
+  }
+
+  .rsv-siguientes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 30px 0 24px;
+    text-align: left;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rsv-caja {
+      display: block;
+      width: 100%;
+      padding: 20px 22px;
+      border-color: $ed-linea;
+      text-align: left;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    a.rsv-caja,
+    button.rsv-caja {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      cursor: pointer;
+
+      &:hover {
+        border-color: $ed-ink;
+      }
+    }
+  }
+
+  .rsv-datos {
+    margin-top: 28px;
+    text-align: left;
+  }
+
+  .rsv-tras-fin {
+    display: grid;
+    gap: 24px;
+    max-width: 900px;
+    margin: 34px auto 0;
+
+    @include ed-movil {
+      margin-top: 24px;
+    }
+  }
+
+  .rsv-wifi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    margin: 12px 0 4px;
+    padding: 14px 16px;
+    background: $ed-beige;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rsv-wifi__datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+
+    > .rsv-ic {
+      width: 20px;
+      height: 20px;
+      color: $ed-marron;
+    }
+
+    span {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: $ed-marron-2;
+    }
+
+    b {
+      font: 600 15px $ed-letra;
+      letter-spacing: 0.02em;
+      color: $ed-ink;
+      word-break: break-all;
+    }
+  }
+
+  .rsv-wifi__copiar {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    margin-top: 10px;
+    padding: 0 12px;
+    border: 0;
+    background: $ed-marron;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    cursor: pointer;
+
+    .rsv-ic {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .rsv-wifi__qr-txt {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: $ed-marron-2;
+  }
+
+  .rsv-wifi__qr {
+    padding: 8px;
+    background: #fff;
+    line-height: 0;
+
+    svg {
+      width: 92px;
+      height: 92px;
+    }
+  }
+
+  @include ed-movil {
+    .rsv-wifi__qr,
+    .rsv-wifi__qr-txt {
+      display: none;
+    }
+  }
+
+  .rsv-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 14px;
+    margin-top: 12px;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 13.5px;
+      color: $ed-texto;
+    }
+
+    .rsv-ic {
+      width: 15px;
+      height: 15px;
+      color: $ed-marron-2;
+    }
+  }
+
+  .rsv-normas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    margin-top: 10px;
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li {
+      position: relative;
+      padding: 8px 0 8px 14px;
+      border-bottom: 1px solid $ed-linea-2;
+      font-size: 13px;
+      line-height: 1.5;
+      color: $ed-texto-2;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: $ed-marron-3;
+      }
+    }
+
+    b {
+      font-weight: 600;
+      color: $ed-ink;
+    }
+  }
+
+  .rsv-normas--1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rsv-desplegable {
+    border: 1px solid $ed-ink;
+    background: #fff;
+    text-align: left;
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      .rsv-peq {
+        margin-top: 4px;
+      }
+
+      @include ed-movil {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px;
+      }
+    }
+
+    &[open] .rsv-desplegable__btn {
+      background: $ed-marron;
+      border-color: $ed-marron;
+      color: #fff;
+
+      .rsv-ic {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .rsv-desplegable__btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid $ed-ink;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $ed-ink;
+
+    .rsv-ic {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.2s;
+    }
+  }
+
+  .rsv-desplegable__cuerpo {
+    padding: 4px 24px 22px;
+    border-top: 1px solid $ed-linea-2;
+
+    .rsv-form {
+      margin-top: 16px;
+    }
+
+    @include ed-movil {
+      padding: 4px 18px 18px;
+    }
+  }
+
+  .rsv-desplegable__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+
+    .rsv-btn {
+      height: 44px;
+      padding: 0 24px;
+    }
+
+    @include ed-movil {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  #cambios .rsv-form {
+    margin-top: 16px;
+  }
+}

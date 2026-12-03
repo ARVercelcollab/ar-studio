@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import Reservador from '../components/reservas/Reservador'
+import LetrasPlataforma from '../components/LetrasPlataforma'
 import { reservasAbiertas } from '../lib/http'
 
 export default function Reservar() {
@@ -10,9 +11,8 @@ export default function Reservar() {
         <meta name="description" content="Reserva AR Studio por horas en Valencia: elige duración, día y hora y paga online. Luz natural, fondo neutro y todo listo para tu sesión." />
         <link rel="canonical" href="https://www.studioar.es/reservar" />
       </Head>
-      <main className="rsv">
-        <h1>Reserva el estudio</h1>
-        <p className="rsv__intro">Elige cuántas horas necesitas, el día y la hora. Pagas online y recibes la confirmación al momento en tu correo.</p>
+      <LetrasPlataforma />
+      <main className="rsv-ed rsv-suelta">
         <Reservador />
       </main>
     </>
