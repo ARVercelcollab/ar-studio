@@ -153,7 +153,7 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
   const pdf = `/api/reservas/${token}/factura`
   const puedePedirFactura = factura?.simplificada && pagada && !pideFactura.hecha
 
-  const importe = r.esPlan && r.importe.startsWith('Incluida') ? r.importe : `${r.importe}${pagada ? ' · pagado' : ''}`
+  const importe = r.esPlan && r.importe.startsWith('Incluida') ? r.importe : `${r.importe}${pagada ? ' · pagado' : ''}${r.estudioImporte ? ` · estudio ${r.estudioImporte} + fondo ${r.fondoImporte}` : ''}`
   const ante = {
     confirmada: `Reserva ${r.codigo} · ${r.esPlan && r.importe.startsWith('Incluida') ? 'sesión de tu suscripción' : `${pagada ? 'pagada' : 'confirmada'} · ${r.importe}`}`,
     pendiente: `Reserva ${r.codigo} · pendiente de pago`,

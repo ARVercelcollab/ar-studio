@@ -1917,7 +1917,8 @@ $ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
   }
 
   .rsv-datos {
-    margin-top: 28px;
+    max-width: 640px;
+    margin: 28px auto 0;
     text-align: left;
   }
 
