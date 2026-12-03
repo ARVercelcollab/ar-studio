@@ -1,8 +1,17 @@
 import ButtonArrow from "../components/button"
 import { RESERVAS_PROPIAS } from "../lib/enlaces"
+import Seo from "../components/Seo"
+import Link from "next/link"
 
 export default function PoliticaPrivacidad() {
   return (
+    <>
+      <Seo
+        titulo="Política de privacidad | AR Studio"
+        descripcion="Cómo trata AR Studio tus datos personales."
+        ruta="/privacidad"
+        indexar={false}
+      />
     <main>
       <section className="legal__master">
         <h1>Política de privacidad</h1>
@@ -12,7 +21,7 @@ export default function PoliticaPrivacidad() {
         <ul className="legal__lista">
           <li><strong>Nombre:</strong>Arianny Rivas</li>
           <li><strong>Correo electrónico:</strong> <a href="mailto:arstudiospain@gmail.com">arstudiospain@gmail.com</a></li>
-          <li><strong>Teléfono:</strong> 661 85 56 12</li>
+          <li><strong>Teléfono:</strong> 613 39 55 33</li>
           <li><strong>Finalidad:</strong> Gestionar las reservas del estudio{RESERVAS_PROPIAS ? ', los planes mensuales (alta, contrato, cobros y fianza), el área de miembros, los pagos y las facturas' : ''}, responder a consultas y garantizar el cumplimiento de nuestras condiciones de contratación.</li>
         </ul>
 
@@ -52,12 +61,14 @@ export default function PoliticaPrivacidad() {
               <li><strong>Correos (confirmaciones, facturas y contratos):</strong> Resend.</li>
               <li><strong>Calendario interno del estudio:</strong> Google Calendar.</li>
               <li><strong>Chat de la web:</strong> OpenAI.</li>
+              <li>Si aceptas las cookies, Google Analytics y el píxel de Meta reciben datos de navegación para las estadísticas de la web, nunca tu nombre ni los datos de tu reserva. Más detalles en la <Link href="/cookies"><strong>política de cookies</strong></Link>.</li>
               <li>Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea; en ese caso lo hacen con las garantías que exige el RGPD (cláusulas contractuales tipo o el Marco de Privacidad de Datos UE-EE. UU.).</li>
               <li>Todos los proveedores cumplen con la normativa vigente en protección de datos.</li>
             </>
           ) : (
             <>
               <li>No se cederán datos a terceros, salvo obligación legal o colaboración con proveedores de servicios esenciales como por ejemplo Calendly.</li>
+              <li>Si aceptas las cookies, Google Analytics y el píxel de Meta reciben datos de navegación para las estadísticas de la web, nunca tu nombre ni los datos de tu reserva. Más detalles en la <Link href="/cookies"><strong>política de cookies</strong></Link>.</li>
               <li>Todos los proveedores cumplen con la normativa vigente en protección de datos.</li>
             </>
           )}
@@ -75,5 +86,6 @@ export default function PoliticaPrivacidad() {
         </div>
       </section>
     </main>
+    </>
   )
 }

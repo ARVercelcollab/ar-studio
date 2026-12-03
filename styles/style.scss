@@ -219,28 +219,61 @@ strong{
   position: relative;
 
 
-  .hero__video_desktop{
+  // Pase de fotos (components/HeroFotos.jsx): mismo hueco que tenía el vídeo
+  .hero__fotos{
+    position: relative;
     width: 100%;
-    height: auto;
-    max-height: 800px;
-    object-fit: cover;
     max-height: 70vh;
-
-    @include media900px {
-			display: none;
-		}
+    overflow: hidden;
+    background-color: $beige;
   }
 
-  .hero__video_mobile{
+  .hero__fotos--escritorio{
+    aspect-ratio: 16 / 9;
+
+    @include media900px {
+      display: none;
+    }
+  }
+
+  .hero__fotos--movil{
     display: none;
-    max-height: 70vh;
-    object-fit: cover;
+    aspect-ratio: 9 / 16;
 
     @include media900px {
       display: block;
-			width: 100%;
-    height: auto;
-		}
+    }
+  }
+
+  .hero__foto{
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+
+    // Al irse, vuelve al tamaño normal cuando ya no se ve (después del fundido)
+    img{
+      transform: scale(1);
+      transition: transform 0s linear 1.5s;
+    }
+  }
+
+  .hero__foto--activa{
+    opacity: 1;
+
+    img{
+      transform: scale(1.05);
+      transition: transform 6.5s linear;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__foto, .hero__foto img{
+      transition: none;
+    }
+    .hero__foto--activa img{
+      transform: none;
+    }
   }
 
   .hero__buttons{
@@ -284,7 +317,18 @@ strong{
   }
 
   .info__title {
-    h1 {
+    // Título corto para Google, encima del lema
+    .info__kicker {
+      font-family: $aktiv;
+      color: $brown;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .info__lema {
       font-family: $aktiv;
       color: $brown;
       font-size: 3.5rem;
@@ -1010,7 +1054,8 @@ strong{
         }
 
 
-    .cookie-consent__button--accept{
+    // «Rechazar» y «Aceptar» iguales, como pide la AEPD
+    .cookie-consent__button{
       background-color: $white;
       padding: 5px;
       font-family: $aktiv;
@@ -1020,35 +1065,16 @@ strong{
       font-weight: 200;
       line-height: 1.4rem;
       text-transform: uppercase;
-      text-align: justify;
+      text-align: center;
       padding-top: 8px;
-      padding-left: 8px;
-      padding-right: 8px;
+      padding-left: 16px;
+      padding-right: 16px;
+      min-width: 130px;
+      border: none;
+      cursor: pointer;
 
         &:hover{
           background-color: $brown;
-          color: $beige;
-        }
-
-    }
-
-        .cookie-consent__button--reject{
-      background-color: rgb(112, 35, 35);
-      padding: 5px;
-      font-family: $aktiv;
-      color: $white;
-      font-size: 1rem;
-      letter-spacing: -0.2px;
-      font-weight: 200;
-      line-height: 1.4rem;
-      text-transform: uppercase;
-      text-align: justify;
-      padding-top: 8px;
-      padding-left: 8px;
-      padding-right: 8px;
-
-        &:hover{
-          background-color: rgb(156, 30, 30);
           color: $beige;
         }
 

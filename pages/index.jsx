@@ -1,4 +1,5 @@
-import Head from 'next/head'
+import Seo from '../components/Seo'
+import { NEGOCIO } from '../lib/seo'
 import ButtonArrow from '../components/button';
 import { useState } from 'react';
 import { useEffect } from 'react';
@@ -6,6 +7,29 @@ import Script from 'next/script';
 import Link from 'next/link';
 import Image from 'next/image';
 import { RESERVAS_PROPIAS } from '../lib/enlaces';
+import HeroFotos from '../components/HeroFotos';
+
+// Fotos de la portada (29/11/2026). En ordenador la franja es muy ancha y en móvil, vertical,
+// por eso cada una tiene su lista. «posicion» dice qué parte de la foto se ve cuando se recorta.
+const FOTOS_ESCRITORIO = [
+  { src: '/media/portada/taller-de-yoga.jpg', alt: 'Taller de yoga en AR Studio, estudio con luz natural en Valencia', posicion: '50% 28%' },
+  { src: '/media/portada/silla-de-director.jpg', alt: 'Chica sentada en la silla de director junto a los ventanales de AR Studio', posicion: '50% 22%' },
+  { src: '/media/portada/arco-y-planta.jpg', alt: 'Estudio AR Studio en Valencia con arco, planta y luz natural', posicion: '50% 55%' },
+  { src: '/media/portada/contenido-fitness.jpg', alt: 'Creadora grabando contenido de fitness en AR Studio', posicion: '50% 55%' },
+  { src: '/media/portada/sillones.jpg', alt: 'Sillones nórdicos y mesa baja en AR Studio', posicion: '50% 60%' },
+  { src: '/media/portada/sesion-lifestyle.jpg', alt: 'Chica leyendo en un sillón de AR Studio', posicion: '50% 24%' },
+  { src: '/media/portada/silla-y-softbox.jpg', alt: 'Silla de director y softbox con luz natural en AR Studio', posicion: '50% 55%' },
+]
+
+const FOTOS_MOVIL = [
+  { src: '/media/portada/taller-de-yoga.jpg', alt: 'Taller de yoga en AR Studio, estudio con luz natural en Valencia', posicion: '40% 50%' },
+  { src: '/media/portada/silla-de-director.jpg', alt: 'Chica sentada en la silla de director junto a los ventanales de AR Studio', posicion: '100% 50%' },
+  { src: '/media/portada/arco-y-planta.jpg', alt: 'Estudio AR Studio en Valencia con arco, planta y luz natural', posicion: '40% 50%' },
+  { src: '/media/portada/contenido-fitness.jpg', alt: 'Creadora grabando contenido de fitness en AR Studio', posicion: '45% 50%' },
+  { src: '/media/portada/sillones.jpg', alt: 'Sillones nórdicos y mesa baja en AR Studio', posicion: '35% 50%' },
+  { src: '/media/portada/sesion-lifestyle.jpg', alt: 'Chica leyendo en un sillón de AR Studio', posicion: '65% 50%' },
+  { src: '/media/portada/silla-y-softbox.jpg', alt: 'Silla de director y softbox con luz natural en AR Studio', posicion: '50% 50%' },
+]
 
 
 
@@ -60,83 +84,23 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
 
   return (
     <>
-      <Head>
-        <title>AR Studio | Estudio de fotografía con luz natural en Valencia</title>
-        <meta name="description" content="Estudio fotográfico de alquiler en Valencia. Luz natural preciosa y ambiente aesthetic. Reserva online en nuestra web." />
-        <meta name="keywords" content="estudio fotografía Valencia, ciclorama blanco, alquiler estudio fotográfico, grabación en estudio, espacio creativo, luz natural, alquilar estudio en Valencia, que estudio alquilar en Valencia, estudio fotografia cruz cubierta, estudio fotografia Malilla" />
-        <meta name="robots" content="index, follow" />
-        <meta name="author" content="Andrés Ortega Montoya" />
-        <meta name="creator" content="Andrés Ortega Montoya" />
-        <meta name="publisher" content="Andrés Ortega Montoya" />
-        <meta name="revisit-after" content="1 days" />
-        <meta name="language" content="es" />
-        <meta name="content-language" content="es" />
-        <meta name="theme-color" content="#594538" />
-
-        {/* Canonical */}
-        <link rel="canonical" href="https://studioar.es/" />
-
-        {/* Open Graph */}
-        <meta property="og:title" content="AR Studio | Estudio de fotografía en Valencia" />
-        <meta property="og:description" content="Alquila un espacio versátil y luminoso en Valencia para fotografía, vídeo, talleres y contenido visual. Con ciclorama blanco y equipo profesional." />
-        <meta property="og:url" content="https://studioar.es/" />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://studioar.es/seo/meta-1200x630.jpg" />
-        <meta property="og:site_name" content="AR Studio" />
-        <meta property="og:locale" content="es_ES" />
-
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AR Studio | Estudio de fotografía en Valencia" />
-        <meta name="twitter:description" content="Reserva tu sesión en un estudio profesional con ciclorama blanco y luz natural. Ideal para fotografía, contenido y grabaciones." />
-        <meta name="twitter:image" content="https://studioar.es/seo/twitter-1200x600.jpg" />
-
-        {/* Favicon */}
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-
-        {/* Viewport */}
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-        {/* JSON-LD estructurado */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "name": "AR Studio",
-              "description": "Alquiler por horas de nuestro estudio de fotografía en Valencia con luz natural y ciclorama blanco.",
-              "url": "https://studioar.es",
-              "image": "https://studioar.es/seo/meta-1200x630.jpg",
-              "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Valencia",
-                "addressRegion": "Valencia",
-                "postalCode": "46007",
-                "streetAddress": "C/ de Sant Vicent Màrtir, 338, Jesús"
-              },
-              "telephone": "+34613395533",
-              "priceRange": "€€"
-            })
-          }}
-        />
-      </Head>
+      <Seo
+        titulo="Alquiler de estudio fotográfico en Valencia, con luz natural | AR Studio"
+        descripcion="Alquila por horas un estudio de fotografía y vídeo de 89 m² con luz natural en Valencia. Equipo de iluminación profesional y reserva online."
+        tituloSocial="AR Studio | Estudio de fotografía en Valencia"
+        descripcionSocial="Alquila un espacio versátil y luminoso en Valencia para fotografía, vídeo, talleres y contenido visual."
+        descripcionTwitter="Reserva tu sesión en un estudio profesional con luz natural. Ideal para fotografía, contenido y grabaciones."
+        ruta="/"
+        jsonLd={NEGOCIO}
+      />
 
 
       <main>
 
         <section className="hero__master">
 
-          <video className="hero__video_desktop" autoPlay muted loop playsInline>
-            <source src="/media/arstudio-1920.mp4" type="video/mp4" />
-            Tu navegador no soporta el vídeo.
-          </video>
-
-          <video className="hero__video_mobile" autoPlay muted loop playsInline>
-            <source src="/media/arstudio-1080.mp4" type="video/mp4" />
-            Tu navegador no soporta el vídeo.
-          </video>
+          <HeroFotos fotos={FOTOS_ESCRITORIO} className="hero__fotos--escritorio" sizes="(max-width: 900px) 1px, 94vw" />
+          <HeroFotos fotos={FOTOS_MOVIL} className="hero__fotos--movil" sizes="(max-width: 900px) 100vw, 1px" />
 
           <div className="hero__buttons">
             <ButtonArrow texto="RESERVAR" onClick={abrirCalendly} />
@@ -150,7 +114,8 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
         <section className="info__master">
 
           <div className="info__title">
-            <h1>Un espacio pensado para lo que no se improvisa.</h1>
+            <h1 className="info__kicker">Alquiler de estudio fotográfico en Valencia</h1>
+            <h2 className="info__lema">Un espacio pensado para lo que no se improvisa.</h2>
 
             <div className="buttons">
               <ButtonArrow texto="RESERVAR" onClick={abrirCalendly} />

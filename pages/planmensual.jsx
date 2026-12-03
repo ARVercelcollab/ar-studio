@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import Seo from '../components/Seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -92,27 +92,14 @@ export default function PlanMensual() {
 
   return (
     <>
-      <Head>
-        <title>Plan mensual para creadores y marcas personales | AR Studio Valencia</title>
-        <meta name="description" content="Tu marca personal no se construye en el salón de tu casa. Graba en un estudio profesional de 89 m² en Valencia con luz natural, luces profesionales y todo el material incluido, desde 129€/mes." />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://studioar.es/planmensual" />
-
-        <meta property="og:title" content="Tu marca personal no se construye en el salón de tu casa | AR Studio" />
-        <meta property="og:description" content="Graba en un estudio profesional de 89 m² con luz natural, luces profesionales y todo el material incluido. Desde 129€/mes." />
-        <meta property="og:url" content="https://studioar.es/planmensual" />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://studioar.es/seo/meta-1200x630.jpg" />
-        <meta property="og:site_name" content="AR Studio" />
-        <meta property="og:locale" content="es_ES" />
-
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Tu marca personal no se construye en el salón de tu casa | AR Studio" />
-        <meta name="twitter:description" content="Graba en un estudio profesional de 89 m² con luz natural y todo el material incluido, desde 129€/mes." />
-        <meta name="twitter:image" content="https://studioar.es/seo/twitter-1200x600.jpg" />
-
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </Head>
+      <Seo
+        titulo="Plan mensual para creadores y marcas personales | AR Studio Valencia"
+        descripcion="Tu marca personal no se construye en el salón de tu casa. Graba en un estudio profesional de 89 m² en Valencia con luz natural, luces profesionales y todo el material incluido, desde 129€/mes."
+        tituloSocial="Tu marca personal no se construye en el salón de tu casa | AR Studio"
+        descripcionSocial="Graba en un estudio profesional de 89 m² con luz natural, luces profesionales y todo el material incluido. Desde 129€/mes."
+        descripcionTwitter="Graba en un estudio profesional de 89 m² con luz natural y todo el material incluido, desde 129€/mes."
+        ruta="/planmensual"
+      />
 
       <main className="planmensual__master">
 

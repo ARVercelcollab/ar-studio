@@ -1,7 +1,15 @@
 import ButtonArrow from "../components/button"
+import Seo from "../components/Seo"
 
 export default function AvisoLegal() {
   return (
+    <>
+      <Seo
+        titulo="Aviso legal | AR Studio"
+        descripcion="Aviso legal de la web de AR Studio, estudio de fotografía en Valencia."
+        ruta="/legal"
+        indexar={false}
+      />
     <main>
       <section className="legal__master">
         <h1>Aviso legal</h1>
@@ -11,7 +19,7 @@ export default function AvisoLegal() {
         <ul className="legal__lista">
           <li><strong>Nombre:</strong> Arianny Rivas</li>
           <li><strong>Email de contacto:</strong> <a href="mailto:arstudiospain@gmail.com">arstudiospain@gmail.com</a></li>
-          <li><strong>Teléfono:</strong> 661 85 56 12</li>
+          <li><strong>Teléfono:</strong> 613 39 55 33</li>
           <li><strong>Actividad:</strong> Alquiler de estudio fotográfico y servicios relacionados.</li>
         </ul>
 
@@ -51,5 +59,6 @@ export default function AvisoLegal() {
         </div>
       </section>
     </main>
+    </>
   )
 }
