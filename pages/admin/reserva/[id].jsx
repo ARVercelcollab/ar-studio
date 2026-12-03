@@ -138,7 +138,7 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
               ['Correo', r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : '—'],
               ['WhatsApp', r.telefono || '—'],
               ['Actividad', r.actividad || '—'],
-              ['Fondos', r.fondos],
+              ['Fondo', r.fondoPagado ? `${r.fondos} · pagado al reservar (${r.fondoPagado})` : r.fondos],
               ['Equipo', r.equipo.length ? r.equipo.join(', ') : 'Nada'],
               ['Datos de factura', r.factura ? `${r.factura.nombre} · ${r.factura.nif} · ${r.factura.direccion}` : 'No los ha dado (lleva factura simplificada)'],
               ['Comentarios', r.comentarios || '—'],

@@ -256,7 +256,7 @@ export function FormularioIngreso({ hoy, reservas, inicial = null, ingreso = nul
       <p className="adm-nota">
         {f.sentido === 'devolucion'
           ? 'Para dinero devuelto que no se puede apuntar en el panel, por ejemplo unas horas aparte pagadas de una sesión cancelada por la baja, o un pago que llegó después de cancelar. Elige la reserva.'
-          : f.tipo === 'extras' ? 'Lo que se cobra el día de la reserva aparte del alquiler: fondos (20 € + IVA por metro), kit de podcast, teleprompter…'
+          : f.tipo === 'extras' ? 'Lo que se cobra el mismo día aparte de lo pagado al reservar: los metros de fondo de más (20 € + IVA por metro), normalmente por Bizum. El equipo va incluido.'
             : f.tipo === 'factura_manual' ? 'Facturas hechas fuera del panel. Si es de una reserva o de unas horas aparte que ya están en el panel como pagadas, no la apuntes: ya cuenta.' : 'Cualquier otro ingreso que no pase por el panel.'}
       </p>
       <div style={{ margin: '12px 0' }}><Conmutador etiqueta={'Cobro o devolución'} opciones={([['cobro', 'Cobro'], ['devolucion', 'Devolución']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.sentido} onCambio={(v) => poner('sentido', v)} /></div>

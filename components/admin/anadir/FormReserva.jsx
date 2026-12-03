@@ -6,7 +6,7 @@ import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import SesionPlan from '../SesionPlan'
 import { Boton, Conmutador, Vacio } from '../ui'
-import { ACTIVIDADES, FONDOS, EQUIPO, DURACIONES, formatoEuros, textoDuracion } from '../../../lib/reservas/config'
+import { ACTIVIDADES, FONDOS, EQUIPO_DISPONIBLE, DURACIONES, formatoEuros, textoDuracion } from '../../../lib/reservas/config'
 import { minutosDeHora, horaDeMinutos } from '../../../lib/reservas/tiempo'
 import { pedirJson } from '../../../lib/reservas/navegador'
 
@@ -174,7 +174,7 @@ function ReservaPorHoras({ hoy, inicial, onAnadido }) {
           <select value={f.fondos} onChange={(e) => poner('fondos', e.target.value)}>{FONDOS.map((x) => <option key={x.id} value={x.id}>{x.texto}</option>)}</select>
         </label>
         <div className="adm-ancho adm-anadir__equipo">
-          {EQUIPO.map((q) => (
+          {EQUIPO_DISPONIBLE.map((q) => (
             <label key={q.id} className="adm-check">
               <input type="checkbox" checked={f.equipo.includes(q.id)} onChange={() => poner('equipo', f.equipo.includes(q.id) ? f.equipo.filter((x) => x !== q.id) : [...f.equipo, q.id])} /> {q.texto}
             </label>
