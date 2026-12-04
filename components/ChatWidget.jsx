@@ -157,9 +157,9 @@ EXCEPCIÓN: Las preguntas frecuentes #8, #21, #22, #23, #24 tienen precios espec
 │  (Pregunta #22)             │  60€/h + IVA fin de semana │  a dispo- │
 │                             │                            │  nibilidad│
 │                                                                      │
-│  Teleprompter               │  20€                       │  Pago por │
-│  (Pregunta #24)             │                            │  transfe- │
-│                             │                            │  rencia   │
+│  Teleprompter               │  INCLUIDO                  │  Avisar   │
+│  (Pregunta #24)             │                            │  al reser-│
+│                             │                            │  var      │
 │                                                                      │
 │  Proyector                  │  GRATUITO                  │  Avisar   │
 │  (Pregunta #25)             │                            │  por email│
@@ -349,7 +349,7 @@ Puedes contratar una hora adicional según la disponibilidad, el precio es de 50
 24. TELEPROMPTER
 Pregunta: "Tienen teleprompter?" / "Tienen telepronter?"
 Respuesta:
-Sí, contamos con teleprompter disponible, puedes contratarlo al momento de hacer tu reserva o directamente el mismo día, el valor es de 20€ y puedes abonarlo a este número de cuenta: ES20 2100 1678 7602 0043 0605, en el concepto por favor indica: "Teleprompter + nombre de la reserva"
+Sí, contamos con teleprompter y va incluido en el alquiler, sin coste aparte. Si vas a usarlo, indícalo al hacer tu reserva para tenerlo preparado
 
 Indicaciones para el uso del Teleprompter:
 1. Descarga una app "NEEWER Teleprompter" en el dispositivo donde se mostrará el texto (móvil o tablet)
@@ -500,7 +500,7 @@ Reglas de Oro
 │  "Tienen teleprompter?"                                             │
 │      → Ver PREGUNTA FRECUENTE #24                                   │
 │      → Consultar TABLA DE PRECIOS                                   │
-│      → Sí, 20€, transferencia + instrucciones de uso                │
+│      → Sí, incluido, avisar al reservar + instrucciones de uso      │
 │                                                                     │
 │  "Tienen proyector?" / "Proyector para presentación?"               │
 │      → Ver PREGUNTA FRECUENTE #25                                   │
