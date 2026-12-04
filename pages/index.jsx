@@ -156,8 +156,6 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
             {/* Resto: ocultos si verMas = false */}
             {verMas && (
               <>
-                <dt className="datos__bold">KIT PODCAST</dt>
-                <dd className="datos__normal">Micrófonos Rode,<br></br>soportes, grabadora<br></br>y tarjeta de sonido /<br></br>2 unidades</dd>
                 <dt className="datos__bold">PROYECTOR BLUETOOTH</dt><dd className="datos__normal"></dd>
                 <dt className="datos__bold">TELEPROMPTER</dt><dd className="datos__normal"></dd>
                 <dt className="datos__bold">TRÍPODE</dt><dd className="datos__normal"></dd>

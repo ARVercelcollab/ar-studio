@@ -36,7 +36,7 @@ const VIDEOS_YT = [
 
 // Material incluido: 5 categorías, 3 ítems visibles y el resto desplegable
 const MATERIAL = [
-  { titulo: 'Vídeo y podcast', items: ['Micrófonos Rode (×2)', 'Teleprompter', 'Trípode para cámara y móvil', 'Grabadora y tarjeta de sonido (×2)', 'Proyector Bluetooth', 'Arco de colores RGB con mando'] },
+  { titulo: 'Vídeo', items: ['Teleprompter', 'Trípode para cámara y móvil', 'Proyector Bluetooth', 'Arco de colores RGB con mando'] },
   { titulo: 'Iluminación', items: ['GODOX MS300 (×2)', 'NANLITE Forza 150W', 'Softbox GODOX (×2)', 'GODOX X2T-S para Sony', 'GODOX X2T-C para Canon', 'Paraguas de luz'] },
   { titulo: 'Ciclorama y fondos', items: ['Ciclorama blanco profesional', 'Fondos de color disponibles*', 'Luz natural todo el año'] },
   { titulo: 'Mobiliario y atrezzo', items: ['Mesa blanca larga 220×115 cm', 'Sillones nórdicos (×2)', 'Espejo grande 180×180 cm', 'Mesa blanca pequeña (×2)', 'Sillas plegables (×15)', 'Burro portátil con perchas', 'Plantas reales', 'Silla profesional de maquillador'] },
