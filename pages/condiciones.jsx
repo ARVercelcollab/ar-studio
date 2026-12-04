@@ -1,4 +1,5 @@
 import ButtonArrow from "../components/button"
+import { URL_RESERVAR, RESERVAS_PROPIAS } from "../lib/enlaces"
 import Seo from "../components/Seo"
 
 export default function Condiciones() {
@@ -20,7 +21,9 @@ export default function Condiciones() {
       <ul className="condiciones__lista">
 
         <li><strong>No ofrecemos asistencia para la configuración de flashes.</strong> En el apartado de &quot;Equipo&quot;, encontrarás información detallada sobre los flashes y receptores disponibles. Te recomendamos revisar esta información con antelación y tomar las previsiones necesarias.</li>
-        <li>Si al hacer la reserva elegiste usar alguno de los <strong>fondos</strong> que tenemos disponibles deberás tener en cuenta varias cosas: tendrás que montar y desmontar tu mismo la estructura de trípodes para montar el fondo. Y deberás abonar <strong>20€ + IVA (Bizum o transferencia)</strong> por metro pisado de los fondos.</li>
+        <li>Si al hacer la reserva elegiste usar alguno de los <strong>fondos</strong> que tenemos disponibles deberás tener en cuenta varias cosas: tendrás que montar y desmontar tu mismo la estructura de trípodes para montar el fondo. {RESERVAS_PROPIAS
+          ? <>Los metros de fondo se pagan <strong>al reservar, a 20€ + IVA por metro</strong>; si ese día usas más metros, la diferencia se abona allí por Bizum.</>
+          : <>Y deberás abonar <strong>20€ + IVA (Bizum o transferencia)</strong> por metro pisado de los fondos.</>}</li>
         <li><strong>Está prohibido subirse a las mesas o sofás</strong> con tacones, zapatos o incluso descalzo. La penalización por incumplir esta norma será de 30€ + IVA. Si la mesa principal llega a sufrir rayones, quemaduras u otros daños, se deberá cubrir el coste total de la reparación o sustitución por una mesa nueva.</li>
         <li>Se permite el desplazamiento de todo el mobiliario, pero <strong>en ningún caso deberá ser arrastrado</strong>. El incumplimiento de esta condición implicará una penalización de 20€ + IVA.</li>
         <li><strong>En caso de utilizar las plantas, estas deben ser manipuladas con extremo cuidado</strong> y está completamente prohibido arrastrarlas. El incumplimiento de esta condición supondrá una penalización de 20€ + IVA.</li>
@@ -40,7 +43,7 @@ export default function Condiciones() {
         </ul>
 
 
-      <div className="button__cierre"><ButtonArrow texto="RESERVAR" href="https://calendly.com/ar-studio" /></div>
+      <div className="button__cierre"><ButtonArrow texto="RESERVAR" href={URL_RESERVAR} /></div>
 
         </section>
     </main>

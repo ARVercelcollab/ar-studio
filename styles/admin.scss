@@ -1,0 +1,494 @@
+@use './variables.scss' as *;
+
+// Panel del estudio (/admin) · diseño de noviembre de 2026.
+// - admin/_tokens: colores, letra y medidas (variables CSS colgadas de .adm)
+// - admin/_ui: armazón (menú, cabecera, barra del móvil) y piezas comunes (components/admin/ui)
+// - un parcial por pantalla
+// Debajo quedan solo las clases antiguas que aún usan formularios compartidos (gasto, ingreso,
+// gasto fijo, sesiones de miembros, entrada), ya con los colores y la letra nuevos.
+@use './admin/tokens';
+@use './admin/ui';
+@use './admin/inicio';
+@use './admin/reservas';
+@use './admin/miembros';
+@use './admin/movimientos';
+@use './admin/ajustes';
+@use './admin/anadir';
+@use './admin/entrada';
+
+.adm {
+  // Letra, colores y fondo: los pone styles/admin/_ui.scss (Geist, var(--fondo)…; la entrada, Inter)
+  min-height: 100vh;
+  // Evita que el margen del contenido deje una franja blanca arriba
+  display: flow-root;
+
+  p, li, label, input, textarea, select, button, td, th {
+    font-family: var(--fuente);
+  }
+}
+
+// ---------- Tarjeta, formulario y campos ----------
+
+.adm-caja {
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+
+  h2 {
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin: 0 8px 2px 0;
+      border-radius: 2px;
+      background: var(--marron);
+      vertical-align: middle;
+    }
+  }
+
+  p {
+    line-height: 1.5;
+  }
+}
+
+.adm-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include media600px {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-ancho {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--texto-2);
+  }
+
+  label small {
+    font-weight: 400;
+    font-size: 11.5px;
+    color: var(--texto-3);
+    line-height: 1.4;
+  }
+
+  label.adm-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    color: var(--texto);
+    font-size: 0.9rem;
+
+    input {
+      accent-color: var(--marron);
+    }
+  }
+}
+
+.adm input:not([type='checkbox']):not([type='radio']):not(.ui-control),
+.adm select:not(.ui-control),
+.adm textarea:not(.ui-control) {
+  border: 1px solid var(--linea-fuerte);
+  padding: 9px 10px;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--texto);
+  background: var(--superficie);
+  border-radius: 10px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: var(--marron);
+    box-shadow: 0 0 0 3px rgba(75, 56, 40, 0.12);
+  }
+}
+
+.adm textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+// Dentro del panel, los campos como los de la plataforma: 34 px, borde fino y esquinas de 8 px
+// (la entrada, .adm-entrada, se queda como está)
+.adm.adm-app input:not([type='checkbox']):not([type='radio']):not(.ui-control),
+.adm.adm-app select:not(.ui-control),
+.adm.adm-app textarea:not(.ui-control) {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-color: var(--linea);
+  border-radius: var(--radio-s);
+  box-shadow: var(--sombra-s);
+  font-size: 13.5px;
+  color: var(--tinta);
+
+  &:focus {
+    border-color: var(--marron);
+    box-shadow: 0 0 0 3px rgba(75, 56, 40, 0.12);
+  }
+
+  @media (max-width: 760px) {
+    font-size: 16px;
+  }
+}
+
+.adm.adm-app input[type='checkbox'],
+.adm.adm-app input[type='radio'] {
+  accent-color: var(--marron);
+}
+
+// ---------- Botones (como ui-boton: principal marrón, secundario blanco) ----------
+
+.adm-boton {
+  background: var(--marron);
+  color: $white;
+  padding: 0 14px;
+  min-height: 34px;
+  border-radius: var(--radio-s);
+  border: 1px solid transparent;
+  box-shadow: var(--sombra-boton);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--marron-oscuro);
+    color: $white;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &--claro {
+    background: var(--superficie);
+    color: var(--tinta);
+    border: 1px solid var(--linea);
+    box-shadow: var(--sombra-s);
+
+    &:hover:not(:disabled) {
+      background: var(--superficie-2);
+      border-color: var(--linea-fuerte);
+      color: var(--tinta);
+    }
+  }
+
+  &--peligro {
+    background: var(--mal);
+  }
+}
+
+.adm-mini {
+  padding: 0 10px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+}
+
+.adm-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  align-items: center;
+}
+
+// ---------- Mensajes y notas ----------
+
+.adm-mensaje {
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 10px 0;
+  border-radius: var(--radio-s);
+  background: var(--bien-fondo);
+  color: var(--texto);
+  border-left: 3px solid var(--bien);
+
+  &.is-error {
+    background: var(--mal-fondo);
+    border-color: var(--mal);
+  }
+}
+
+.adm-nota {
+  font-size: 12.5px;
+  color: var(--texto-3);
+}
+
+.adm-avisos {
+  background: var(--aviso-fondo);
+  border: 1px solid var(--aviso-linea);
+  border-radius: var(--radio-s);
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+
+  strong {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 4px;
+  }
+}
+
+.adm-notas {
+  font-size: 0.85rem;
+  color: var(--aviso);
+  line-height: 1.5;
+  margin: 6px 0;
+}
+
+.adm-enlace {
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--marron);
+}
+
+.adm details > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin: 8px 0;
+  list-style: none;
+
+  &::before {
+    content: '▸ ';
+  }
+}
+
+.adm details[open] > summary::before {
+  content: '▾ ';
+}
+
+// ---------- Huecos libres (sesiones de miembros y Añadir → Reserva) ----------
+
+.adm-huecos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.85rem;
+  margin: 8px 0;
+
+  button {
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-s);
+    background: var(--superficie);
+    color: var(--tinta);
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--marron);
+    }
+
+    &.is-activo {
+      background: var(--marron);
+      color: $white;
+      border-color: var(--marron);
+    }
+  }
+}
+
+// ---------- Tabla sencilla (Movimientos → Categorías) ----------
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adm-scroll {
+  overflow-x: auto;
+}
+
+.adm-tabla {
+  width: 100%;
+  font-size: 13px;
+
+  th {
+    text-align: left;
+    color: var(--texto-3);
+    font-weight: 500;
+    font-size: 11.5px;
+    padding: 0 8px 8px 0;
+  }
+
+  td {
+    padding: 8px 8px 8px 0;
+    border-top: 1px solid var(--linea-2);
+    vertical-align: top;
+  }
+
+  // Filas con su etiqueta en <th scope="row">: como una celda normal
+  tbody th {
+    font-size: inherit;
+    color: inherit;
+    font-weight: 400;
+    padding: 8px 8px 8px 0;
+    border-top: 1px solid var(--linea-2);
+    vertical-align: top;
+  }
+
+  tr.is-total th,
+  tr.is-total td {
+    font-weight: 500;
+    border-top: 1px solid var(--marron);
+  }
+
+  tr.is-apagado td {
+    color: var(--texto-3);
+  }
+}
+
+.adm-fig__h3 {
+  font-size: 0.78rem;
+  letter-spacing: 0.3px;
+  color: var(--texto-3);
+  font-weight: 500;
+  margin: 14px 0 8px;
+}
+
+// ---------- Formularios de gasto, ingreso y gasto fijo (components/admin/Finanzas.jsx) ----------
+
+.adm-fin-form {
+  h2 {
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .ui-conmutador {
+    margin-bottom: 10px;
+  }
+}
+
+.adm-fin-grupo {
+  margin-bottom: 12px;
+
+  h3 {
+    font-size: 11.5px;
+    color: var(--texto-3);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+}
+
+.adm-fin-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+
+  &--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  button {
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-s);
+    background: var(--superficie);
+    box-shadow: var(--sombra-s);
+    color: var(--tinta);
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    min-height: 40px;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--marron);
+    }
+
+    &.is-activo {
+      background: var(--marron);
+      border-color: var(--marron);
+      color: $white;
+    }
+  }
+
+  @include media600px {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &--3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.adm .adm-fin-importe {
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-fin-etq {
+  display: block;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--texto-2);
+  margin-bottom: 6px;
+}
+
+.adm-fin-radios {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  legend {
+    font-weight: 500;
+    font-size: 12.5px;
+    color: var(--texto-2);
+    margin-bottom: 6px;
+  }
+}
+
+.adm-fin-botones {
+  @include media600px {
+    .ui-boton,
+    .adm-boton {
+      width: 100%;
+    }
+  }
+}
+
+.adm-fin-mes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--texto-2);
+  max-width: 280px;
+}
+

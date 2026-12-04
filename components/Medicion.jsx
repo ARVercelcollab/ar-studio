@@ -3,7 +3,7 @@ import { datosDePagina, medir } from '../lib/medicion'
 
 // Cuenta los clics en los botones que importan, en cualquier página, sin tener que tocar cada botón:
 // escucha los clics de toda la página y mira adónde iban.
-//   clic_reservar  -> cualquier botón o enlace de Reservar (abre Calendly)
+//   clic_reservar  -> cualquier botón o enlace de Reservar (abre Calendly o lleva a /reservar)
 //   clic_whatsapp  -> enlaces a WhatsApp (botones del plan mensual)
 //   clic_correo    -> enlaces de correo
 //   clic_llamar    -> enlaces de teléfono (hoy no hay ninguno; queda preparado)
@@ -54,6 +54,7 @@ function queEs(elemento) {
     const href = enlace.getAttribute('href') || ''
     if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href)) return ['clic_whatsapp', enlace]
     if (/calendly\.com/i.test(href)) return ['clic_reservar', enlace]
+    if (/^\/reservar(\/|\?|#|$)/.test(href)) return ['clic_reservar', enlace]
     if (/^mailto:/i.test(href)) return ['clic_correo', enlace]
     if (/^tel:/i.test(href)) return ['clic_llamar', enlace]
     return [null, null]

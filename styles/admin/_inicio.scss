@@ -1,0 +1,429 @@
+// Panel · pantalla «Inicio» (pages/admin/index.jsx y components/admin/inicio/*), como el Inicio de la
+// plataforma: cifras del mes, la frase, «Hoy en el estudio», «Por revisar», últimos movimientos, el
+// gráfico por meses y «En qué se va el dinero». Todo bajo .adm; colores de _tokens.scss.
+@use 'tokens' as *;
+
+.adm {
+  .ini-contenido {
+    transition: opacity 0.15s;
+
+    &.is-cargando {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    > .ui-seccion:first-child {
+      margin-top: 0;
+    }
+  }
+
+  // La frase del mes
+  .ini-lectura {
+    margin: 14px 0 0;
+    padding: 13px 18px;
+    border: 1px solid var(--beige-2);
+    border-radius: var(--radio);
+    background: var(--beige-3);
+    color: var(--texto);
+    font-size: 13.5px;
+    line-height: 1.55;
+
+    strong {
+      color: var(--tinta);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .ini-lectura__nota {
+    color: var(--texto-2);
+  }
+
+  // ---------- Fila de tres cajas: hoy, por revisar, últimos movimientos ----------
+  .ini-tres,
+  .ini-dos {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (min-width: $tablet-min) {
+    .ini-tres {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ini-tres--3 > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: $grande-min) {
+    .ini-tres--3 {
+      grid-template-columns: 1.25fr 1fr 1fr;
+    }
+
+    .ini-tres--3 > :last-child {
+      grid-column: auto;
+    }
+
+    .ini-dos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  // «Hoy en el estudio»
+  .ini-hoy__quien {
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .ini-hoy__lista li.es-hecha time,
+  .ini-hoy__lista li.es-hecha strong {
+    color: var(--texto-3);
+  }
+
+  .ini-hoy__nota {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--linea-2);
+    color: var(--texto-3);
+    font-size: 12px;
+    line-height: 1.5;
+
+    strong {
+      color: var(--texto);
+      font-weight: 600;
+    }
+  }
+
+  .ini-hoy__mas {
+    color: var(--texto-2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  // «Por revisar»
+  .ini-revisar__lista > li {
+    display: block;
+  }
+
+  .ini-revisar__fila {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+
+    > .ui-icono {
+      width: 14px;
+      height: 14px;
+      color: var(--texto-3);
+    }
+  }
+
+  a.ini-revisar__fila:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ini-revisar__punto {
+    background: var(--texto-3);
+  }
+
+  .ini-revisar__punto--aviso {
+    background: var(--aviso);
+  }
+
+  .ini-revisar__punto--mal {
+    background: var(--mal);
+  }
+
+  .ini-revisar__texto {
+    min-width: 0;
+  }
+
+  .ini-revisar__importe {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ini-revisar__mas {
+    margin-top: 10px;
+    padding-left: 0;
+  }
+
+  // Últimos movimientos
+  .ini-filas > li {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .ini-filas__fecha {
+    color: var(--texto-3) !important;
+    font-weight: 500 !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+
+  .ini-filas__principal {
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ui-filas__sub {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .ini-filas__principal .ui-punto {
+    margin: -1px 6px 0 0;
+    vertical-align: middle;
+  }
+
+  a.ini-filas__principal:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ini-filas__importe {
+    color: var(--tinta);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &.ui-bien {
+      color: var(--bien);
+    }
+  }
+
+  // ---------- Gráfico de meses ----------
+  .ini-lectura-mes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 2px 0 12px;
+    color: var(--texto-2);
+    font-size: 12.5px;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    strong {
+      color: var(--tinta);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    strong.ui-bien {
+      color: var(--bien);
+    }
+
+    strong.ui-mal {
+      color: var(--mal);
+    }
+  }
+
+  .ini-lectura-mes__mes {
+    color: var(--texto-3);
+  }
+
+  .ini-muestra {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+
+  .ini-grafico {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ini-grafico__eje {
+    position: relative;
+    height: 176px;
+
+    span {
+      position: absolute;
+      right: 0;
+      transform: translateY(50%);
+      color: var(--texto-3);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  .ini-grafico__lienzo {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    height: 176px;
+    padding-top: 6px;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .ini-grafico__rej {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--linea-2);
+    pointer-events: none;
+  }
+
+  .ini-grafico__mes {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 4px;
+    border-radius: 8px 8px 0 0;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--superficie-2);
+    }
+
+    &.is-sel {
+      background: var(--beige-3);
+    }
+
+    &.es-vacio:hover {
+      background: none;
+    }
+  }
+
+  .ini-grafico__barras {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+
+    i {
+      display: block;
+      width: min(20px, 42%);
+      min-height: 2px;
+      border-radius: 4px 4px 0 0;
+    }
+  }
+
+  .ini-grafico__mes.es-vacio .ini-grafico__barras i {
+    min-height: 0;
+  }
+
+  .ini-grafico__etiquetas {
+    display: flex;
+    gap: 10px;
+    margin: 7px 0 0 52px;
+
+    span {
+      flex: 1;
+      min-width: 0;
+      color: var(--texto-3);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    span.is-sel {
+      color: var(--tinta);
+      font-weight: 600;
+    }
+  }
+
+  .ini-nota {
+    margin: 12px 0 0;
+    color: var(--texto-3);
+    font-size: 12px;
+  }
+
+  .ini-vacio {
+    margin: 0;
+    color: var(--texto-3);
+    font-size: 13px;
+  }
+
+  // «En qué se va el dinero»: la barra apilada y su lista
+  .ini-leyenda a:hover .ini-leyenda__nombre {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ini-leyenda__nombre {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ini-leyenda__pct {
+    min-width: 34px;
+    color: var(--texto-3);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ---------- Móvil ----------
+  @media (max-width: #{$tablet-min - 1px}) {
+    .ini-cifras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: $movil-max) {
+    .ini-lectura {
+      padding: 12px 14px;
+    }
+
+    .ini-grafico {
+      grid-template-columns: 38px minmax(0, 1fr);
+    }
+
+    .ini-grafico__lienzo {
+      gap: 6px;
+    }
+
+    .ini-grafico__eje,
+    .ini-grafico__lienzo {
+      height: 160px;
+    }
+
+    .ini-grafico__etiquetas {
+      gap: 6px;
+      margin-left: 46px;
+    }
+  }
+}

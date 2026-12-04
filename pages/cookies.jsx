@@ -1,4 +1,5 @@
 import ButtonArrow from "../components/button"
+import { RESERVAS_PROPIAS } from "../lib/enlaces"
 import Seo from "../components/Seo"
 import Link from "next/link"
 import { abrirAvisoCookies } from "../lib/medicion"
@@ -26,12 +27,14 @@ export default function PoliticaCookies() {
 
         <h2>2. Qué cookies usamos</h2>
         <ul className="legal__lista">
+          <li><strong>Cookies técnicas:</strong> necesarias para el funcionamiento básico del sitio. No hace falta aceptarlas.</li>
+          {RESERVAS_PROPIAS && <li><strong>Área de miembros:</strong> si eres miembro y entras en tu área, guardamos la cookie técnica <em>ar_miembro</em> durante 30 días para mantener tu sesión abierta. Solo sirve para saber que eres tú; se borra al pulsar «Salir» o al caducar. Es necesaria para el área, así que no pide consentimiento.</li>}
           <li>Solo cookies de análisis, y <strong>solo si pulsas «Aceptar»</strong> en el aviso de cookies:</li>
           <li><strong>_ga</strong>: distingue una visita de otra para contar cuántas personas entran. La pone Google Analytics. Dura 2 años.</li>
           <li><strong>_ga_7SGRYB4K71</strong>: guarda el estado de tu visita. La pone Google Analytics. Dura 2 años.</li>
           <li><strong>_fbp</strong>: la pone el píxel de Meta (Facebook e Instagram) para medir las visitas que llegan desde sus anuncios y publicaciones. Dura 3 meses.</li>
           <li>Google Analytics es un servicio de Google Ireland Limited y el píxel de Meta, de Meta Platforms Ireland Limited.</li>
-          <li>Si reservas, el calendario de reservas lo muestra Calendly, que tiene su propia política de cookies.</li>
+          {!RESERVAS_PROPIAS && <li>Si reservas, el calendario de reservas lo muestra Calendly, que tiene su propia política de cookies.</li>}
         </ul>
 
         <h2>3. Para qué las usamos</h2>

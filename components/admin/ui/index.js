@@ -1,0 +1,17 @@
+// Piezas del panel (diseño de la plataforma de AR Academy, tema Precisión, con los marrones del estudio).
+// Estilos en styles/admin/_ui.scss.
+//   import { Tarjeta, Cifra, Boton, Conmutador, Ficha, Etiqueta, Contacto, Vacio } from '../../components/admin/ui'
+export { default as Icono, NOMBRES_ICONOS } from './Icono'
+export { default as Logo } from './Logo'
+export { default as Boton, BotonIcono, EnlaceFlecha } from './Boton'
+export { default as Tarjeta, Rejilla, Seccion } from './Tarjeta'
+export { default as Cifra, Totales } from './Cifra'
+export { default as Conmutador, SelectorFlechas } from './Conmutador'
+export { default as Pestanas, GRUPOS } from './Pestanas'
+export { Buscador, BarraFiltros, Campo, Chips, Chip } from './Filtros'
+export { default as Tabla, Celda } from './Tabla'
+export { default as Ficha, FichaBloque, FichaAcciones, Datos } from './Ficha'
+export { default as Etiqueta, Punto, colorPanel } from './Etiqueta'
+export { default as Contacto } from './Contacto'
+export { default as Vacio, Aviso } from './Vacio'
+export { useImportesOcultos, useAlternarImportes, ocultoEnCookie, ImportesOcultos } from './Importes'

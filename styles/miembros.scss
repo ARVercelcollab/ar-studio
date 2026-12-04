@@ -1,0 +1,1615 @@
+@use './variables.scss' as *;
+@use './editorial' as ed;
+
+// ============================================================================================
+// LO QUE VE EL MIEMBRO: el área de miembros (/miembros, /miembros/reservar, /miembros/pagos,
+// la entrada), hazte miembro (/planmensual/alta), el contrato (/contrato/<token>) y la cuota
+// (/cuota/<token>). Diseño Editorial de la plataforma, en marrón (maquetas aprobadas en
+// panel-prototipo/plataforma: entrar, mi-inicio, mi-reservar, mi-pagos, hazte-miembro, contrato).
+//
+// La base (botones, cajas, campos, avisos…) está en _editorial.scss (clases ed-*). Aquí solo
+// lo propio de estas páginas, con el prefijo mb-. Todo va dentro de `.ed` (dos clases como
+// mínimo: así gana a la base aunque _editorial se emita más de una vez; ver su cabecera).
+//
+// Páginas
+//   .ed.mb                  área con menú: .mb-app (.mb-lat menú de la izquierda · .mb-col con
+//                           .mb-mtop barra marrón del móvil, .mb-main y .mb-mtabs pestañas del móvil)
+//   .ed.mb-entrar           entrada partida: foto con el lema (.mb-entrar__foto) y formulario
+//   .ed.mb-suelta           páginas sueltas con barra arriba (.ed-top): alta, contrato, cuota
+// ============================================================================================
+
+.ed {
+  // ------------------------------------------------------------------ área con menú
+
+  &.mb {
+    min-height: 100vh;
+  }
+
+  .mb-app {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  // Menú de la izquierda
+  .mb-lat {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px 14px;
+    background: #fff;
+    border-right: 1px solid ed.$linea-2;
+    overflow: auto;
+  }
+
+  .mb-lat__logo {
+    display: flex;
+    padding: 6px 10px 20px;
+    color: ed.$marron;
+  }
+
+  .mb-lat__grupo {
+    margin: 16px 10px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9a9a9a;
+  }
+
+  .mb-lat__item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 1px 0;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: ed.$texto-2;
+
+    .ed-ic {
+      width: 17px;
+      height: 17px;
+      color: ed.$texto-3;
+    }
+
+    .ed-n {
+      margin-left: auto;
+    }
+
+    &:hover {
+      background: #f4f4f4;
+      color: ed.$tinta;
+    }
+
+    &.is-on {
+      background: ed.$marron;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 ed.$beige;
+
+      .ed-ic {
+        color: #fff;
+      }
+
+      .ed-n {
+        background: #fff;
+        color: ed.$marron;
+      }
+    }
+  }
+
+  .mb-lat__pie {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  // Su nombre abajo del menú (o su inicial en la barra del móvil): al tocarlo, «Salir»
+  .mb-yo {
+    position: relative;
+
+    > summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid ed.$tinta;
+      background: #fff;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      > .ed-ic {
+        flex: none;
+        margin-left: auto;
+        width: 15px;
+        height: 15px;
+        color: ed.$texto-3;
+        transition: transform 0.2s;
+      }
+    }
+
+    &[open] > summary > .ed-ic {
+      transform: rotate(180deg);
+    }
+  }
+
+  .mb-yo__txt {
+    min-width: 0;
+
+    strong {
+      display: block;
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.25;
+      color: ed.$tinta;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      display: block;
+      font-size: 11.5px;
+      color: ed.$texto-3;
+    }
+  }
+
+  .mb-yo__menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 30;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid ed.$tinta;
+  }
+
+  .mb-yo__quien {
+    margin-bottom: 4px;
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid ed.$linea-2;
+
+    strong {
+      display: block;
+      font-size: 13px;
+      color: ed.$tinta;
+    }
+
+    small {
+      display: block;
+      font-size: 11.5px;
+      color: ed.$texto-3;
+    }
+  }
+
+  .mb-yo__salir {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: ed.$tinta;
+
+    .ed-ic {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover:not(:disabled) {
+      background: ed.$panel-2;
+    }
+  }
+
+  .mb-yo--movil {
+    > summary {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .mb-yo__menu {
+      left: auto;
+      right: 0;
+      top: calc(100% + 12px);
+      bottom: auto;
+      min-width: 220px;
+      color: ed.$texto;
+    }
+  }
+
+  // Columna del contenido
+  .mb-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+  }
+
+  .mb-main {
+    flex: 1;
+    min-width: 0;
+    padding: 34px 44px 64px;
+  }
+
+  .mb-main__ancho {
+    max-width: 1360px;
+  }
+
+  // Barra de arriba y pestañas de abajo: solo en el móvil
+  .mb-mtop,
+  .mb-mtabs {
+    display: none;
+  }
+
+  @include ed.movil {
+    .mb-app {
+      display: block;
+    }
+
+    .mb-lat {
+      display: none;
+    }
+
+    // La barra de arriba, marrón con el logo y los iconos en beige (nunca en negro)
+    .mb-mtop {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: ed.$marron;
+      border-bottom: 1px solid ed.$marron;
+      color: ed.$beige-3;
+    }
+
+    .mb-mtop__logo {
+      display: flex;
+      color: ed.$beige-3;
+    }
+
+    .mb-mtop__d {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .mb-mtop__ic {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      color: ed.$beige-3;
+
+      .ed-ic {
+        width: 20px;
+        height: 20px;
+      }
+
+      i {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: ed.$arena;
+        box-shadow: 0 0 0 2px ed.$marron;
+      }
+    }
+
+    .mb-mtabs {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 6px 6px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: #fff;
+      border-top: 1px solid ed.$tinta;
+
+      a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 5px 0;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: ed.$texto-3;
+
+        .ed-ic {
+          width: 21px;
+          height: 21px;
+        }
+
+        &.is-on {
+          color: ed.$marron;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .mb-main {
+      padding: 20px 16px 28px;
+    }
+  }
+
+  // Cabecera de página dentro del área (Reservar, Pagos)
+  .mb-cab {
+    .ed-ante {
+      margin-bottom: 10px;
+    }
+  }
+
+  .mb-cab__volver {
+    flex: none;
+  }
+
+  // Mensaje al volver de reservar, cambiar, cancelar o pagar
+  .mb-vuelta {
+    margin-top: 14px;
+  }
+
+  .mb-caja__pie {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid ed.$linea-2;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: ed.$texto-3;
+  }
+
+  // ------------------------------------------------------------------ Inicio
+
+  .mb-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 280px;
+    padding: 24px 26px;
+    overflow: hidden;
+    background: #111 center 55% / cover no-repeat;
+    color: #fff;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.1));
+    }
+
+    > * {
+      position: relative;
+    }
+
+    .ed-ante {
+      color: #ddd;
+    }
+
+    .ed-t1 {
+      font-size: 56px;
+      color: #fff;
+    }
+  }
+
+  .mb-inicio {
+    margin-top: 14px;
+  }
+
+  // La próxima sesión, con el día como en un calendario
+  .mb-proxima {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.15s;
+
+    > .ed-ic {
+      color: ed.$texto-3;
+    }
+
+    &:hover {
+      border-color: ed.$tinta;
+    }
+  }
+
+  .mb-minical {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    height: 64px;
+    background: ed.$beige-3;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: ed.$marron-2;
+
+    b {
+      font: 600 28px/1 ed.$letra-t;
+      letter-spacing: 0;
+      color: ed.$marron;
+    }
+  }
+
+  .mb-proxima__txt {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    strong {
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: ed.$tinta;
+    }
+  }
+
+  // Las sesiones
+  .mb-sesion {
+    .ed-filas__dia {
+      min-width: 76px;
+    }
+
+    &.is-cancelada strong {
+      color: ed.$texto-3;
+      text-decoration: line-through;
+    }
+  }
+
+  .mb-sesion__fin {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-left: auto;
+  }
+
+  .mb-sesion__acciones {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .mb-sesion__motivo {
+    color: ed.$aviso;
+  }
+
+  .mb-sesion__error {
+    flex: 1 1 100%;
+  }
+
+  // Sesiones pasadas, plegadas
+  .mb-plegable > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    > .ed-ic {
+      margin-left: auto;
+      width: 16px;
+      height: 16px;
+      color: ed.$texto-3;
+      transition: transform 0.2s;
+    }
+  }
+
+  .mb-plegable__n {
+    background: ed.$neutro-bg;
+    color: ed.$texto-2;
+  }
+
+  .mb-plegable[open] > summary {
+    margin-bottom: 14px;
+
+    > .ed-ic {
+      transform: rotate(180deg);
+    }
+  }
+
+  // Tus horas: la caja marrón
+  .mb-horas {
+    padding: 20px 22px;
+    background: ed.$marron;
+    color: ed.$beige-2;
+
+    .ed-rot {
+      color: ed.$beige;
+    }
+
+    p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: ed.$beige-2;
+    }
+
+    p + p {
+      margin-top: 6px;
+    }
+
+    b {
+      color: #fff;
+    }
+
+    .ed-cifra-xl {
+      margin-top: 10px;
+      font-size: 48px;
+      color: #fff;
+    }
+  }
+
+  .mb-horas__cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+
+    span {
+      font-size: 12px;
+      color: ed.$beige;
+    }
+  }
+
+  .mb-horas__sub {
+    margin-top: 8px;
+  }
+
+  .mb-horas__vacio {
+    margin: 12px 0 4px;
+  }
+
+  .mb-horas__accion {
+    margin-top: 18px;
+  }
+
+  .mb-horas .mb-horas__motivo {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: ed.$beige-2;
+  }
+
+  .mb-barra {
+    margin: 14px 0 12px;
+
+    .ed-barra {
+      margin: 0;
+      background: #6b5341;
+    }
+  }
+
+  .mb-barra__usadas {
+    background: ed.$beige-3;
+  }
+
+  .mb-barra__reservadas {
+    background: ed.$arena;
+  }
+
+  .mb-barra__libres {
+    background: #6b5341;
+    box-shadow: inset 0 0 0 1px #8a705a;
+  }
+
+  .mb-barra .ed-barra i.mb-barra__usadas {
+    background: ed.$beige-3;
+  }
+
+  .mb-barra .ed-barra i.mb-barra__reservadas {
+    background: ed.$arena;
+  }
+
+  .mb-barra__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: ed.$beige-2;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  // Tu plan
+  .mb-plan__fin {
+    margin-bottom: 12px;
+  }
+
+  .mb-plan__cuota {
+    margin-bottom: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid ed.$linea-2;
+
+    strong {
+      display: block;
+      font-size: 14px;
+      color: ed.$tinta;
+    }
+  }
+
+  .mb-condiciones {
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid ed.$linea-2;
+      font-size: 13px;
+      line-height: 1.45;
+      color: ed.$texto;
+
+      &:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+    }
+
+    .ed-ic {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      color: ed.$marron-2;
+      stroke-width: 2.2;
+    }
+  }
+
+  // La fianza por transferir (en el área y en el contrato)
+  .mb-fianza {
+    .mb-fianza__texto {
+      font-size: 13px;
+      line-height: 1.55;
+      color: ed.$texto;
+    }
+
+    .mb-fianza__texto + .mb-fianza__texto {
+      margin-top: 8px;
+    }
+
+    .ed-fianza__datos {
+      margin-bottom: 0;
+    }
+  }
+
+  .mb-fianza__iban {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+
+  // ------------------------------------------------------------------ Reservar
+
+  .mb-elegir {
+    padding: 22px 24px;
+  }
+
+  .mb-elegir__intro {
+    margin: -4px 0 18px;
+    font-size: 13px;
+    color: ed.$texto-2;
+  }
+
+  .mb-elegir__paso {
+    min-width: 0;
+    transition: opacity 0.2s;
+
+    > .ed-rot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: ed.$tinta;
+    }
+
+    &.is-cerrado {
+      opacity: 0.45;
+    }
+  }
+
+  .mb-elegir__num {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid ed.$tinta;
+    font: 700 10.5px/1 ed.$letra;
+    letter-spacing: 0;
+  }
+
+  .mb-elegir__seg {
+    margin-bottom: 22px;
+  }
+
+  .mb-elegir__rejilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .mb-elegir__dia {
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: ed.$tinta;
+  }
+
+  .mb-elegir__paso .ed-horas {
+    margin-bottom: 12px;
+  }
+
+  .mb-cargando {
+    min-height: 20px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: ed.$texto-3;
+  }
+
+  .mb-resumen {
+    .ed-dl {
+      margin-bottom: 14px;
+    }
+  }
+
+  .mb-resumen__aviso {
+    margin-bottom: 12px;
+  }
+
+  .mb-resumen__boton {
+    margin-top: 4px;
+  }
+
+  .mb-resumen__nota {
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .mb-mensajes {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+
+    li {
+      padding: 10px 12px;
+      border-left: 3px solid ed.$beige;
+      background: ed.$panel-2;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  }
+
+  .mb-mensajes--mal li {
+    border-left-color: ed.$mal;
+    background: ed.$mal-bg;
+  }
+
+  .mb-noreserva {
+    max-width: 720px;
+
+    .ed-texto {
+      margin-top: 14px;
+    }
+  }
+
+  // Reservada o cambiada
+  .mb-hecho {
+    padding: 34px 0 20px;
+  }
+
+  .mb-hecho__txt {
+    margin: 18px 0 6px;
+    font-size: 15px;
+    color: ed.$texto;
+  }
+
+  .mb-hecho__acciones {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  @include ed.movil {
+    .mb-elegir {
+      padding: 18px 16px;
+    }
+
+    .mb-elegir__rejilla {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .mb-hecho__acciones .ed-btn {
+      width: 100%;
+    }
+  }
+
+  // ------------------------------------------------------------------ Pagos
+
+  .mb-kpis {
+    margin: 0 0 14px;
+  }
+
+  .mb-kpi .ed-kpi__sub {
+    line-height: 1.45;
+  }
+
+  .mb-cuotas {
+    li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 6px 12px;
+      padding: 11px 0;
+      border-top: 1px solid ed.$linea-2;
+
+      &:first-child {
+        border-top: 0;
+        padding-top: 2px;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+
+    strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: ed.$tinta;
+    }
+
+    .is-bien .mb-cuotas__punto {
+      background: ed.$marron;
+      border-color: ed.$marron;
+    }
+
+    .is-mal .mb-cuotas__punto {
+      background: ed.$mal;
+      border-color: ed.$mal;
+    }
+
+    .is-aviso .mb-cuotas__punto {
+      background: ed.$arena;
+      border-color: ed.$arena;
+    }
+  }
+
+  .mb-cuotas__punto {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid ed.$texto-3;
+  }
+
+  .mb-cuotas__txt {
+    min-width: 0;
+  }
+
+  .mb-cuotas__imp {
+    font: 500 14px ed.$letra-t;
+    color: ed.$tinta;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .mb-cuotas__pagar {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .mb-tarjeta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid ed.$linea;
+
+    p {
+      margin-top: 2px;
+    }
+  }
+
+  .mb-tarjeta__chip {
+    flex: none;
+    width: 40px;
+    height: 28px;
+    background: linear-gradient(135deg, ed.$marron, ed.$arena);
+  }
+
+  .mb-tarjeta__num {
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+    color: ed.$tinta;
+  }
+
+  .mb-tarjeta__aviso {
+    margin-top: 12px;
+  }
+
+  .mb-tarjeta__nota {
+    margin-top: 10px;
+  }
+
+  .mb-escribenos__intro {
+    margin: -4px 0 12px;
+    font-size: 13px;
+    color: ed.$texto-2;
+  }
+
+  .mb-escribenos__nota {
+    margin-top: 10px;
+  }
+
+  .mb-escribenos__campo {
+    margin: 14px 0 12px;
+  }
+
+  .mb-escribenos .ed-aviso {
+    margin-bottom: 12px;
+  }
+
+  .mb-escribenos__pie {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+
+    .ed-enl {
+      white-space: normal;
+    }
+
+    .ed-enl .ed-ic {
+      color: ed.$verde-wa;
+    }
+  }
+
+  @include ed.movil {
+    .mb-cuotas li {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .mb-cuotas .ed-estado {
+      grid-column: 2 / -1;
+      justify-self: start;
+    }
+  }
+
+  // ------------------------------------------------------------------ diálogo (cancelar)
+
+  .mb-dialogo {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(22, 22, 22, 0.45);
+  }
+
+  .mb-dialogo__caja {
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 26px 26px 22px;
+    background: #fff;
+    border: 1px solid ed.$tinta;
+  }
+
+  .mb-dialogo__titulo {
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+
+  .mb-dialogo__cuerpo {
+    display: grid;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .mb-dialogo__sesion {
+    font: 500 17px/1.35 ed.$letra-t;
+    color: ed.$tinta;
+  }
+
+  .mb-dialogo__acciones {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  @include ed.movil {
+    .mb-dialogo {
+      align-items: end;
+      padding: 0;
+    }
+
+    .mb-dialogo__caja {
+      max-width: none;
+      padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+      border-width: 1px 0 0;
+    }
+
+    .mb-dialogo__acciones .ed-btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  // ------------------------------------------------------------------ entrada (pedir el enlace)
+
+  &.mb-entrar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .mb-entrar__foto {
+    position: relative;
+    min-height: 100vh;
+    background: #111 center 30% / cover no-repeat;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.75));
+    }
+  }
+
+  .mb-entrar__logo {
+    position: absolute;
+    top: 36px;
+    left: 44px;
+    z-index: 1;
+    display: flex;
+    color: #fff;
+  }
+
+  .mb-entrar__lema {
+    position: absolute;
+    left: 44px;
+    right: 44px;
+    bottom: 44px;
+    z-index: 1;
+    font-size: clamp(34px, 4vw, 58px);
+    color: #fff;
+  }
+
+  .mb-entrar__lado {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 40px;
+    background: #fff;
+  }
+
+  .mb-entrar__caja {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .mb-entrar__t {
+    font-size: 30px;
+  }
+
+  .mb-entrar__texto {
+    font-size: 14px;
+    line-height: 1.55;
+    color: ed.$texto-2;
+  }
+
+  .mb-entrar__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    .ed-input {
+      height: 46px;
+    }
+  }
+
+  .mb-entrar__nota {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: ed.$texto-3;
+
+    b {
+      color: ed.$tinta;
+    }
+  }
+
+  @include ed.movil {
+    &.mb-entrar {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+
+    .mb-entrar__foto {
+      min-height: 360px;
+    }
+
+    .mb-entrar__logo {
+      top: 20px;
+      left: 20px;
+
+      svg {
+        width: 120px;
+        height: auto;
+      }
+    }
+
+    .mb-entrar__lema {
+      left: 20px;
+      right: 20px;
+      bottom: 22px;
+      font-size: 34px;
+    }
+
+    .mb-entrar__lado {
+      justify-content: flex-start;
+      padding: 28px 20px 40px;
+    }
+  }
+
+  // ------------------------------------------------------------------ páginas sueltas (alta, contrato, cuota)
+
+  &.mb-suelta {
+    min-height: 100vh;
+  }
+
+  .mb-top .ed-top__logo {
+    color: ed.$marron;
+  }
+
+  // En el móvil los cuatro pasos no caben: solo el paso de ahora lleva el nombre a la vista
+  // (los demás, el número; el nombre sigue ahí para los lectores de pantalla)
+  @include ed.movil {
+    .mb-top .ed-pasos {
+      justify-content: space-between;
+      overflow: visible;
+
+      li {
+        position: relative;
+      }
+
+      li:not(.is-on) .mb-pasos__t {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    }
+  }
+
+  // Lo de arriba de una ficha (estado, título y texto)
+  .mb-ficha {
+    > .ed-estado {
+      margin-bottom: 14px;
+    }
+
+    > .ed-aviso,
+    > .ed-caja {
+      margin-top: 18px;
+    }
+
+    > .ed-nota {
+      margin-top: 14px;
+    }
+  }
+
+  .mb-ficha__t {
+    margin-bottom: 14px;
+  }
+
+  .mb-ficha__intro {
+    max-width: 640px;
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: ed.$texto-2;
+  }
+
+  .mb-ficha__boton {
+    margin-top: 20px;
+  }
+
+  // Hazte miembro
+  .mb-alta__intro {
+    max-width: 640px;
+    margin: 16px 0 24px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: ed.$texto-2;
+  }
+
+  .mb-alta__planes {
+    margin-bottom: 14px;
+  }
+
+  .mb-alta__error-plan {
+    margin: -6px 0 14px;
+  }
+
+  .mb-plan {
+    display: block;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s, box-shadow 0.15s;
+
+    > span {
+      display: block;
+    }
+
+    > .ed-kpi__rot {
+      display: flex;
+      min-height: 22px;
+    }
+
+    &:hover:not(.is-on) {
+      background: ed.$panel-2;
+    }
+
+    &.is-on {
+      box-shadow: inset 0 0 0 2px ed.$marron;
+    }
+  }
+
+  .mb-plan__lista {
+    margin-top: 12px;
+    border-top: 1px solid ed.$linea-2;
+
+    > span {
+      display: block;
+      padding: 8px 0;
+      border-bottom: 1px solid ed.$linea-2;
+      font-size: 13px;
+      line-height: 1.45;
+      color: ed.$texto-2;
+
+      &:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  .mb-alta__datos {
+    margin-top: 14px;
+  }
+
+  .mb-alta__nota {
+    margin-top: 14px;
+  }
+
+  .mb-alta__resumen {
+    max-width: 420px;
+    margin: 26px 0 0 auto;
+  }
+
+  .mb-alta__aviso {
+    margin-top: 12px;
+  }
+
+  .mb-alta__pie {
+    margin-top: 18px;
+    padding-top: 20px;
+    border-top: 1px solid ed.$linea-2;
+  }
+
+  .mb-alta__condiciones {
+    flex: 1 1 auto;
+    max-width: 560px;
+    line-height: 1.55;
+  }
+
+  .mb-alta__pagar {
+    flex: none;
+  }
+
+  @include ed.movil {
+    .mb-alta__resumen {
+      max-width: none;
+      margin-top: 20px;
+    }
+
+    .mb-alta__pie {
+      .mb-alta__condiciones {
+        order: 2;
+      }
+
+      .mb-alta__pagar {
+        order: 1;
+      }
+
+      .ed-btn--s {
+        order: 3;
+      }
+    }
+  }
+
+  // El contrato
+  .mb-contrato__ok {
+    margin-bottom: 20px;
+  }
+
+  .mb-contrato__rejilla {
+    margin-top: 26px;
+  }
+
+  .mb-contrato__descargar {
+    margin: 20px 0 26px;
+  }
+
+  .mb-papel {
+    position: relative;
+  }
+
+  .mb-papel__hoja {
+    max-height: 640px;
+    overflow: auto;
+    padding: 30px 34px;
+    border: 1px solid ed.$linea;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #2b2b2b;
+    overscroll-behavior: contain;
+
+    h3 {
+      margin: 18px 0 4px;
+      font: 600 12px/1.4 ed.$letra;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: ed.$tinta;
+    }
+
+    p + p {
+      margin-top: 6px;
+    }
+
+    // El cierre («Y en conformidad…») va separado de la última cláusula
+    section + p {
+      margin-top: 14px;
+    }
+
+    ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      list-style: disc;
+    }
+
+    li + li {
+      margin-top: 3px;
+    }
+
+    dl > div {
+      display: flex;
+      gap: 8px;
+    }
+
+    dt {
+      flex: none;
+      color: ed.$texto-3;
+    }
+  }
+
+  .mb-papel.is-abierto .mb-papel__hoja {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .mb-papel__titulo {
+    font: 300 26px/1.05 ed.$letra-t;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: ed.$tinta;
+  }
+
+  .mb-papel__sub {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: ed.$marron-2;
+  }
+
+  .mb-papel__lugar {
+    margin: 4px 0 10px;
+    font-size: 12.5px;
+    color: ed.$texto-3;
+  }
+
+  .mb-papel__parte {
+    margin-bottom: 4px;
+  }
+
+  .mb-papel__abrir {
+    margin-top: 10px;
+  }
+
+  .mb-firmar__rot {
+    margin: 22px 0 10px;
+  }
+
+  .mb-firmar__acepta {
+    margin-top: 14px;
+  }
+
+  .mb-firmar__aviso {
+    margin-top: 14px;
+  }
+
+  .mb-firmar__boton {
+    margin: 16px 0 10px;
+  }
+
+  // El recuadro de la firma
+  .mb-firma {
+    display: grid;
+    gap: 6px;
+  }
+
+  .mb-firma__lienzo {
+    display: block;
+    width: 100%;
+    height: 150px;
+    border: 1px solid ed.$linea;
+    background: ed.$panel-2 linear-gradient(transparent 112px, ed.$linea 112px, ed.$linea 113px, transparent 113px);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .mb-firma.is-error .mb-firma__lienzo {
+    border-color: ed.$mal;
+  }
+
+  .mb-firma__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: ed.$texto-3;
+  }
+
+  // La cuota
+  .mb-cuota__error {
+    margin-top: 14px;
+  }
+
+  .mb-cuota__pagar {
+    margin-top: 16px;
+  }
+
+  .mb-cuota__caja .ed-nota {
+    margin-top: 12px;
+  }
+
+  @include ed.movil {
+    .mb-papel__hoja {
+      max-height: 420px;
+      padding: 20px;
+    }
+
+    .mb-papel__titulo {
+      font-size: 22px;
+    }
+
+    .mb-hero {
+      min-height: 300px;
+      margin: -20px -16px 16px;
+      padding: 20px 18px;
+
+      .ed-t1 {
+        font-size: 42px;
+      }
+    }
+
+    .mb-proxima {
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+    }
+
+    .mb-sesion__fin {
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+  }
+}
+
+// ---------- Enlace en la página del plan mensual ----------
+
+.mbr-yaeres {
+  margin-top: 18px;
+  text-align: center;
+  font-family: $aktiv;
+  font-weight: 300;
+  font-size: 0.95rem;
+  color: $brown;
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}
+
+// ---------- Barra de la página de muestra (solo en local) ----------
+
+.mbr-muestra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 16px;
+  font-family: $aktiv;
+  font-size: 0.8rem;
+  color: #8a7a6c;
+  background: #fbf8f4;
+  border-bottom: 1px dashed #e6ded5;
+
+  a {
+    color: $brown;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &.is-activo {
+      font-weight: 400;
+      text-decoration: none;
+      background: $brown;
+      color: $white;
+      padding: 2px 6px;
+    }
+  }
+}
