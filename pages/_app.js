@@ -41,6 +41,8 @@ export default function MyApp({ Component, pageProps }) {
 
   if (PLATAFORMA.some((base) => empiezaPor(pathname, base))) {
     const privada = PRIVADAS.some((base) => empiezaPor(pathname, base))
+    // La vuelta del banco dura un momento: sin aviso de cookies (vale lo que eligió al reservar)
+    const deVuelta = pathname === '/reservar/hecha'
     return (
       <>
         <Head>
@@ -48,7 +50,7 @@ export default function MyApp({ Component, pageProps }) {
           <meta name="theme-color" content="#4b3828" />
           <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         </Head>
-        {!privada && <><CookieConsent /><Medicion /></>}
+        {!privada && <>{!deVuelta && <CookieConsent />}<Medicion /></>}
         <Component {...pageProps} />
       </>
     )

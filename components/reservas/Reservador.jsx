@@ -9,6 +9,7 @@ import {
 import Logo from '../admin/ui/Logo'
 import { fechaMadrid, sumarDias, diaSemana, nombreMes, textoFecha, textoDia } from '../../lib/reservas/tiempo'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
+import { datosDePagina, medir } from '../../lib/medicion'
 
 const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 const dos = (n) => String(n).padStart(2, '0')
@@ -193,7 +194,24 @@ export default function Reservador() {
       try {
         window.fbq?.('track', 'InitiateCheckout', { value: (total || 0) / 100, currency: 'EUR' })
       } catch {}
-      irAlTpv(r.pago)
+      // A Analytics, el paso antes de pagar (la reserva hecha se cuenta al volver, en /reservar/hecha).
+      // Se espera a que salga, medio segundo como mucho, para no retrasar el pago.
+      let ido = false
+      const alTpv = () => {
+        if (ido) return
+        ido = true
+        irAlTpv(r.pago)
+      }
+      medir('reserva_ir_a_pagar', {
+        ...datosDePagina(window.location.pathname),
+        donde: 'reserva-web',
+        horas,
+        value: (total || 0) / 100,
+        currency: 'EUR',
+        event_callback: alTpv,
+        event_timeout: 500,
+      })
+      setTimeout(alTpv, 500)
     } catch (e) {
       setEnviando(false)
       if (e.datos?.errores) setErrores(e.datos.errores)
