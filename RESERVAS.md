@@ -147,6 +147,15 @@ el correo, que sale en el panel y que el pago aparece en el portal de pruebas de
 6. Comprobar en *Google Calendar* (panel) que está conectado y al día. Las reservas que vienen de Calendly no se copian (Calendly ya las pone), así que no hay duplicados mientras convivan.
 7. Cuando todo vaya bien un par de semanas, dar de baja Calendly.
 
+**Medición.** Al volver del banco con un alquiler pagado, el cliente pasa un momento por `/reservar/hecha`
+(«Pago recibido. Abriendo tu reserva…»), que lo cuenta en Google Analytics como `reserva_completada`
+(`donde = reserva-web`, con el importe y las horas) y en Meta como `Purchase`, y le lleva a su reserva. Es el mismo
+evento que daba Calendly, así que al marcarlo como evento clave en Analytics cuenta las dos cosas. Al pulsar
+«Pagar» sale `reserva_ir_a_pagar`. La dirección de la reserva (`/reserva/<código>`) no llega nunca a Google ni a
+Meta: va en una cookie de 10 minutos que solo lee el servidor (`lib/reservas/vuelta.js`), y esa vuelta no lleva
+página anterior (así el banco tampoco sale en Analytics como si la visita viniera de otra web). Las sesiones de
+los miembros no se cuentan.
+
 ### 6. Pendiente fuera de la fase 1
 
 - **Facturas:** todas las reservas y cuotas cobradas salen solas, completas (AR-W) o simplificadas (AR-S), con el mismo diseño que las manuales (serie AR-M). La simplificada vale hasta 400 € con IVA, que cubre cualquier reserva del estudio. Las de Calendly las sigue haciendo Stripe. Las **rectificativas** (cuando se devuelve dinero de una reserva ya facturada) se hacen de momento a mano; el panel avisa. Antes del 1-7-2027 (o 1-1-2027 si factura una sociedad) hay que pasar a un programa que cumpla **Veri*factu**: este no lo cumple.
