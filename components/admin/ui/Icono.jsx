@@ -38,6 +38,7 @@ const ICONOS = {
   bajar: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   candado: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   salir: <><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16l-4-4 4-4M6 12h10" /></>,
+  campana: <><path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9z" /><path d="M10.2 20.5a2 2 0 0 0 3.6 0" /></>,
 }
 
 export const NOMBRES_ICONOS = Object.keys(ICONOS)
