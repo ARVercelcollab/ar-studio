@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react'
 import { reservaPorToken } from '../../lib/reservas/servicio'
 import { tokenDeVuelta, cuentaComoReserva, datosParaMedir } from '../../lib/reservas/vuelta'
 import { datosDePagina, medir } from '../../lib/medicion'
-import Logo from '../../components/admin/ui/Logo'
+import BarraArriba from '../../components/reservas/BarraArriba'
 import Icono from '../../components/reservas/Icono'
 import LetrasPlataforma from '../../components/LetrasPlataforma'
 
@@ -53,27 +53,29 @@ export default function ReservaHecha({ seguir, contar, importeCent, horas }) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <LetrasPlataforma />
-      <main className="rsv-ed rsv-pag">
-        <header className="rsv-top">
-          <Link href="/" className="rsv-logo" aria-label="AR Studio, ir a la portada"><Logo ancho={132} /></Link>
-        </header>
-        <div className="rsv-cuerpo">
-          <section className="rsv-fin">
-            <div className="rsv-fin__check"><Icono n="ok" /></div>
-            {seguir ? (
-              <>
-                <h1 className="rsv-t1">Pago recibido</h1>
-                <p className="rsv-fin__intro"><span className="rsv-spinner" />Abriendo tu reserva…</p>
-                <p className="rsv-peq rsv-muted"><a className="rsv-enl-s" href={SEGUIR}>Si no se abre sola, pulsa aquí</a></p>
-              </>
-            ) : (
-              <>
-                <h1 className="rsv-t1">Gracias por reservar</h1>
-                <p className="rsv-fin__intro">Si has pagado, te hemos mandado la confirmación por correo con el enlace a tu reserva. Si no te llega en unos minutos, mira en spam o escríbenos.</p>
-                <p className="rsv-peq"><Link className="rsv-enl-s" href="/">Volver a la web</Link></p>
-              </>
-            )}
-          </section>
+      <main className="rsv-ed rsv-suelta">
+        <div className="rvp">
+          <BarraArriba />
+          <div className="rvp-pag rvp-pag--estrecha">
+            <section className="rvp-caja rvp-fin">
+              <span className="rvp-fin__ok"><Icono n="ok" /></span>
+              {seguir ? (
+                <>
+                  <h1>Pago recibido</h1>
+                  <p><span className="rsv-spinner" />Abriendo tu reserva…</p>
+                  <p className="rvp-nota"><a href={SEGUIR}>Si no se abre sola, pulsa aquí</a></p>
+                </>
+              ) : (
+                <>
+                  <h1>Gracias por reservar</h1>
+                  <p>Si has pagado, te hemos mandado la confirmación por correo con el enlace a tu reserva. Si no te llega en unos minutos, mira en spam o escríbenos.</p>
+                  <div className="rvp-botones rvp-botones--centro">
+                    <Link className="rvp-btn rvp-btn--s rvp-btn--peq" href="/">Volver a la web</Link>
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
         </div>
       </main>
     </>

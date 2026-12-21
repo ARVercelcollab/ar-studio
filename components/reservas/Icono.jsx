@@ -29,6 +29,34 @@ const TRAZOS = {
     </>
   ),
   abajo: <path d="m5.5 9.5 6.5 6.5 6.5-6.5" />,
+  izq: <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />,
+  der: <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
+  siguiente: <path d="M5 12h14M13 6l6 6-6 6" />,
+  atras: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5M12 7.8h.01" />
+    </>
+  ),
+  reloj: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  mapa: (
+    <>
+      <path d="M12 20.5s-6.5-5.4-6.5-10.5a6.5 6.5 0 0 1 13 0c0 5.1-6.5 10.5-6.5 10.5Z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </>
+  ),
+  candado: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </>
+  ),
 }
 
 export default function Icono({ n, className = '' }) {
