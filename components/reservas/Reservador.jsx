@@ -1,14 +1,18 @@
-// Reserva del estudio por horas, en dos pantallas (como la maqueta aprobada por Carlos el 03-12-2026):
-// 1) duración, día y hora; 2) tus datos, con el carrito (estudio + metros de fondo) y el pago.
+// Reserva del estudio por horas, en dos pantallas: 1) duración, día y hora; 2) tus datos y el pago.
+// Diseño «opción A» que eligió Carlos el 21-12-2026 (maqueta en panel-prototipo/reservar-nuevo/):
+// el estilo de la plataforma con los marrones del estudio y sus mismas esquinas, los pasos arriba,
+// el resumen fijo a la derecha y, en el móvil, el total y el botón siempre abajo. Sin puntos medios.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
-  DURACIONES, HORARIO, ACTIVIDADES, FONDOS, EQUIPO_DISPONIBLE, TEXTO_FONDOS, TEXTO_EQUIPO, REGLAS, ESTUDIO, FONDO_METROS, FONDO_METRO_CENT,
-  formatoEuros, fondoCent, metrosDeFondo, textoFondo, textoEquipo,
+  DURACIONES, ACTIVIDADES, FONDOS, EQUIPO_DISPONIBLE, TEXTO_FONDOS, TEXTO_EQUIPO, REGLAS, ESTUDIO, FONDO_METROS, FONDO_METRO_CENT,
+  formatoEuros, fondoCent, metrosDeFondo,
 } from '../../lib/reservas/config'
 import Logo from '../admin/ui/Logo'
-import { fechaMadrid, sumarDias, diaSemana, nombreMes, textoFecha, textoDia } from '../../lib/reservas/tiempo'
+import Icono from './Icono'
+import { fechaMadrid, sumarDias, diaSemana, nombreMes, textoFecha, textoDia, textoDiaCorto } from '../../lib/reservas/tiempo'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
+import { validarReserva } from '../../lib/reservas/validacion'
 import { datosDePagina, medir } from '../../lib/medicion'
 
 const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
@@ -52,27 +56,49 @@ function faltaAlgo(c) {
   return !c.aceptaCondiciones
 }
 
-function Campo({ etiqueta, error, ancho, children }) {
+function Campo({ etiqueta, opcional, error, ancho, children }) {
   return (
-    <label className={`rsv-campo${error ? ' is-error' : ''}${ancho ? ' rsv-ancho' : ''}`}>
-      <span className="rsv-campo__etq">{etiqueta}</span>
+    <label className={`rvp-campo${error ? ' is-error' : ''}${ancho ? ' rvp-ancho' : ''}`}>
+      <span className="rvp-etq">{etiqueta}{opcional && <small> (opcional)</small>}</span>
       {children}
-      {error && <span className="rsv-error">{error}</span>}
+      {error && <span className="rvp-error">{error}</span>}
     </label>
   )
 }
 
-// Una pregunta con opciones en «chips» (radio o casillas)
+// Una pregunta con opciones en pastillas (radio o casillas)
 function Pregunta({ etiqueta, nota, error, children }) {
   return (
-    <div className="rsv-campo rsv-ancho">
-      <span className="rsv-campo__etq">{etiqueta}</span>
+    <div className="rvp-preg">
+      <span className="rvp-etq">{etiqueta}</span>
       {children}
-      {nota && <small className="rsv-nota">{nota}</small>}
-      {error && <span className="rsv-error">{error}</span>}
+      {nota && <small className="rvp-nota">{nota}</small>}
+      {error && <span className="rvp-error">{error}</span>}
     </div>
   )
 }
+
+function Pastilla({ tipo = 'radio', nombre, activa, onChange, children }) {
+  return (
+    <label className={`rvp-pill${activa ? ' is-activo' : ''}`}>
+      <input type={tipo} name={nombre} checked={activa} onChange={onChange} />
+      {tipo === 'checkbox' && activa && <Icono n="ok" />}
+      {children}
+    </label>
+  )
+}
+
+function Casilla({ activa, onChange, children }) {
+  return (
+    <label className={`rvp-chk${activa ? ' is-activo' : ''}`}>
+      <input type="checkbox" checked={activa} onChange={onChange} />
+      <i aria-hidden="true" />
+      <span>{children}</span>
+    </label>
+  )
+}
+
+const PASOS = ['Día y hora', 'Tus datos', 'Pago']
 
 const mayus = (t) => `${t[0].toUpperCase()}${t.slice(1)}`
 const finDe = (hora, horas) => `${String(Number(hora.slice(0, 2)) + horas).padStart(2, '0')}:${hora.slice(3)}`
@@ -95,6 +121,7 @@ export default function Reservador() {
   const [paso, setPaso] = useState(1)
   const refDia = useRef(null)
   const refArriba = useRef(null)
+  const refHoras = useRef(null)
 
   useEffect(() => {
     const h = fechaMadrid(new Date())
@@ -154,6 +181,15 @@ export default function Reservador() {
   }
 
   const elegirHora = (h) => setHora(h)
+  const elegirDia = (f) => {
+    setFecha(f)
+    setHora(null)
+    setPrecioDia(null)
+    // En el móvil las horas quedan debajo del calendario: se baja hasta ellas
+    if (window.matchMedia?.('(max-width: 760px)').matches) {
+      setTimeout(() => refHoras.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+    }
+  }
   const irAPaso = (n) => {
     setPaso(n)
     setAviso(null)
@@ -164,7 +200,10 @@ export default function Reservador() {
     setCliente((c) => ({ ...c, [campo]: valor }))
     setErrores((e) => ({ ...e, [campo]: undefined }))
   }
-  const cambiarFactura = (campo, valor) => setCliente((c) => ({ ...c, factura: { ...c.factura, [campo]: valor } }))
+  const cambiarFactura = (campo, valor) => {
+    setCliente((c) => ({ ...c, factura: { ...c.factura, [campo]: valor } }))
+    setErrores((e) => ({ ...e, [`factura${campo[0].toUpperCase()}${campo.slice(1)}`]: undefined }))
+  }
   const elegirFondo = (id) => {
     setCliente((c) => ({ ...c, fondos: id, fondoMetros: metrosDeFondo(id, c.fondoMetros) }))
     setErrores((e) => ({ ...e, fondos: undefined, fondoMetros: undefined }))
@@ -183,10 +222,15 @@ export default function Reservador() {
   const total = precio != null ? precio + fondo : null
   const puedeSeguir = Boolean(horas && fecha && hora)
   const listo = puedeSeguir && !faltaAlgo(cliente)
-  const franja = hora && horas ? `${hora} – ${finDe(hora, horas)}` : null
 
   async function pagar() {
-    if (!listo || enviando) return
+    if (!puedeSeguir || enviando) return
+    const revision = validarReserva({ ...cliente, fecha, hora, horas })
+    if (!revision.ok) {
+      setErrores(revision.errores)
+      setTimeout(() => document.querySelector('.rvp .is-error, .rvp .rvp-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30)
+      return
+    }
     setEnviando(true)
     setAviso(null)
     try {
@@ -233,222 +277,305 @@ export default function Reservador() {
 
   const [anio, numMes] = mes ? mes.split('-').map(Number) : [null, null]
   const primeraFinde = DURACIONES.find((d) => d.finde)
-  const logo = <Link href="/" className="rsv-logo" aria-label="AR Studio, ir a la portada"><Logo ancho={124} /></Link>
-  const alerta = aviso && <p className={`rsv-alerta${aviso.tipo === 'error' ? ' is-error' : ''}`}>{aviso.texto}</p>
+  const metros = metrosDeFondo(cliente.fondos, cliente.fondoMetros)
+  const fin = hora && horas ? finDe(hora, horas) : null
+  // Corto, para que en la barra del móvil quepa la hora: «Mar 29 dic, de 10:30 a 12:30»
+  const textoCuando = fecha && hora ? `${mayus(textoDiaCorto(fecha))}, de ${hora} a ${fin}` : null
+  const whatsapp = `https://wa.me/${ESTUDIO.whatsapp}`
+  const alerta = aviso && <p className={`rsv-alerta${aviso.tipo === 'error' ? ' is-error' : ''}`} role="alert">{aviso.texto}</p>
+
+  const cabecera = (
+    <header className="rvp-top">
+      <div className="rvp-top__in">
+        <Link href="/" className="rsv-logo" aria-label="AR Studio, ir a la portada"><Logo ancho={116} /></Link>
+        <div className="rvp-top__d">
+          <Link href="/" className="rvp-top__enl rvp-solo-ordenador"><Icono n="atras" />Volver a la web</Link>
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="rvp-top__enl rvp-top__enl--b"><Icono n="whatsapp" />WhatsApp</a>
+        </div>
+      </div>
+    </header>
+  )
+
+  const pasos = (
+    <ol className="rvp-pasos" aria-label="Pasos de la reserva">
+      {PASOS.map((nombre, i) => {
+        const n = i + 1
+        const clase = n === paso ? 'is-actual' : n < paso ? 'is-hecho' : ''
+        const contenido = <><b>{n}</b><span>{nombre}</span></>
+        return (
+          <li key={nombre} className={clase} aria-current={n === paso ? 'step' : undefined}>
+            {n < paso ? <button type="button" onClick={() => irAPaso(n)}>{contenido}</button> : contenido}
+          </li>
+        )
+      })}
+    </ol>
+  )
+
+  const filasReserva = (
+    <>
+      <div className="rvp-fila"><span>Duración</span><span>{horas ? `${horas} horas` : '—'}</span></div>
+      <div className="rvp-fila"><span>Día</span><span>{fecha ? textoDia(fecha) : '—'}</span></div>
+      <div className="rvp-fila"><span>Hora</span><span>{hora ? `De ${hora} a ${fin}` : '—'}</span></div>
+    </>
+  )
+
+  const totalHtml = (cifra) => (
+    <div className="rvp-total">
+      <span>Total</span>
+      <strong>{cifra != null ? formatoEuros(cifra) : '—'}<small>IVA incluido</small></strong>
+    </div>
+  )
 
   // ---------- 1. Duración, día y hora ----------
   if (paso === 1) {
     return (
-      <div className="rsv-rejilla rsv-rejilla--12" ref={refArriba}>
-        <section className="rsv-caja">
-          {logo}
-          <p className="rsv-ante">Valencia · luz natural · de {HORARIO.laborable.abre} a {HORARIO.laborable.cierra}</p>
-          <h1 className="rsv-t1">Reserva el <b>estudio</b></h1>
-          <p className="rsv-intro">Elige cuántas horas necesitas, el día y la hora. Pagas online y te llega la confirmación al momento.</p>
-          <p className="rsv-rot">¿Cuántas horas?</p>
-          <ul className="rsv-durs">
-            {DURACIONES.map((d) => (
-              <li key={d.horas}>
-                <button type="button" className={horas === d.horas ? 'is-activo' : ''} onClick={() => elegirDuracion(d.horas)} aria-pressed={horas === d.horas}>
-                  <b>{d.horas} h</b>
-                  <span>{formatoEuros(d.laborable)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="rsv-nota">IVA incluido. Sábados, domingos y festivos, desde {primeraFinde.horas} h ({primeraFinde.horas} h: {formatoEuros(primeraFinde.finde)}).</p>
-        </section>
-
-        <section className={`rsv-caja${horas ? '' : ' is-cerrado'}`} ref={refDia}>
-          <div className="rsv-caja__cab">
-            <h2 className="rsv-t2">Elige día y hora</h2>
-            <span className="rsv-peq rsv-muted">{mes ? `${mayus(nombreMes(numMes))} · hora de Madrid` : ''}</span>
-          </div>
-          {!horas && <p className="rsv-nota">Primero, elige cuántas horas.</p>}
-          {horas && mes && (
-            <div className="rsv-dia-hora">
-              <div className="rsv-cal">
-                <div className="rsv-mes">
-                  <button type="button" aria-label="Mes anterior" disabled={!hoy || mes <= hoy.slice(0, 7)} onClick={() => setMes(moverMes(mes, -1))}>‹</button>
-                  <p>{nombreMes(numMes)} {anio}</p>
-                  <button type="button" aria-label="Mes siguiente" disabled={!ultimoDia || mes >= ultimoDia.slice(0, 7)} onClick={() => setMes(moverMes(mes, 1))}>›</button>
-                </div>
-                <div className="rsv-semana">{SEMANA.map((x) => <span key={x}>{x}</span>)}</div>
-                <div className="rsv-dias">
-                  {celdasMes.map((f, i) => {
-                    if (!f) return <span key={`v${i}`} />
-                    const n = dias[f] || 0
-                    const finde = [0, 6].includes(diaSemana(f)) || festivos.includes(f)
-                    const clases = ['rsv-d', n ? 'is-libre' : 'is-lleno', finde ? 'is-finde' : '', fecha === f ? 'is-elegido' : ''].join(' ')
-                    return n ? (
-                      <button key={f} type="button" className={clases} onClick={() => { setFecha(f); setHora(null); setPrecioDia(null) }} aria-label={textoFecha(f)}>
-                        {Number(f.slice(8))}
-                      </button>
-                    ) : (
-                      <span key={f} className={clases}>{Number(f.slice(8))}</span>
-                    )
-                  })}
-                </div>
-                <p className="rsv-cargando">{cargandoDias ? 'Buscando huecos…' : !Object.values(dias).some(Boolean) ? 'No quedan huecos este mes.' : horas >= 4 ? 'Los días con punto son fin de semana o festivo: tienen precio de fin de semana.' : ''}</p>
-              </div>
-
-              <div className="rsv-horas-col">
-                {!fecha ? (
-                  <p className="rsv-nota">Elige un día con hueco en el calendario.</p>
-                ) : (
-                  <>
-                    <p className="rsv-peq rsv-fuerte">{textoDia(fecha)} · {horas} horas</p>
-                    {libres === null ? (
-                      <p className="rsv-cargando">Cargando horas…</p>
-                    ) : libres.length === 0 ? (
-                      <p className="rsv-cargando">Ese día ya no queda hueco de {horas} horas.</p>
-                    ) : (
-                      <div className="rsv-horas">
-                        {libres.map((h) => (
-                          <button key={h} type="button" className={hora === h ? 'is-activo' : ''} onClick={() => elegirHora(h)} aria-pressed={hora === h}>{h}</button>
-                        ))}
-                      </div>
-                    )}
-                    {hora && <p className="rsv-peq rsv-franja">De <b>{hora} a {finDe(hora, horas)}</b>{precio != null ? ` · ${formatoEuros(precio)}` : ''}</p>}
-                  </>
-                )}
-                {alerta}
-                <button type="button" className="rsv-btn rsv-btn--p rsv-btn--ancho" disabled={!puedeSeguir} onClick={() => irAPaso(2)}>Siguiente: tus datos</button>
-                <p className="rsv-nota">Luego, las preguntas de siempre y pagas con tarjeta o Bizum. La hora se te guarda {REGLAS.minutosRetencionPago} minutos mientras pagas.</p>
-              </div>
+      <div className="rvp" ref={refArriba}>
+        {cabecera}
+        <div className="rvp-pag">
+          <div className="rvp-cab">
+            <div>
+              <h1>Reserva el estudio</h1>
+              <p>Elige cuántas horas necesitas, el día y la hora. Pagas online con tarjeta o Bizum y te llega la confirmación al momento.</p>
             </div>
-          )}
-          <p className="rsv-nota rsv-nota--pie">Entre una reserva y otra dejamos {REGLAS.margenEntreReservasMin} minutos para preparar el estudio. Se reserva con al menos {REGLAS.antelacionMinimaHoras} horas de antelación; para antes, escríbenos por <a href={`https://wa.me/${ESTUDIO.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
-        </section>
+            {pasos}
+          </div>
+
+          <div className="rvp-rej">
+            <div className="rvp-col">
+              <section className="rvp-caja">
+                <div className="rvp-caja__cab"><h2><span className="rvp-num">1</span>¿Cuántas horas necesitas?</h2></div>
+                <div className="rvp-durs">
+                  {DURACIONES.map((d) => (
+                    <button key={d.horas} type="button" className={`rvp-dur${horas === d.horas ? ' is-activo' : ''}`} onClick={() => elegirDuracion(d.horas)} aria-pressed={horas === d.horas}>
+                      <strong>{d.horas} horas</strong>
+                      <span>{formatoEuros(d.laborable)}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="rvp-aviso"><Icono n="info" /><span>Sábados, domingos y festivos, desde {primeraFinde.horas} horas, con precio de fin de semana ({primeraFinde.horas} horas: {formatoEuros(primeraFinde.finde)}). Todos los precios llevan el IVA incluido.</span></p>
+              </section>
+
+              <section className={`rvp-caja${horas ? '' : ' is-cerrada'}`} ref={refDia}>
+                <div className="rvp-caja__cab"><h2><span className="rvp-num">2</span>Elige día y hora</h2><span className="rvp-sub">Hora de Madrid</span></div>
+                {!horas || !mes ? (
+                  <p className="rvp-nota">Primero, elige cuántas horas.</p>
+                ) : (
+                  <div className="rvp-dh">
+                    <div>
+                      <div className="rvp-mes">
+                        <strong>{mayus(nombreMes(numMes))} de {anio}</strong>
+                        <div className="rvp-mes__nav">
+                          <button type="button" aria-label="Mes anterior" disabled={!hoy || mes <= hoy.slice(0, 7)} onClick={() => setMes(moverMes(mes, -1))}><Icono n="izq" /></button>
+                          <button type="button" aria-label="Mes siguiente" disabled={!ultimoDia || mes >= ultimoDia.slice(0, 7)} onClick={() => setMes(moverMes(mes, 1))}><Icono n="der" /></button>
+                        </div>
+                      </div>
+                      <div className="rvp-cal">
+                        {SEMANA.map((x) => <span key={x} className="rvp-dn">{x}</span>)}
+                        {celdasMes.map((f, i) => {
+                          if (!f) return <span key={`v${i}`} />
+                          const n = dias[f] || 0
+                          const clases = `rvp-d${n ? ' is-libre' : ''}${fecha === f ? ' is-elegido' : ''}`
+                          return n ? (
+                            <button key={f} type="button" className={clases} onClick={() => elegirDia(f)} aria-label={textoFecha(f)} aria-pressed={fecha === f}>
+                              {Number(f.slice(8))}
+                            </button>
+                          ) : (
+                            <span key={f} className={clases}>{Number(f.slice(8))}</span>
+                          )
+                        })}
+                      </div>
+                      <div className="rvp-leyenda"><span><i className="is-libre" />Con hueco</span><span><i className="is-elegido" />Tu día</span></div>
+                      <p className="rvp-nota rvp-nota--cal">
+                        {cargandoDias ? 'Buscando huecos…' : !Object.values(dias).some(Boolean) ? 'No quedan huecos este mes.' : horas >= primeraFinde.horas ? 'Los sábados, domingos y festivos tienen precio de fin de semana: lo ves en el total al elegir el día.' : `Los sábados, domingos y festivos se reservan desde ${primeraFinde.horas} horas.`}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="rvp-horas__t" ref={refHoras}>{fecha ? textoDia(fecha) : 'Horas libres'}</p>
+                      {!fecha ? (
+                        <p className="rvp-nota">Elige antes un día con hueco en el calendario.</p>
+                      ) : libres === null ? (
+                        <p className="rvp-nota">Cargando horas…</p>
+                      ) : libres.length === 0 ? (
+                        <p className="rvp-nota">Ese día ya no queda hueco de {horas} horas.</p>
+                      ) : (
+                        <div className="rvp-horas">
+                          {libres.map((h) => (
+                            <button key={h} type="button" className={`rvp-hora${hora === h ? ' is-activo' : ''}`} onClick={() => elegirHora(h)} aria-pressed={hora === h}>{h}</button>
+                          ))}
+                        </div>
+                      )}
+                      <p className="rvp-nota rvp-nota--horas">Solo salen las horas libres. Entre una reserva y otra dejamos {REGLAS.margenEntreReservasMin} minutos para preparar el estudio.</p>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <p className="rvp-aviso rvp-aviso--fuera"><Icono n="whatsapp" /><span>Se reserva con {REGLAS.antelacionMinimaHoras} horas de antelación como mínimo. Si lo necesitas antes, escríbenos por <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>
+            </div>
+
+            <aside className="rvp-caja rvp-res rvp-solo-ordenador">
+              <h2>Tu reserva</h2>
+              <div className="rvp-filas">{filasReserva}</div>
+              <div className="rvp-sep" />
+              {totalHtml(horas ? precio : null)}
+              {alerta}
+              <button type="button" className="rvp-btn" disabled={!puedeSeguir} onClick={() => irAPaso(2)}>Siguiente: tus datos<Icono n="siguiente" /></button>
+              <p className="rvp-res__nota"><Icono n="reloj" /><span>La hora se te guarda {REGLAS.minutosRetencionPago} minutos mientras pagas.</span></p>
+            </aside>
+          </div>
+        </div>
+
+        <div className="rvp-barra">
+          {alerta}
+          <div className="rvp-barra__in">
+            <div><strong>{horas && precio != null ? formatoEuros(precio) : '—'}</strong><span>{textoCuando || (!horas ? 'Elige cuántas horas' : !fecha ? 'Ahora, elige el día' : 'Ahora, elige la hora')}</span></div>
+            <button type="button" className="rvp-btn" disabled={!puedeSeguir} onClick={() => irAPaso(2)}>Siguiente<Icono n="siguiente" /></button>
+          </div>
+        </div>
       </div>
     )
   }
 
   // ---------- 2. Tus datos y el pago ----------
+  const textoPagar = enviando ? 'Abriendo el pago…' : `Pagar ${formatoEuros(total)}`
   return (
-    <div className="rsv-rejilla rsv-rejilla--21" ref={refArriba}>
-      <section className="rsv-caja">
-        {logo}
-        <p className="rsv-ante">Paso 2 de 2 · {horas} horas · {fecha ? textoDia(fecha) : ''}{franja ? `, de ${hora} a ${finDe(hora, horas)}` : ''}</p>
-        <h1 className="rsv-t1">Tus <b>datos</b></h1>
-        <div className="rsv-form">
-          <Campo etiqueta="Nombre" error={errores.nombre}>
-            <input value={cliente.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="given-name" />
-          </Campo>
-          <Campo etiqueta="Apellidos" error={errores.apellidos}>
-            <input value={cliente.apellidos} onChange={(e) => cambiar('apellidos', e.target.value)} autoComplete="family-name" />
-          </Campo>
-          <Campo etiqueta="Correo electrónico" error={errores.email}>
-            <input type="email" value={cliente.email} onChange={(e) => cambiar('email', e.target.value)} autoComplete="email" inputMode="email" />
-          </Campo>
-          <Campo etiqueta="WhatsApp" error={errores.telefono}>
-            <input type="tel" value={cliente.telefono} onChange={(e) => cambiar('telefono', e.target.value)} autoComplete="tel" placeholder="+34" />
-          </Campo>
+    <div className="rvp" ref={refArriba}>
+      {cabecera}
+      <div className="rvp-pag">
+        <div className="rvp-cab">
+          <div>
+            <h1>Tus datos</h1>
+            <p>Lo justo para preparar el estudio y mandarte la confirmación y la factura.</p>
+          </div>
+          {pasos}
+        </div>
 
-          <Pregunta etiqueta="¿Qué vas a hacer en el estudio?" error={errores.actividad}>
-            <div className="rsv-chips" role="radiogroup">
-              {ACTIVIDADES.map((a) => (
-                <label key={a} className={`rsv-chip${cliente.actividad === a ? ' is-activo' : ''}`}>
-                  <input type="radio" name="actividad" checked={cliente.actividad === a} onChange={() => cambiar('actividad', a)} /> {a}
-                </label>
-              ))}
-            </div>
-          </Pregunta>
+        <div className="rvp-rej">
+          <div className="rvp-col">
+            <section className="rvp-caja">
+              <div className="rvp-caja__cab"><h2>Quién reserva</h2></div>
+              <div className="rvp-campos">
+                <Campo etiqueta="Nombre" error={errores.nombre}>
+                  <input value={cliente.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="given-name" />
+                </Campo>
+                <Campo etiqueta="Apellidos" error={errores.apellidos}>
+                  <input value={cliente.apellidos} onChange={(e) => cambiar('apellidos', e.target.value)} autoComplete="family-name" />
+                </Campo>
+                <Campo etiqueta="Correo electrónico" error={errores.email}>
+                  <input type="email" value={cliente.email} onChange={(e) => cambiar('email', e.target.value)} autoComplete="email" inputMode="email" />
+                </Campo>
+                <Campo etiqueta="WhatsApp" error={errores.telefono}>
+                  <input type="tel" value={cliente.telefono} onChange={(e) => cambiar('telefono', e.target.value)} autoComplete="tel" placeholder="+34" />
+                </Campo>
+              </div>
+            </section>
 
-          <Pregunta etiqueta="¿Vas a usar alguno de nuestros fondos?" nota={cliente.fondos !== 'no' ? TEXTO_FONDOS : null} error={errores.fondos || errores.fondoMetros}>
-            <div className="rsv-chips" role="radiogroup">
-              {FONDOS.map((f) => (
-                <label key={f.id} className={`rsv-chip${cliente.fondos === f.id ? ' is-activo' : ''}`}>
-                  <input type="radio" name="fondos" checked={cliente.fondos === f.id} onChange={() => elegirFondo(f.id)} /> {f.texto}
-                </label>
-              ))}
-            </div>
-            {coloresFondo.map((color) => (
-              <div key={color} className="rsv-metros">
-                <p>¿Cuántos metros del fondo {color}?</p>
-                <div className="rsv-chips" role="radiogroup">
-                  {FONDO_METROS.map((n) => (
-                    <label key={n} className={`rsv-chip${cliente.fondoMetros?.[color] === n ? ' is-activo' : ''}`}>
-                      <input type="radio" name={`metros-${color}`} checked={cliente.fondoMetros?.[color] === n} onChange={() => elegirMetros(color, n)} /> {n} m · {formatoEuros(n * FONDO_METRO_CENT)}
-                    </label>
+            <section className="rvp-caja">
+              <div className="rvp-caja__cab"><h2>Tu sesión</h2></div>
+              <div className="rvp-campos">
+                <Pregunta etiqueta="¿Qué vas a hacer en el estudio?" error={errores.actividad}>
+                  <div className="rvp-pills" role="radiogroup">
+                    {ACTIVIDADES.map((a) => (
+                      <Pastilla key={a} nombre="actividad" activa={cliente.actividad === a} onChange={() => cambiar('actividad', a)}>{a}</Pastilla>
+                    ))}
+                  </div>
+                </Pregunta>
+
+                <Pregunta etiqueta="¿Vas a usar alguno de nuestros fondos?" nota={cliente.fondos !== 'no' ? TEXTO_FONDOS : null} error={errores.fondos || errores.fondoMetros}>
+                  <div className="rvp-pills" role="radiogroup">
+                    {FONDOS.map((f) => (
+                      <Pastilla key={f.id} nombre="fondos" activa={cliente.fondos === f.id} onChange={() => elegirFondo(f.id)}>{f.texto}</Pastilla>
+                    ))}
+                  </div>
+                  {coloresFondo.map((color) => (
+                    <div key={color} className="rvp-subpreg">
+                      <p>¿Cuántos metros del fondo {color}?</p>
+                      <div className="rvp-pills" role="radiogroup">
+                        {FONDO_METROS.map((n) => (
+                          <Pastilla key={n} nombre={`metros-${color}`} activa={cliente.fondoMetros?.[color] === n} onChange={() => elegirMetros(color, n)}>
+                            {n} m, {formatoEuros(n * FONDO_METRO_CENT)}
+                          </Pastilla>
+                        ))}
+                      </div>
+                    </div>
                   ))}
+                </Pregunta>
+
+                <Pregunta etiqueta="¿Vas a usar algo de nuestro equipo?" nota={TEXTO_EQUIPO} error={errores.equipo}>
+                  <div className="rvp-pills">
+                    {EQUIPO_DISPONIBLE.map((q) => (
+                      <Pastilla key={q.id} tipo="checkbox" activa={cliente.equipo.includes(q.id)} onChange={() => alternarEquipo(q.id)}>{q.texto}</Pastilla>
+                    ))}
+                  </div>
+                </Pregunta>
+
+                <Campo etiqueta="¿Algo que debamos saber?" opcional ancho>
+                  <textarea value={cliente.comentarios} onChange={(e) => cambiar('comentarios', e.target.value)} maxLength={1000} rows={3} placeholder="Por ejemplo: vengo con un equipo de tres personas" />
+                </Campo>
+
+                <div className="rvp-raya" />
+
+                <div className="rvp-ancho">
+                  <Casilla activa={cliente.quiereFactura} onChange={(e) => cambiar('quiereFactura', e.target.checked)}>
+                    Quiero factura con mis datos
+                    {!cliente.quiereFactura && <small>Si no, te mandamos la factura simplificada. Puedes pedir la completa después desde tu reserva.</small>}
+                  </Casilla>
+                </div>
+                {cliente.quiereFactura && (
+                  <>
+                    <Campo etiqueta="Nombre o razón social" error={errores.facturaNombre}>
+                      <input value={cliente.factura.nombre} onChange={(e) => cambiarFactura('nombre', e.target.value)} autoComplete="organization" />
+                    </Campo>
+                    <Campo etiqueta="NIF o CIF" error={errores.facturaNif}>
+                      <input value={cliente.factura.nif} onChange={(e) => cambiarFactura('nif', e.target.value)} />
+                    </Campo>
+                    <Campo etiqueta="Dirección de facturación" error={errores.facturaDireccion} ancho>
+                      <input value={cliente.factura.direccion} onChange={(e) => cambiarFactura('direccion', e.target.value)} autoComplete="street-address" />
+                    </Campo>
+                  </>
+                )}
+
+                <div className="rvp-ancho">
+                  <Casilla activa={cliente.aceptaCondiciones} onChange={(e) => cambiar('aceptaCondiciones', e.target.checked)}>
+                    He leído y acepto las <Link href="/condiciones" target="_blank">condiciones del estudio</Link> (normas, horas extra y cancelaciones) y la <Link href="/privacidad" target="_blank">política de privacidad</Link>.
+                  </Casilla>
+                  {errores.aceptaCondiciones && <span className="rvp-error">{errores.aceptaCondiciones}</span>}
                 </div>
               </div>
-            ))}
-          </Pregunta>
+            </section>
+          </div>
 
-          <Pregunta etiqueta="¿Vas a usar algo de nuestro equipo?" nota={TEXTO_EQUIPO} error={errores.equipo}>
-            <div className="rsv-chips">
-              {EQUIPO_DISPONIBLE.map((q) => (
-                <label key={q.id} className={`rsv-chip${cliente.equipo.includes(q.id) ? ' is-activo' : ''}`}>
-                  <input type="checkbox" checked={cliente.equipo.includes(q.id)} onChange={() => alternarEquipo(q.id)} /> {q.texto}
-                </label>
+          <aside className="rvp-caja rvp-res">
+            <h2>Tu reserva<button type="button" className="rvp-enl" onClick={() => irAPaso(1)}>Cambiar</button></h2>
+            <div className="rvp-filas">
+              {filasReserva}
+              <div className="rvp-fila"><span>Alquiler</span><span>{formatoEuros(precio)}</span></div>
+              {Object.entries(metros).map(([color, n]) => (
+                <div key={color} className="rvp-fila"><span>Fondo {color}, {n} m</span><span>{formatoEuros(n * FONDO_METRO_CENT)}</span></div>
               ))}
             </div>
-          </Pregunta>
-
-          <Campo etiqueta="¿Algo que debamos saber? (opcional)" ancho>
-            <textarea value={cliente.comentarios} onChange={(e) => cambiar('comentarios', e.target.value)} maxLength={1000} rows={3} />
-          </Campo>
-
-          <div className="rsv-ancho">
-            <label className={`rsv-check${cliente.quiereFactura ? ' is-activo' : ''}`}>
-              <input type="checkbox" checked={cliente.quiereFactura} onChange={(e) => cambiar('quiereFactura', e.target.checked)} />
-              <i aria-hidden="true" />
-              <span>Quiero factura con mis datos (nombre, NIF y dirección)</span>
-            </label>
-            {!cliente.quiereFactura && <small className="rsv-nota">Si no, te enviamos la factura simplificada (el ticket). Puedes pedir la completa después desde tu reserva.</small>}
-          </div>
-          {cliente.quiereFactura && (
-            <>
-              <Campo etiqueta="Nombre o razón social" error={errores.facturaNombre}>
-                <input value={cliente.factura.nombre} onChange={(e) => cambiarFactura('nombre', e.target.value)} autoComplete="organization" />
-              </Campo>
-              <Campo etiqueta="NIF o CIF" error={errores.facturaNif}>
-                <input value={cliente.factura.nif} onChange={(e) => cambiarFactura('nif', e.target.value)} />
-              </Campo>
-              <Campo etiqueta="Dirección de facturación" error={errores.facturaDireccion} ancho>
-                <input value={cliente.factura.direccion} onChange={(e) => cambiarFactura('direccion', e.target.value)} autoComplete="street-address" />
-              </Campo>
-            </>
-          )}
-
-          <div className="rsv-ancho">
-            <label className={`rsv-check${cliente.aceptaCondiciones ? ' is-activo' : ''}`}>
-              <input type="checkbox" checked={cliente.aceptaCondiciones} onChange={(e) => cambiar('aceptaCondiciones', e.target.checked)} />
-              <i aria-hidden="true" />
-              <span>He leído y acepto las <Link href="/condiciones" target="_blank">condiciones del estudio</Link> (normas, horas extra y cancelaciones) y la <Link href="/privacidad" target="_blank">política de privacidad</Link>.</span>
-            </label>
-            {errores.aceptaCondiciones && <span className="rsv-error">{errores.aceptaCondiciones}</span>}
-          </div>
+            <div className="rvp-sep" />
+            {totalHtml(total)}
+            {alerta}
+            <button type="button" className={`rvp-btn${listo ? '' : ' is-pendiente'}`} disabled={enviando} onClick={pagar}>{textoPagar}<Icono n="candado" /></button>
+            <p className="rvp-res__nota">
+              <Icono n="candado" />
+              <span>
+                {listo ? 'Pagas en la página segura del banco, con tarjeta o Bizum. ' : 'Rellena tus datos y acepta las condiciones para pagar. '}
+                Guardamos tu hora {REGLAS.minutosRetencionPago} minutos mientras pagas.
+              </span>
+            </p>
+          </aside>
         </div>
-      </section>
+      </div>
 
-      <aside className="rsv-caja rsv-resumen">
-        <div className="rsv-caja__cab">
-          <h2 className="rsv-t2">Tu reserva</h2>
-          <button type="button" className="rsv-enl" onClick={() => irAPaso(1)}>Cambiar ↗</button>
-        </div>
-        <ul className="rsv-filas">
-          <li><span>Duración</span><strong>{horas} horas</strong></li>
-          <li><span>Día</span><strong>{fecha ? textoDia(fecha) : '—'}</strong></li>
-          <li><span>Hora</span><strong>{franja || '—'}</strong></li>
-        </ul>
-        <ul className="rsv-carrito">
-          <li><span>Estudio · {horas} horas</span><b>{formatoEuros(precio)}</b></li>
-          {fondo > 0 && <li><span>{textoFondo(cliente.fondos, cliente.fondoMetros)}</span><b>{formatoEuros(fondo)}</b></li>}
-          {cliente.equipo.map((id) => <li key={id}><span>{textoEquipo(id)}</span><b className="is-incl">Incluido</b></li>)}
-        </ul>
-        <div className="rsv-total"><span>Total con IVA</span><b>{total != null ? formatoEuros(total) : '—'}</b></div>
+      <div className="rvp-barra">
         {alerta}
-        <button type="button" className="rsv-btn rsv-btn--p rsv-btn--ancho rsv-btn--alto" disabled={!listo || enviando} onClick={pagar}>
-          {enviando ? 'Abriendo el pago…' : `Pagar ${formatoEuros(total)}`}
-        </button>
-        <p className="rsv-nota">
-          {listo ? 'Pagarás en la pasarela segura del banco, con tarjeta o Bizum. ' : 'Rellena tus datos y acepta las condiciones para pagar. '}
-          Guardamos tu hora {REGLAS.minutosRetencionPago} minutos mientras pagas.
-        </p>
-      </aside>
+        <div className="rvp-barra__in">
+          <div><strong>{total != null ? formatoEuros(total) : '—'}</strong><span>{textoCuando}</span></div>
+          <button type="button" className={`rvp-btn${listo ? '' : ' is-pendiente'}`} disabled={enviando} onClick={pagar}>{enviando ? 'Abriendo…' : 'Pagar'}<Icono n="candado" /></button>
+        </div>
+      </div>
     </div>
   )
 }

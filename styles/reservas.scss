@@ -2184,3 +2184,975 @@ $ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
     margin-top: 16px;
   }
 }
+
+// ============================================================================================
+// RESERVAR (/reservar) · «opción A» que eligió Carlos el 21-12-2026 (maqueta en
+// panel-prototipo/reservar-nuevo/): el estilo de la plataforma con los marrones del estudio.
+// Tarjetas blancas con las esquinas de la plataforma (12 px; botones y opciones, 8 px) sobre fondo
+// arena claro, pasos arriba, resumen fijo a la derecha y,
+// en el móvil, el total y el botón siempre abajo. Todo va dentro de <div class="rvp">.
+// ============================================================================================
+$rvp-marron: #4b3828;
+$rvp-beige: #f1e9df;
+$rvp-beige-2: #e7dccd;
+$rvp-arena: #d4c4b2;
+$rvp-fondo: #f6f4f1;
+$rvp-borde: #e9e4dd;
+$rvp-borde-2: #dcd5cc;
+$rvp-texto: #1d1a17;
+$rvp-suave: #6f665d;
+$rvp-tenue: #a39a90;
+$rvp-radio: 12px;
+$rvp-radio-s: 8px;
+$rvp-sombra: 0 1px 2px rgba(40, 30, 20, 0.04), 0 2px 8px rgba(40, 30, 20, 0.04);
+$rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
+
+// La página suelta de reservar ocupa todo el ancho con su propio fondo
+.rsv-ed.rsv-suelta:has(> .rvp) {
+  display: block;
+  padding: 0;
+  background: $rvp-fondo;
+}
+
+.rsv-ed .rvp {
+  min-height: 100vh;
+  background: $rvp-fondo;
+  color: $rvp-texto;
+  font-size: 15px;
+  line-height: 1.5;
+
+  .rsv-ic {
+    width: 18px;
+    height: 18px;
+  }
+
+  a {
+    color: $rvp-marron;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid $rvp-marron;
+    outline-offset: 2px;
+  }
+
+  .rvp-solo-ordenador {
+    @include ed-movil {
+      display: none !important;
+    }
+  }
+
+  // ---------- barra de arriba ----------
+  .rvp-top {
+    background: #fff;
+    border-bottom: 1px solid $rvp-borde;
+  }
+
+  .rvp-top__in {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    @include ed-movil {
+      padding: 0 16px;
+      height: 60px;
+    }
+  }
+
+  .rvp-top__d {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rvp-top__enl {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: $rvp-radio-s;
+    font-size: 14px;
+    font-weight: 500;
+    color: $rvp-suave;
+    text-decoration: none;
+
+    &--b {
+      border: 1px solid $rvp-borde;
+      color: $rvp-texto;
+      background: #fff;
+    }
+  }
+
+  // ---------- página ----------
+  .rvp-pag {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 36px 32px 64px;
+
+    @include ed-movil {
+      padding: 22px 16px 132px;
+    }
+  }
+
+  .rvp-cab {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+
+    h1 {
+      font-family: $ed-letra;
+      font-size: 30px;
+      line-height: 1.15;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: $rvp-texto;
+      text-transform: none;
+    }
+
+    p {
+      color: $rvp-suave;
+      margin-top: 8px;
+      max-width: 560px;
+    }
+
+    @include ed-movil {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      margin-bottom: 20px;
+
+      h1 {
+        font-size: 25px;
+      }
+    }
+  }
+
+  // ---------- pasos ----------
+  .rvp-pasos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid $rvp-borde;
+    border-radius: 11px;
+    padding: 4px;
+    flex: none;
+
+    li,
+    li > button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      border-radius: $rvp-radio-s;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: $rvp-tenue;
+      white-space: nowrap;
+    }
+
+    li {
+      padding: 0 14px 0 6px;
+    }
+
+    li > button {
+      color: inherit;
+      font-weight: inherit;
+    }
+
+    b {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      background: $rvp-fondo;
+      color: $rvp-tenue;
+    }
+
+    .is-actual {
+      background: $rvp-beige;
+      color: $rvp-marron;
+
+      b {
+        background: $rvp-marron;
+        color: #fff;
+      }
+    }
+
+    .is-hecho {
+      color: $rvp-suave;
+
+      b {
+        background: $rvp-beige-2;
+        color: $rvp-marron;
+      }
+    }
+
+    @include ed-movil {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+
+      li,
+      li > button {
+        justify-content: center;
+        gap: 6px;
+        font-size: 12.5px;
+      }
+
+      li {
+        padding: 0 4px;
+      }
+
+      li > button {
+        width: 100%;
+      }
+
+      b {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+      }
+    }
+  }
+
+  // ---------- rejilla, cajas y resumen ----------
+  .rvp-rej {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+
+    @include ed-movil {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+
+  .rvp-col {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+
+    @include ed-movil {
+      gap: 16px;
+    }
+  }
+
+  .rvp-caja {
+    background: #fff;
+    border: 1px solid $rvp-borde;
+    border-radius: $rvp-radio;
+    box-shadow: $rvp-sombra;
+    padding: 28px;
+
+    &.is-cerrada {
+      opacity: 0.6;
+    }
+
+    @include ed-movil {
+      padding: 20px 18px;
+    }
+  }
+
+  .rvp-caja__cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+
+    h2 {
+      display: flex;
+      align-items: center;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: $rvp-texto;
+    }
+  }
+
+  .rvp-num {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: $rvp-beige;
+    color: $rvp-marron;
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 10px;
+    flex: none;
+  }
+
+  .rvp-sub {
+    font-size: 13.5px;
+    color: $rvp-suave;
+  }
+
+  .rvp-nota {
+    display: block;
+    font-size: 13.5px;
+    color: $rvp-suave;
+  }
+
+  .rvp-aviso {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 16px;
+    font-size: 13.5px;
+    color: $rvp-suave;
+
+    .rsv-ic {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      color: $rvp-tenue;
+    }
+
+    &--fuera {
+      margin: 0 4px;
+    }
+  }
+
+  // ---------- duraciones ----------
+  .rvp-durs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    @include ed-movil {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+
+  .rvp-dur {
+    position: relative;
+    text-align: left;
+    border: 1px solid $rvp-borde !important;
+    border-radius: $rvp-radio-s;
+    padding: 14px 16px !important;
+    background: #fff !important;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    span {
+      font-size: 14px;
+      color: $rvp-suave;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.is-activo {
+      border-color: $rvp-marron !important;
+      background: $rvp-beige !important;
+      box-shadow: inset 0 0 0 1px $rvp-marron;
+
+      span {
+        color: $rvp-marron;
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: $rvp-marron $rvp-ok center / 12px no-repeat;
+      }
+    }
+  }
+
+  // ---------- calendario y horas ----------
+  .rvp-dh {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 32px;
+
+    @include ed-movil {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  .rvp-mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    margin-bottom: 14px;
+
+    strong {
+      font-size: 15px;
+      font-weight: 600;
+    }
+  }
+
+  .rvp-mes__nav {
+    display: flex;
+    gap: 6px;
+
+    button {
+      width: 36px;
+      height: 36px;
+      border-radius: $rvp-radio-s !important;
+      border: 1px solid $rvp-borde !important;
+      display: grid;
+      place-items: center;
+      color: $rvp-texto;
+      background: #fff !important;
+
+      &:disabled {
+        color: $rvp-borde-2;
+      }
+    }
+
+    .rsv-ic {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .rvp-cal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    text-align: center;
+  }
+
+  .rvp-dn {
+    font-size: 12px;
+    font-weight: 500;
+    color: $rvp-tenue;
+    height: 28px;
+    line-height: 28px;
+  }
+
+  .rvp-d {
+    height: 44px;
+    border-radius: $rvp-radio-s;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: $rvp-tenue;
+
+    &.is-libre {
+      background: $rvp-beige !important;
+      color: $rvp-marron;
+      font-weight: 600;
+    }
+
+    &.is-elegido {
+      background: $rvp-marron !important;
+      color: #fff;
+    }
+
+    @include ed-movil {
+      height: 42px;
+    }
+  }
+
+  .rvp-leyenda {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: $rvp-suave;
+
+    i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: -1px;
+
+      &.is-libre {
+        background: $rvp-beige;
+      }
+
+      &.is-elegido {
+        background: $rvp-marron;
+      }
+    }
+  }
+
+  .rvp-nota--cal {
+    margin-top: 10px;
+    font-size: 12.5px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .rvp-horas__t {
+    font-size: 14px;
+    font-weight: 600;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  // Tres columnas: un día libre entero de 2 horas son 23 horas de inicio
+  .rvp-horas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+
+    @include ed-movil {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .rvp-hora {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    height: 42px;
+    border-radius: $rvp-radio-s;
+    border: 1px solid $rvp-borde !important;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: #fff !important;
+
+    &.is-activo {
+      background: $rvp-marron !important;
+      border-color: $rvp-marron !important;
+      color: #fff;
+    }
+  }
+
+  .rvp-nota--horas {
+    font-size: 13px;
+    margin-top: 14px;
+  }
+
+  // ---------- resumen ----------
+  .rvp-res {
+    position: sticky;
+    top: 24px;
+
+    h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: $rvp-texto;
+    }
+
+    .rsv-alerta {
+      margin: 16px 0 0;
+    }
+
+    // En el móvil el resumen va al final, sin botón ni avisos (los lleva la barra de abajo)
+    @include ed-movil {
+      position: static;
+
+      .rvp-btn,
+      .rsv-alerta,
+      .rvp-res__nota {
+        display: none;
+      }
+    }
+  }
+
+  .rvp-enl {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: $rvp-marron;
+  }
+
+  .rvp-filas {
+    display: grid;
+    gap: 12px;
+  }
+
+  .rvp-fila {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+
+    span:first-child {
+      color: $rvp-suave;
+    }
+
+    span:last-child {
+      text-align: right;
+      font-weight: 500;
+    }
+  }
+
+  .rvp-sep {
+    height: 1px;
+    background: $rvp-borde;
+    margin: 18px 0;
+  }
+
+  .rvp-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+
+    span {
+      font-size: 14px;
+      color: $rvp-suave;
+    }
+
+    strong {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    small {
+      display: block;
+      font-size: 12.5px;
+      color: $rvp-tenue;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+  }
+
+  .rvp-btn {
+    margin-top: 20px;
+    width: 100%;
+    height: 50px;
+    border-radius: $rvp-radio-s;
+    background: $rvp-marron !important;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    .rsv-ic {
+      width: 17px;
+      height: 17px;
+    }
+
+    &:disabled,
+    &.is-pendiente {
+      opacity: 0.4;
+    }
+  }
+
+  .rvp-res__nota {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: $rvp-suave;
+
+    .rsv-ic {
+      width: 15px;
+      height: 15px;
+      margin-top: 1px;
+      color: $rvp-tenue;
+    }
+  }
+
+  // ---------- formulario ----------
+  .rvp-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+
+    @include ed-movil {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rvp-campo {
+    display: grid;
+    gap: 7px;
+    align-content: start;
+
+    input,
+    textarea {
+      width: 100%;
+      height: 46px;
+      border: 1px solid $rvp-borde-2;
+      border-radius: $rvp-radio-s;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 15px;
+      color: $rvp-texto;
+      background: #fff;
+      outline: none;
+
+      &::placeholder {
+        color: $rvp-tenue;
+      }
+
+      &:focus {
+        border-color: $rvp-marron;
+        box-shadow: 0 0 0 3px $rvp-beige;
+      }
+
+      @include ed-movil {
+        font-size: 16px;
+        height: 48px;
+      }
+    }
+
+    textarea {
+      height: auto;
+      min-height: 92px;
+      padding: 12px 14px;
+      resize: vertical;
+    }
+
+    &.is-error input,
+    &.is-error textarea {
+      border-color: $ed-mal;
+    }
+  }
+
+  .rvp-ancho,
+  .rvp-preg,
+  .rvp-raya {
+    grid-column: 1 / -1;
+  }
+
+  .rvp-etq {
+    font-size: 13.5px;
+    font-weight: 500;
+
+    small {
+      font-size: inherit;
+      font-weight: 400;
+      color: $rvp-tenue;
+    }
+  }
+
+  .rvp-error {
+    font-size: 12.5px;
+    color: $ed-mal;
+  }
+
+  .rvp-preg {
+    display: grid;
+    gap: 10px;
+    padding-top: 6px;
+
+    .rvp-nota {
+      font-size: 13px;
+      margin-top: -2px;
+    }
+  }
+
+  .rvp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rvp-pill {
+    position: relative;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: $rvp-radio-s;
+    border: 1px solid $rvp-borde-2;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    cursor: pointer;
+
+    input {
+      @include ed-oculto;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid $rvp-marron;
+      outline-offset: 2px;
+    }
+
+    &.is-activo {
+      background: $rvp-marron;
+      border-color: $rvp-marron;
+      color: #fff;
+    }
+
+    .rsv-ic {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2.2;
+    }
+  }
+
+  .rvp-subpreg {
+    background: $rvp-fondo;
+    border-radius: $rvp-radio-s;
+    padding: 14px 16px;
+    display: grid;
+    gap: 10px;
+
+    p {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+  }
+
+  .rvp-raya {
+    height: 1px;
+    background: $rvp-borde;
+    margin: 4px 0;
+  }
+
+  .rvp-chk {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    cursor: pointer;
+
+    input {
+      @include ed-oculto;
+    }
+
+    i {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid $rvp-borde-2;
+      flex: none;
+      margin-top: 1px;
+      background: #fff;
+    }
+
+    &:has(input:focus-visible) i {
+      outline: 2px solid $rvp-marron;
+      outline-offset: 2px;
+    }
+
+    &.is-activo i {
+      background: $rvp-marron $rvp-ok center / 13px no-repeat;
+      border-color: $rvp-marron;
+    }
+
+    small {
+      display: block;
+      color: $rvp-suave;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    a {
+      font-weight: 500;
+    }
+  }
+
+  // El aviso de las condiciones, alineado con su texto y la casilla en rojo
+  .rvp-chk + .rvp-error {
+    display: block;
+    margin-top: 6px;
+    padding-left: 32px;
+  }
+
+  .rvp-ancho:has(> .rvp-error) .rvp-chk i {
+    border-color: $ed-mal;
+  }
+
+  // ---------- barra de abajo (solo móvil) ----------
+  .rvp-barra {
+    display: none;
+
+    @include ed-movil {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: #fff;
+      border-top: 1px solid $rvp-borde;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(40, 30, 20, 0.06);
+
+      .rsv-alerta {
+        margin: 0 0 10px;
+      }
+    }
+  }
+
+  .rvp-barra__in {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      display: block;
+      font-size: 12.5px;
+      color: $rvp-suave;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rvp-btn {
+      margin: 0;
+      width: auto;
+      padding: 0 20px;
+      height: 48px;
+      flex: none;
+    }
+  }
+}
