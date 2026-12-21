@@ -516,3 +516,35 @@
   max-height: 320px;
   overflow: auto;
 }
+
+// ---------- Agentes IA (claves del conector) ----------
+
+.adm .adm-agentes__lista {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.adm .adm-agentes__nueva {
+  display: grid;
+  gap: 12px;
+}
+
+.adm .adm-agentes__clave {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 10px;
+  background: var(--superficie-2);
+  font-family: var(--fuente-mono);
+  font-size: 0.875rem;
+  word-break: break-all;
+  user-select: all;
+}
+
+.adm .adm-agentes__lista code {
+  font-family: var(--fuente-mono);
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
