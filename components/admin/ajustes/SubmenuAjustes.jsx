@@ -11,6 +11,7 @@ export const APARTADOS = [
   { href: '/admin/ajustes/festivos', texto: 'Festivos' },
   { href: '/admin/ajustes/bloqueos', texto: 'Bloqueos' },
   { href: '/admin/ajustes/personas', texto: 'Personas con acceso', soloGestor: true },
+  { href: '/admin/ajustes/agentes', texto: 'Claude y Grok' },
 ]
 
 export default function SubmenuAjustes() {
