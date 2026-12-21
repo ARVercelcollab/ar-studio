@@ -64,6 +64,7 @@ export const EVENTOS = {
   cobro_desactivado: 'Cobro automático parado',
   // Área de miembros
   acceso_enviado: 'Enlace de acceso enviado', acceso_miembro: 'Entró en su área', mensaje_miembro: 'Mensaje desde su área',
+  fianza_avisada: 'Dice que ha hecho la transferencia de la fianza',
   sesiones_cerradas: 'Sesiones del área cerradas',
 }
 
@@ -82,7 +83,9 @@ export function textoEvento(e) {
   if (e.tipo === 'cancelada') partes.push(d.cuentaComoUsada ? 'cuenta como usada' : 'no cuenta', d.motivo)
   if (e.tipo === 'baja') partes.push(`último día ${fecha(d.ultimoDia)}`, d.motivo)
   if (e.tipo === 'condiciones' && d.desdePeriodo) partes.push(`desde el periodo ${d.desdePeriodo}`)
-  if (e.tipo === 'fianza') partes.push(FIANZA_ACCION[d.accion] || d.accion, d.importeCent ? formatoEuros(d.importeCent) : null, d.nota)
+  if (e.tipo === 'fianza') partes.push(FIANZA_ACCION[d.accion] || d.accion, d.importeCent ? formatoEuros(d.importeCent) : null, d.pedido ? `${METODOS[d.metodo] || d.metodo} por el TPV · pedido ${d.pedido}` : null, d.nota)
+  if (e.tipo === 'pago_revisar' && d.fianza) partes.push('fianza')
+  if (e.tipo === 'acceso_miembro' && d.tras === 'pago') partes.push('al volver del banco')
   if (e.tipo === 'factura_enviada') partes.push(`${d.codigo} a ${d.a}`)
   if (e.tipo === 'factura_emitida') partes.push(d.codigo)
   if (e.tipo === 'pago_revisar') partes.push(d.motivo === 'duplicado' ? 'pago repetido' : d.motivo === 'sin_cuota' ? 'la cuota ya no estaba pendiente' : 'importe distinto', d.pedido ? `pedido ${d.pedido}` : null)

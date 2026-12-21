@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Tarjeta, Boton, Etiqueta, Datos } from '../../ui'
 import { consecuenciasBaja, proximoCobro, finCaducidad } from '../../../../lib/suscripciones/reglas'
-import { textoFechaCorta } from '../../../../lib/reservas/tiempo'
+import { textoFechaCorta, fechaMadrid } from '../../../../lib/reservas/tiempo'
 import { useAccion, Mensaje, Desplegable, METODOS, METODOS_A_MANO, h, fecha, fechaHoraCorta, caducidad, euros } from './comun'
 import { Horas } from '../ListaMiembros'
 
@@ -155,8 +155,9 @@ function Fianza({ sus, hoy }) {
     resumen = (
       <>
         <Etiqueta tono={fueraDePlazo ? 'mal' : 'aviso'} punto>{fueraDePlazo ? 'Fuera de plazo' : 'Pendiente'}</Etiqueta>{' '}
-        <span className="ui-imp">{euros(sus.fianzaCent)}</span> por transferencia.
+        <span className="ui-imp">{euros(sus.fianzaCent)}</span> por transferencia o Bizum.
         {sus.fianzaLimite ? ` Plazo de 7 días: ${fueraDePlazo ? 'acabó' : 'hasta'} el ${fecha(sus.fianzaLimite)}.` : sus.contratoEstado === 'pendiente' ? ' El plazo de 7 días empieza al firmar el contrato.' : ''}
+        {sus.fianzaAvisadaEn ? ` Dice que hizo la transferencia el ${fecha(fechaMadrid(sus.fianzaAvisadaEn))}.` : ''}
       </>
     )
   } else if (sus.fianzaEstado === 'cobrada') resumen = <><Etiqueta tono="bien" punto>Recibida</Etiqueta> <span className="ui-imp">{euros(sus.fianzaCent)}</span>{sus.fianzaMetodo ? ` por ${(METODOS[sus.fianzaMetodo] || sus.fianzaMetodo).toLowerCase()}` : ''}{sus.fianzaCobradaEn ? ` el ${fecha(sus.fianzaCobradaEn)}` : ''}.</>

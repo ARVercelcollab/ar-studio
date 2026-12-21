@@ -270,6 +270,14 @@ test('Redsys: el primer pago pide guardar la tarjeta (COF) y solo con tarjeta', 
   assert.equal(normal.DS_MERCHANT_IDENTIFIER, undefined)
 })
 
+test('Redsys: la fianza de los miembros se paga solo con Bizum (PAYMETHODS z)', () => {
+  const f = redsys.crearPago({ pedido: '2611000009', importeCent: 10000, descripcion: 'Fianza', titular: 'y', urlOk: 'a', urlKo: 'b', urlNotificacion: 'c', metodos: 'z' })
+  const p = decodificar(f.campos.Ds_MerchantParameters)
+  assert.equal(p.DS_MERCHANT_PAYMETHODS, 'z')
+  assert.equal(p.DS_MERCHANT_IDENTIFIER, undefined) // sin guardar tarjeta
+  assert.equal(p.DS_MERCHANT_AMOUNT, '10000')
+})
+
 test('Redsys: del aviso del banco se guarda la referencia, nunca el número de la tarjeta', () => {
   const r = redsys.verificar(respuestaFirmada({
     Ds_Order: '2611000003', Ds_MerchantCode: '999999999', Ds_Amount: '19900', Ds_Response: '0000', Ds_AuthorisationCode: '123456',
