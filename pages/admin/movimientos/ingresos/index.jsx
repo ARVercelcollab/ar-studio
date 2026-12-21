@@ -14,6 +14,6 @@ export async function getServerSideProps(ctx) {
   if (typeof ctx.query.p === 'string' && /^\d{4}(-\d{2}|-T[1-4])?$/.test(ctx.query.p)) q.set('p', ctx.query.p)
   if (ctx.query.filtro === 'devoluciones') q.set('cat', 'devolucion')
   else q.set('tipo', 'entra')
-  if (typeof ctx.query.ok === 'string' && /^ingreso:\d+$|^borrado$/.test(ctx.query.ok)) q.set('ok', ctx.query.ok)
+  if (typeof ctx.query.ok === 'string' && /^(ingreso|ingreso_guardado):\d+$|^borrado$/.test(ctx.query.ok)) q.set('ok', ctx.query.ok)
   return { redirect: { destination: `/admin/movimientos?${q.toString()}`, permanent: false } }
 }

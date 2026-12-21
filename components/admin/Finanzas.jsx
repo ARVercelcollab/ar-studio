@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useMemo, useState } from 'react'
-import { Boton, Conmutador, Etiqueta, GrupoCampos, CampoForm, Casilla, NotaForm, MensajeForm, Formulario, OpcionesForm, AccionesForm } from './ui'
+import { Boton, Conmutador, Etiqueta, GrupoCampos, CampoForm, Casilla, NotaForm, MensajeForm, Formulario, OpcionesForm, AccionesForm, conImportes } from './ui'
 import { pedirJson } from '../../lib/reservas/navegador'
 import { euros, leerImporte, desgloseGasto, textoMes, sumarMesesMes, costeGasto } from '../../lib/finanzas/calculos'
 import { GRUPOS, TIPOS_FACTURA, TIPOS_FACTURA_CORTO, RETENCIONES, METODOS_GASTO, METODOS_INGRESO, TIPOS_INGRESO, CADA_MESES } from '../../lib/finanzas/config'
@@ -158,8 +158,8 @@ export function FormularioGasto({ datos, hoy, inicial = null, gasto = null, fijo
         <CampoForm ancho etiqueta={f.importeEs === 'base' ? 'Importe sin IVA (€)' : 'Importe pagado (€)'}>
           <input className="ui-form__importe" inputMode="decimal" placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} required />
         </CampoForm>
-        {ultimo && <p className="ui-form__ancho"><Boton variante="secundario" tam="peq" onClick={comoLaUltima}>Como la última vez: {euros(ultimo.totalCent, { decimales: true })}</Boton></p>}
-        <NotaForm ancho aviso={Boolean(des && !des.ok)} aria-live="polite">{linea}</NotaForm>
+        {ultimo && <p className="ui-form__ancho"><Boton variante="secundario" tam="peq" onClick={comoLaUltima}>Como la última vez: <span className="ui-imp">{euros(ultimo.totalCent, { decimales: true })}</span></Boton></p>}
+        <NotaForm ancho aviso={Boolean(des && !des.ok)} aria-live="polite">{conImportes(linea)}</NotaForm>
         <CampoForm etiqueta="Fecha de la factura (o del cargo)">
           <input type="date" value={f.fecha} max={fijo ? undefined : hoy} onChange={(e) => poner('fecha', e.target.value)} required />
         </CampoForm>
@@ -243,7 +243,7 @@ export function FormularioIngreso({ hoy, reservas, inicial = null, ingreso = nul
         ? await pedirJson(`/api/admin/finanzas/ingresos/${ingreso.id}`, { method: 'POST', body: { ...f, accion: 'editar', version: ingreso.version } })
         : await pedirJson('/api/admin/finanzas/ingresos/nuevo', { method: 'POST', body: { ...f, clave } })
       const destino = volver && volver.startsWith('/admin') ? volver : `/admin/movimientos?p=${String(f.fecha || hoy).slice(0, 7)}`
-      router.push(`${destino}${destino.includes('?') ? '&' : '?'}ok=ingreso:${r.id}`)
+      router.push(`${destino}${destino.includes('?') ? '&' : '?'}ok=${ingreso ? 'ingreso_guardado' : 'ingreso'}:${r.id}`)
     } catch (err) {
       setEstado({ enviando: false, error: err.message })
     }
@@ -264,7 +264,7 @@ export function FormularioIngreso({ hoy, reservas, inicial = null, ingreso = nul
       <GrupoCampos titulo="¿Cuánto y cuándo?">
         <CampoForm etiqueta="Importe (con IVA, €)"><input className="ui-form__importe" inputMode="decimal" required placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} /></CampoForm>
         <CampoForm etiqueta={f.sentido === 'devolucion' ? 'Fecha de la devolución' : 'Fecha'}><input type="date" max={hoy} required value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></CampoForm>
-        <CampoForm ancho grupo etiqueta="IVA" ayuda={d ? <span aria-live="polite">Base {euros(d.baseCent, { decimales: true })} · IVA {euros(d.ivaCent, { decimales: true })}</span> : null}>
+        <CampoForm ancho grupo etiqueta="IVA" ayuda={d ? <span aria-live="polite">Base <span className="ui-imp">{euros(d.baseCent, { decimales: true })}</span> · IVA <span className="ui-imp">{euros(d.ivaCent, { decimales: true })}</span></span> : null}>
           <Conmutador etiqueta={'IVA'} opciones={([[21, '21 %'], [10, '10 %'], [4, '4 %'], [0, 'Sin IVA'], ['mano', 'A mano']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.ivaPct} onCambio={(v) => poner('ivaPct', v)} />
           {f.ivaPct === 'mano' && <CampoForm etiqueta="IVA en euros"><input inputMode="decimal" value={f.iva} onChange={(e) => poner('iva', e.target.value)} /></CampoForm>}
         </CampoForm>
@@ -343,7 +343,7 @@ export function FormularioFijo({ categorias, hoy, onHecho }) {
         </div>
         <CampoForm
           etiqueta="Importe (€)"
-          ayuda={des?.ok ? `Base ${euros(des.baseCent, { decimales: true })} + IVA ${euros(des.ivaCent, { decimales: true })}${des.retencionCent ? ` − retención ${euros(des.retencionCent, { decimales: true })}` : ''} = ${euros(des.totalCent, { decimales: true })}` : des?.texto || null}
+          ayuda={des?.ok ? conImportes(`Base ${euros(des.baseCent, { decimales: true })} + IVA ${euros(des.ivaCent, { decimales: true })}${des.retencionCent ? ` − retención ${euros(des.retencionCent, { decimales: true })}` : ''} = ${euros(des.totalCent, { decimales: true })}`) : des?.texto || null}
         >
           <input className="ui-form__importe" inputMode="decimal" placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} />
         </CampoForm>

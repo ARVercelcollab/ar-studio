@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useMemo, useState } from 'react'
 import Panel from '../../../components/admin/Panel'
-import { Boton, Buscador, BarraFiltros, Campo, Chips, Chip, Totales, Tabla, Celda, Vacio, Aviso, Icono } from '../../../components/admin/ui'
+import { Boton, Buscador, BarraFiltros, Campo, Chips, Chip, Totales, Tabla, Celda, Vacio, Aviso, Icono, conImportes } from '../../../components/admin/ui'
 import { useAccion, Mensaje, SelectorMes } from '../../../components/admin/Finanzas'
 import {
   EtiquetaFactura, Categoria, Importe, MarcasMovimiento, FichaMovimiento, AvisosRevisar, ExportarCsv, AvisosCuentas,
@@ -117,11 +117,11 @@ export default function Movimientos({ periodo, hoy, d, meses, inicial, ok, ocult
     f.factura !== 'todas' ? ['factura', FACTURAS.find(([v]) => v === f.factura)[1]] : null,
   ].filter(Boolean)
 
-  // Mensaje de lo que se acaba de guardar (ok=gasto:ID, cambiado:ID, ingreso:ID o borrado)
-  const okId = ok && /^(gasto|cambiado|ingreso):\d+$/.test(ok) ? ok.split(':') : null
-  const okMov = okId ? d.movimientos.find((m) => (okId[0] === 'ingreso' ? m.origen?.tipo === 'ingreso' && m.origen.id === Number(okId[1]) : m.id === `g${okId[1]}`)) : null
+  // Mensaje de lo que se acaba de guardar (ok=gasto:ID, cambiado:ID —gasto editado—, ingreso:ID, ingreso_guardado:ID —ingreso editado— o borrado)
+  const okId = ok && /^(gasto|cambiado|ingreso|ingreso_guardado):\d+$/.test(ok) ? ok.split(':') : null
+  const okMov = okId ? d.movimientos.find((m) => (okId[0].startsWith('ingreso') ? m.origen?.tipo === 'ingreso' && m.origen.id === Number(okId[1]) : m.id === `g${okId[1]}`)) : null
   const okTexto = okMov
-    ? `${okId[0] === 'cambiado' ? 'Cambiado' : okId[0] === 'ingreso' ? 'Ingreso apuntado' : 'Gasto apuntado'}: ${okMov.concepto} · ${eurSigno(okMov.entra ? okMov.totalCent : -okMov.totalCent)}.`
+    ? `${okId[0] === 'cambiado' ? 'Gasto guardado' : okId[0] === 'ingreso_guardado' ? 'Ingreso guardado' : okId[0] === 'ingreso' ? 'Ingreso apuntado' : 'Gasto apuntado'}: ${okMov.concepto} · ${eurSigno(okMov.entra ? okMov.totalCent : -okMov.totalCent)}.`
     : ok === 'borrado' ? 'Borrado.' : ok ? 'Guardado.' : null
 
   const anioActual = periodo.desde.slice(0, 4)
@@ -140,7 +140,7 @@ export default function Movimientos({ periodo, hoy, d, meses, inicial, ok, ocult
       clase="mov"
       acciones={<><ExportarCsv p={p} textoPeriodo={periodo.texto} /><Boton href="/admin/anadir" icono="mas">Añadir</Boton></>}
     >
-      {okTexto && <Aviso tono="marron">{okTexto}</Aviso>}
+      {okTexto && <Aviso tono="marron">{conImportes(okTexto)}</Aviso>}
       <AvisosRevisar avisos={d.revisar} />
       <AvisosCuentas faltaCalendly={d.faltaCalendly} calendlyEnCurso={d.calendlyEnCurso} recorte={d.recorte} desde={d.ajustes.desde} textoMes={textoMes} />
 

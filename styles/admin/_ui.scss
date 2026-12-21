@@ -137,9 +137,10 @@ html.adm-con-capa {
   gap: 2px;
   margin-left: auto;
 
+  // 44 × 44 px de área táctil (los iconos se quedan en 20 px)
   .adm-boton-ojo {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     color: var(--beige-3);
 
     .ui-icono {
@@ -161,8 +162,8 @@ html.adm-con-capa {
 .adm-cab-movil__yo {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;

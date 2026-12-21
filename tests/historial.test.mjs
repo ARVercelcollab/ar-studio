@@ -195,7 +195,8 @@ test('las acciones de los agentes IA salen con el nombre de la clave, filtrables
   assert.equal(sesion.deshecha, true)
   assert.equal(sesion.enlace, null)
   assert.equal(sesion.persona, 'Fer de Prueba')
-  assert.equal(todo.lineas[2].enlace, '/admin/movimientos/gastos/41')
+  // El gasto 41 no existe (se borró): se ve el texto, sin enlace que lleve a un 404
+  assert.equal(todo.lineas[2].enlace, null)
 
   assert.equal((await H.listarHistorial({ quien: 'agentes' })).total, 2)
   assert.equal((await H.listarHistorial({ quien: 'a:Claude' })).total, 2)
@@ -214,4 +215,23 @@ test('enlaceDe: lleva a la ficha mientras exista; las cuotas, a su miembro', asy
   assert.equal(H.enlaceDe({ tipo: 'reserva', ref: 'AR-1', accion: 'pagada' }), null)
   assert.equal(H.enlaceDe({ tipo: 'cuota', ref: '5', accion: 'pagada', suscripcionId: 7 }), '/admin/miembros/7')
   assert.equal(H.enlaceDe({ tipo: 'otro', ref: null, accion: 'x' }), null)
+})
+
+test('solo se enlaza a lo que sigue existiendo, con una consulta por tipo', async () => {
+  await query('DELETE FROM historial_panel')
+  const f = await persona('Gus de Prueba', 'gus@example.com')
+  const { rows: c } = await query("SELECT id FROM gasto_categorias WHERE clave = 'alarma'")
+  const g = await llamar(rutaGastoNuevo, {
+    url: '/api/admin/finanzas/gastos/nuevo', cookie: f.cookie,
+    body: { fecha: fechaMadrid(new Date()), categoriaId: c[0].id, importe: '9,90', tipoFactura: 'nif', ivaPct: 21, clave: 'prueba-historial-enlaces' },
+  })
+  assert.equal(g.statusCode, 200, JSON.stringify(g.cuerpo))
+  await query('INSERT INTO historial_panel (persona_id, accion, tipo, ref, resumen) VALUES ($1, $2, $3, $4, $5)', [f.id, 'borrar', 'gasto', '99999', 'Gasto que ya no está'])
+  await query('INSERT INTO historial_panel (persona_id, accion, tipo, ref, resumen) VALUES ($1, $2, $3, $4, $5)', [f.id, 'editar', 'gasto', '99998', 'Gasto desaparecido'])
+  await query('INSERT INTO historial_panel (persona_id, accion, tipo, ref, resumen) VALUES ($1, $2, $3, $4, $5)', [f.id, 'cambiar', 'reserva', '99997', 'Reserva desaparecida'])
+  const lista = (await H.listarHistorial({})).lineas
+  const viva = lista.find((l) => l.ref === String(g.cuerpo.id))
+  assert.equal(viva.enlace, `/admin/movimientos/gastos/${g.cuerpo.id}`)
+  assert.equal(lista.find((l) => l.ref === '99998').enlace, null)
+  assert.equal(lista.find((l) => l.ref === '99997').enlace, null)
 })

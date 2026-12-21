@@ -44,10 +44,10 @@ function FormularioCalendly({ k }) {
           </CampoForm>
           <div className="ui-form__avisos ui-form__ancho">
             <strong>Lo que el panel ya sabe de Stripe en {nombre} (no lo sumes)</strong>
-            <div>Cuotas de suscripción cobradas por Stripe: {pistas.cuotas.n} · {euros(pistas.cuotas.cent, { decimales: true })}</div>
-            <div>Horas aparte cobradas por Stripe: {pistas.horasAparte.n}{pistas.horasAparte.n ? ` · ${euros(pistas.horasAparte.cent, { decimales: true })}` : ''}</div>
-            <div>Fianzas cobradas por Stripe: {pistas.fianzas.n}{pistas.fianzas.n ? ` · ${euros(pistas.fianzas.cent, { decimales: true })}` : ''}</div>
-            <div><b>Total que ya está en el panel: {euros(pistas.totalPanelCent, { decimales: true })}</b></div>
+            <div>Cuotas de suscripción cobradas por Stripe: {pistas.cuotas.n} · <span className="ui-imp">{euros(pistas.cuotas.cent, { decimales: true })}</span></div>
+            <div>Horas aparte cobradas por Stripe: {pistas.horasAparte.n}{pistas.horasAparte.n ? <> · <span className="ui-imp">{euros(pistas.horasAparte.cent, { decimales: true })}</span></> : ''}</div>
+            <div>Fianzas cobradas por Stripe: {pistas.fianzas.n}{pistas.fianzas.n ? <> · <span className="ui-imp">{euros(pistas.fianzas.cent, { decimales: true })}</span></> : ''}</div>
+            <div><b>Total que ya está en el panel: <span className="ui-imp">{euros(pistas.totalPanelCent, { decimales: true })}</span></b></div>
             {pistas.reservasAgenda > 0 && <div>Reservas de Calendly pasadas a la agenda con cobro en {nombre}: {pistas.reservasAgenda}</div>}
           </div>
           <details className="ui-form__ancho ui-form__desplegable">

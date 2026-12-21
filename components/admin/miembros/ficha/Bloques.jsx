@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useMemo, useState } from 'react'
-import { Tarjeta, Boton, Datos as ListaDatos, Aviso, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar } from '../../ui'
+import { Tarjeta, Boton, Datos as ListaDatos, Aviso, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar, conImportes } from '../../ui'
 import CondicionesPlan, { formularioDeCondiciones, formularioDePlan } from '../../CondicionesPlan'
 import { enlaceWhatsApp } from '../../../../lib/admin/vista'
 import { propuestaBaja, consecuenciasBaja, periodoNumero, textoPeriodo } from '../../../../lib/suscripciones/reglas'
@@ -95,7 +95,7 @@ export function Condiciones({ sus, condiciones, periodoActual, estado: estadoSus
   }
   return (
     <Tarjeta titulo="Condiciones" nota={`Plan ${sus.planNombre}`} className="mb-bloque">
-      <p className="mb-pequeno"><b className="ui-imp">{euros(sus.cuotaCent)} al mes</b> · {condiciones.join(' · ')}.</p>
+      <p className="mb-pequeno"><b><span className="ui-imp">{euros(sus.cuotaCent)}</span> al mes</b> · {condiciones.join(' · ')}.</p>
       {sus.mesPrueba && <p className="mb-pequeno ui-t3">Primer mes de prueba.</p>}
       {estadoSus !== 'finalizada' && (
         <Desplegable titulo="Cambiar condiciones">
@@ -237,7 +237,7 @@ export function Historial({ eventos }) {
           {visibles.map((e, i) => (
             <li key={i}>
               <time>{e.cuando}</time>
-              <span>{EVENTOS[e.tipo] || e.tipo}{e.texto ? ` · ${e.texto}` : ''}{AUTORES[e.autor] ? ` · ${AUTORES[e.autor]}` : ''}{e.reservaId ? <> · <Link href={`/admin/reserva/${e.reservaId}`} className="mb-enlace">ver</Link></> : null}</span>
+              <span>{EVENTOS[e.tipo] || e.tipo}{e.texto ? <> · {conImportes(e.texto)}</> : ''}{AUTORES[e.autor] ? ` · ${AUTORES[e.autor]}` : ''}{e.reservaId ? <> · <Link href={`/admin/reserva/${e.reservaId}`} className="mb-enlace">ver</Link></> : null}</span>
             </li>
           ))}
         </ul>

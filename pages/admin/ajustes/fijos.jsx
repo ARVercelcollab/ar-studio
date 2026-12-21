@@ -13,12 +13,17 @@ import { fechaMadrid } from '../../../lib/reservas/tiempo'
 // 'nov 2026'
 const corto = (m) => `${textoMes(m.slice(0, 7), { corto: true }).split(' ')[0]} ${m.slice(0, 4)}`
 
+// Importe en el texto, difuminable con «Ocultar importes»
+const imp = (cent) => <span className="ui-imp">{euros(cent, { decimales: true })}</span>
+
 function textoImporte(f) {
   const d = f.desglose
   if (!d) return '—'
   const cada = CADA_MESES.find(([n]) => n === f.cadaMeses)?.[1].toLowerCase() || ''
-  const cuanto = f.importeEs === 'base' ? `${euros(f.importeActualCent, { decimales: true })} + IVA${d.retencionCent ? ` (pagas ${euros(d.totalCent, { decimales: true })})` : ''}` : euros(f.importeActualCent, { decimales: true })
-  return f.cadaMeses === 1 ? `${cuanto} al mes · día ${f.dia}` : `${cuanto} ${cada === 'una vez al año' ? 'una vez al año' : cada} · día ${f.dia}`
+  const cuanto = f.importeEs === 'base'
+    ? <>{imp(f.importeActualCent)} + IVA{d.retencionCent ? <> (pagas {imp(d.totalCent)})</> : ''}</>
+    : imp(f.importeActualCent)
+  return f.cadaMeses === 1 ? <>{cuanto} al mes · día {f.dia}</> : <>{cuanto} {cada === 'una vez al año' ? 'una vez al año' : cada} · día {f.dia}</>
 }
 
 function Fijo({ f, hoy, categorias, onAviso }) {
@@ -47,7 +52,7 @@ function Fijo({ f, hoy, categorias, onAviso }) {
         <strong>{f.concepto}</strong> <Etiqueta>{f.categoria}</Etiqueta>
         <small>{textoImporte(f)} · desde {corto(f.desdeMes)}{f.hastaMes ? ` · último mes: ${corto(f.hastaMes)}` : ''}</small>
         {f.tramosFuturos.map((t) => (
-          <small key={t.desdeMes}>Desde {corto(t.desdeMes)}: {euros(t.importeCent, { decimales: true })} · <button type="button" className="adm-ajustes__enlace-texto" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'quitar_cambio', desdeMes: t.desdeMes.slice(0, 7) })}>Quitar este cambio</button></small>
+          <small key={t.desdeMes}>Desde {corto(t.desdeMes)}: {imp(t.importeCent)} · <button type="button" className="adm-ajustes__enlace-texto" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'quitar_cambio', desdeMes: t.desdeMes.slice(0, 7) })}>Quitar este cambio</button></small>
         ))}
       </div>
       <div className="adm-ajustes__fijo-botones">
@@ -113,7 +118,7 @@ export default function GastosFijos({ d, categorias, hoy }) {
       acciones={<Boton icono={nuevo ? 'x' : 'mas'} variante={nuevo ? 'secundario' : 'primario'} aria-expanded={nuevo} onClick={() => setNuevo((v) => !v)}>{nuevo ? 'Cerrar' : 'Nuevo gasto fijo'}</Boton>}>
       <div className="adm-ajustes__pila">
         <Tarjeta>
-          <p className="adm-ajustes__cifra">Fijos al mes: <b className="ui-num ui-imp">{euros(d.alMes.conIvaCent)}</b> con IVA <span className="ui-t3">({euros(d.alMes.costeCent)} sin IVA)</span></p>
+          <p className="adm-ajustes__cifra">Fijos al mes: <b className="ui-num ui-imp">{euros(d.alMes.conIvaCent)}</b> con IVA <span className="ui-t3">(<span className="ui-imp">{euros(d.alMes.costeCent)}</span> sin IVA)</span></p>
           <p className="adm-ajustes__texto">Aquí decidís cuáles hay y cuánto son. Si un mes cambia (la luz, el agua), cambiadlo en ese mes desde Movimientos. Los que se pagan cada 2, 3, 6 o 12 meses van repartidos por mes.</p>
         </Tarjeta>
         <MensajeForm>{aviso}</MensajeForm>

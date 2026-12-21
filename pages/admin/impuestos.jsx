@@ -3,7 +3,7 @@
 // que presente la gestoría.
 import { useState } from 'react'
 import Panel from '../../components/admin/Panel'
-import { SelectorFlechas, Tarjeta, Aviso, Conmutador, Tabla, Celda, Vacio, Punto, colorPanel } from '../../components/admin/ui'
+import { SelectorFlechas, Tarjeta, Aviso, Conmutador, Tabla, Celda, Vacio, Punto, colorPanel, conImportes } from '../../components/admin/ui'
 import { EtiquetaFactura, FichaMovimiento, ExportarCsv, Importe, fechaCorta, eur, eurRedondo } from '../../components/admin/movimientos/comun'
 import { redirigirSiNoAdmin } from '../../lib/admin/auth'
 import { ocultoEnCookie } from '../../components/admin/ui/Importes'
@@ -31,7 +31,7 @@ function AvisosIva({ iva, hoy }) {
   return (
     <Tarjeta titulo="Para tener en cuenta" className="imp-avisos">
       <ul className="imp-avisos__lista">
-        {lineas.map((l) => <li key={l} className="is-aviso">{l}</li>)}
+        {lineas.map((l) => <li key={l} className="is-aviso">{conImportes(l)}</li>)}
         {otros.map((l) => <li key={l}><span className="ui-imp">{l}</span></li>)}
       </ul>
       {otros.some((l) => l.includes('modelo')) && <p className="ui-t3">Las retenciones se ingresan en los mismos plazos que el IVA (lo hace la gestoría).</p>}

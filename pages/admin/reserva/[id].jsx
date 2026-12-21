@@ -4,7 +4,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SesionPlan from '../../../components/admin/SesionPlan'
-import { Tarjeta, Datos, Boton, Contacto, Etiqueta, Aviso, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar, MensajeForm } from '../../../components/admin/ui'
+import { Tarjeta, Datos, Boton, Contacto, Etiqueta, Aviso, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar, MensajeForm, conImportes } from '../../../components/admin/ui'
 import { EtiquetaEstado, EtiquetaFactura } from '../../../components/admin/reservas/comun'
 import { vecesDeReservas } from '../../../lib/reservas/clientes'
 import { textoVez } from '../../../lib/reservas/clientes-vista'
@@ -181,7 +181,7 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
           <Tarjeta titulo="Historial">
             <ul className="rsv-historial">
               {eventos.map((e, i) => (
-                <li key={i}><time>{e.cuando}</time><span>{EVENTOS[e.tipo] || e.tipo}{e.texto ? ` · ${e.texto}` : ''}</span></li>
+                <li key={i}><time>{e.cuando}</time><span>{EVENTOS[e.tipo] || e.tipo}{e.texto ? <> · {conImportes(e.texto)}</> : ''}</span></li>
               ))}
             </ul>
           </Tarjeta>
@@ -290,10 +290,10 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
               {r.esPlan && (
                 <p className="rsv-peq rsv-texto-bloque">
                   {r.pasada ? 'La sesión ya ha pasado: según las condiciones, cuenta como usada.' : cuentaPorRegla ? `Faltan menos de ${sus.avisoCancelacionH} h: según las condiciones, cuenta como usada.` : `Faltan más de ${sus ? sus.avisoCancelacionH : 48} h: según las condiciones, no cuenta y recupera las horas.`}
-                  {r.pagoEstado === 'pagado' && r.precioCent > 0 && ` Tenía ${r.importe} de horas aparte pagadas: ${cuentaPorRegla ? 'con menos de 48 h no se devuelven, salvo que lo acordéis' : 'se le devuelven'} (la devolución se hace aparte, en el banco o el TPV).`}
+                  {r.pagoEstado === 'pagado' && r.precioCent > 0 && <> Tenía <span className="ui-imp">{r.importe}</span> de horas aparte pagadas: {cuentaPorRegla ? 'con menos de 48 h no se devuelven, salvo que lo acordéis' : 'se le devuelven'} (la devolución se hace aparte, en el banco o el TPV).</>}
                 </p>
               )}
-              {!r.esPlan && r.pagoEstado === 'pagado' && <p className="rsv-peq rsv-texto-bloque">Hoy, según las condiciones, le corresponde el {r.reembolsoHoyPct} % ({formatoEuros(Math.round((r.precioCent * r.reembolsoHoyPct) / 100))}). Cambia el importe si acordáis otra cosa. La devolución hay que hacerla después en el TPV.</p>}
+              {!r.esPlan && r.pagoEstado === 'pagado' && <p className="rsv-peq rsv-texto-bloque">Hoy, según las condiciones, le corresponde el {r.reembolsoHoyPct} % (<span className="ui-imp">{formatoEuros(Math.round((r.precioCent * r.reembolsoHoyPct) / 100))}</span>). Cambia el importe si acordáis otra cosa. La devolución hay que hacerla después en el TPV.</p>}
               <GrupoCampos>
                 <CampoForm ancho etiqueta="Motivo"><input value={cancel.motivo} onChange={(e) => setCancel({ ...cancel, motivo: e.target.value })} /></CampoForm>
                 {r.esPlan && <Casilla ancho checked={cancel.cuentaComoUsada ?? cuentaPorRegla} onChange={(e) => setCancel({ ...cancel, cuentaComoUsada: e.target.checked })}>Cuenta como usada (gasta sus horas del plan)</Casilla>}

@@ -113,6 +113,14 @@ test('busca por nombre sin tildes ni mayúsculas, y junta a la clienta en uno', 
   }
 })
 
+test('una clienta con solo una reserva cancelada sale con «0 reservas», como en su ficha', async () => {
+  const r = await S.crearReservaManual({ ...base, fecha: await laborable(7), desde: '10:00', hasta: '12:00', nombre: 'Solo', apellidos: 'Cancelada Zeta', email: email(), telefono: '' })
+  await query(`UPDATE reservas SET estado = 'cancelada' WHERE id = $1`, [r.id])
+  const res = await B.buscar('cancelada zeta')
+  assert.equal(res.grupos.clientes.items.length, 1)
+  assert.equal(res.grupos.clientes.items[0].etiqueta[0], '0 reservas')
+})
+
 test('busca por correo y por teléfono escrito de cualquier forma', async () => {
   assert.equal((await B.buscar('angela.buscada@example')).grupos.clientes.items.length, 1)
   for (const q of ['613395533', '613 39 55', '613-39-55-33', '+34 613 39 55 33']) {

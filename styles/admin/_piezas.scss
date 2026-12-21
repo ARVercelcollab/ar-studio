@@ -463,8 +463,16 @@
     }
 
     .ui-boton-icono {
+      position: relative;
       flex: none;
       margin: -4px -6px 0 0;
+
+      // La X se ve de 32 px, pero se pulsa en 44 × 44 px
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
     }
   }
 

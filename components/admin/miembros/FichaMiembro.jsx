@@ -2,7 +2,7 @@
 // debajo, sesiones y cuotas; y luego datos, condiciones, notas, baja e historial.
 import Link from 'next/link'
 import Panel from '../Panel'
-import { Boton, Contacto, Etiqueta, Aviso, Icono } from '../ui'
+import { Boton, Contacto, Etiqueta, Aviso, Icono, conImportes } from '../ui'
 import Cuotas from './ficha/Cuotas'
 import { HorasMes, CobroMensual, ContratoYFianza, Sesiones } from './ficha/Resumen'
 import { Datos, Condiciones, Notas, Baja, Historial, AreaMiembros } from './ficha/Bloques'
@@ -17,7 +17,7 @@ const AVISOS = {
 // «Cuota sin pagar: … (la del 18 nov, 199,00 €).» → «Es la del 18 nov, 199,00 €.»
 const detalleImpago = (t) => {
   const m = /\(([^)]*)\)/.exec(t || '')
-  return m ? `Es ${m[1]}.` : ''
+  return m ? <>Es {conImportes(m[1])}.</> : ''
 }
 const TONO_ESTADO = { activa: 'bien', baja_avisada: 'aviso', por_empezar: 'info', finalizada: 'gris' }
 
@@ -26,7 +26,7 @@ export default function FichaMiembro(p) {
   const nombre = `${sus.nombre} ${sus.apellidos || ''}`.trim()
   const otras = sesiones.filter((s) => !sesionesActual.some((x) => x.id === s.id))
   const origen = sus.origen === 'web' ? 'alta por la web' : sus.cobroExterno === 'stripe' ? 'venía de Stripe' : null
-  const sub = [`Plan ${sus.planNombre}`, `${euros(sus.cuotaCent)} al mes`, `desde el ${fecha(sus.fechaInicio, false)}`, origen].filter(Boolean)
+  const sub = [`Plan ${sus.planNombre}`, <><span className="ui-imp">{euros(sus.cuotaCent)}</span> al mes</>, `desde el ${fecha(sus.fechaInicio, false)}`, origen].filter(Boolean)
   const aviso = ok && AVISOS[ok]
   return (
     <Panel titulo={nombre} sinCabecera clase="mb-ficha">
@@ -36,7 +36,7 @@ export default function FichaMiembro(p) {
           <div className="mb-cab__titulos">
             <h1>{nombre}</h1>
             <p>
-              {sub.map((t, i) => <span key={t} className={i === 1 ? 'ui-imp' : undefined}>{i ? ' · ' : ''}{t}</span>)}
+              {sub.map((t, i) => <span key={i}>{i ? ' · ' : ''}{t}</span>)}
             </p>
             <p className="mb-cab__etiquetas">
               <Etiqueta tono={TONO_ESTADO[estado] || 'gris'} punto>{ESTADOS_SUSCRIPCION[estado]}</Etiqueta>

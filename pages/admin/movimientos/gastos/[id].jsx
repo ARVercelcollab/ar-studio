@@ -28,7 +28,7 @@ export default function FichaGasto({ ficha, datos, hoy }) {
       {ficha.trimestrePasado && <Aviso tono="aviso">Es de un trimestre ya pasado: si la gestoría ya lo presentó, avisadla del cambio.</Aviso>}
       {ficha.esComisionCalendly ? (
         <Tarjeta>
-          <p>Son las comisiones de Stripe de {textoMes(g.calendlyMes.slice(0, 7))} ({euros(g.totalCent, { decimales: true })}): se cambian en Ajustes → <Link href={`/admin/ajustes/calendly?mes=${g.calendlyMes.slice(0, 7)}`} className="ui-form__enlace">Calendly</Link>.</p>
+          <p>Son las comisiones de Stripe de {textoMes(g.calendlyMes.slice(0, 7))} (<span className="ui-imp">{euros(g.totalCent, { decimales: true })}</span>): se cambian en Ajustes → <Link href={`/admin/ajustes/calendly?mes=${g.calendlyMes.slice(0, 7)}`} className="ui-form__enlace">Calendly</Link>.</p>
         </Tarjeta>
       ) : g.estado === 'anulado' ? (
         <Tarjeta>

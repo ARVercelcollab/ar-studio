@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
-import { Tarjeta, Boton, Icono } from '../ui'
+import { Tarjeta, Boton, Icono, conImportes } from '../ui'
 import { pedirJson } from '../../../lib/reservas/navegador'
 
 export default function ParaHacer({ tareas }) {
@@ -30,7 +30,7 @@ export default function ParaHacer({ tareas }) {
         {visibles.map((t, i) => (
           <li key={`${t.tipo}-${t.suscripcionId}-${i}`} className={t.urgente ? 'is-urgente' : ''}>
             {t.urgente && <Icono nombre="aviso" />}
-            <span className="mb-parahacer__texto">{t.texto}</span>
+            <span className="mb-parahacer__texto">{conImportes(t.texto)}</span>
             <span className="mb-parahacer__acciones">
               {t.tipo === 'cobro_externo' && (
                 <Boton variante="secundario" tam="peq" disabled={estado.enviando === t.suscripcionId} onClick={() => cancelado(t.suscripcionId)}>Ya está cancelado</Boton>
