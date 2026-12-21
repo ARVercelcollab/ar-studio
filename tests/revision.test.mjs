@@ -371,7 +371,7 @@ test('impago: el contrato dice que se pierde la fianza y «Para hacer» pide dec
   assert.match(t, /Impago: mientras una cuota esté sin pagar/)
   assert.match(t, /no puede usar el estudio ni reservar sesiones/)
   assert.match(t, /pierde el depósito de garantía/)
-  assert.equal(CONTRATO_VERSION, '2026-11-20.2')
+  assert.equal(CONTRATO_VERSION, '2026-12-21.1')
   const tareas = tareasPendientes({
     fichas: [{ sus: { id: 1, nombre: 'Ana', cobroAuto: true, fechaInicio: '2026-01-01', mesPrueba: false }, cuotas: [{ estado: 'pendiente', cobroEstado: 'agotado', desde: '2026-02-01', importeCent: 19900 }] }],
     hoy: '2026-02-10',

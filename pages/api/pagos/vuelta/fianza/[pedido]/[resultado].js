@@ -19,7 +19,11 @@ export default async function handler(req, res) {
   const pago = await pagoDeFianza(pedido)
   if (!pago) return res.redirect(302, '/miembros')
   const area = pago.origen === 'area'
-  if (pago.estado === 'pagado') return res.redirect(302, area ? '/miembros?fianza=bizum' : `${RUTA_LISTO}?fianza=bizum`)
+  if (pago.estado === 'pagado') {
+    // Pagado pero la fianza sigue pendiente (otro importe, a revisar): a su Inicio, sin «¡Listo!»
+    if (pago.fianzaEstado === 'pendiente') return res.redirect(302, '/miembros')
+    return res.redirect(302, area ? '/miembros?fianza=bizum' : `${RUTA_LISTO}?fianza=bizum`)
+  }
   if (pago.estado === 'fallido' || resultado !== 'ok') return res.redirect(302, area ? '/miembros?fianza=ko' : '/miembros/primeros-pasos/fianza?bizum=ko')
   // El banco dice que bien pero aún no ha llegado su aviso: la página espera y vuelve a mirar
   const p = encodeURIComponent(String(pedido))
