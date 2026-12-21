@@ -374,6 +374,302 @@
     }
   }
 
+  // ---------- Calendario · Mes ----------
+  .rsv-mes {
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+  }
+
+  .rsv-mes__nombres,
+  .rsv-mes__fila {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .rsv-mes__nombres {
+    border-bottom: 1px solid var(--linea);
+
+    span {
+      padding: 9px 0;
+      color: var(--texto-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+  }
+
+  .rsv-mes__fila + .rsv-mes__fila {
+    border-top: 1px solid var(--linea-2);
+  }
+
+  .rsv-mes__dia {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 118px;
+    padding: 6px;
+    border-left: 1px solid var(--linea-2);
+
+    &:first-child {
+      border-left: 0;
+    }
+
+    &.es-fuera {
+      background: var(--superficie-2);
+
+      .rsv-mes__num {
+        color: var(--texto-3);
+      }
+
+      .rsv-mes__pildora {
+        opacity: 0.6;
+      }
+    }
+
+    &.es-festivo {
+      background: var(--aviso-fondo);
+    }
+
+    &:hover:not(.es-festivo):not(.es-fuera) {
+      background: #fcfaf7;
+    }
+
+    &.es-hoy .rsv-mes__num {
+      background: var(--marron);
+      color: #fff;
+    }
+  }
+
+  .rsv-mes__cab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 24px;
+  }
+
+  // En el ordenador todo el recuadro del día es el enlace a su semana (las reservas, por encima)
+  .rsv-mes__num {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 4px;
+    border-radius: 12px;
+    color: var(--tinta);
+    font: 600 13px var(--fuente);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--marron);
+      outline-offset: -2px;
+    }
+  }
+
+  .rsv-mes__festivo {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--aviso);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rsv-mes__pildoras {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .rsv-mes__pildora {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    padding: 2px 6px;
+    border-left: 3px solid var(--marron);
+    border-radius: 4px;
+    background: var(--beige-3);
+    color: var(--tinta);
+    font-size: 11px;
+    line-height: 1.35;
+    text-decoration: none;
+
+    time {
+      flex: none;
+      color: var(--texto-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      overflow: hidden;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:is(a):hover {
+      filter: brightness(0.97);
+    }
+
+    &--plan {
+      border-left-color: var(--arena);
+      background: #f8f3ed;
+    }
+
+    &--sinpagar {
+      border-left-style: dashed;
+      border-left-color: var(--aviso);
+      background: var(--aviso-fondo);
+    }
+
+    &--revisar {
+      border-left-color: var(--mal);
+      background: var(--mal-fondo);
+    }
+
+    &--bloqueo {
+      border-left-color: var(--texto-3);
+      background: var(--superficie-3);
+    }
+  }
+
+  .es-festivo .rsv-mes__pildora--sinpagar {
+    background: var(--superficie);
+  }
+
+  .rsv-mes__mas {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    padding: 0 6px;
+    color: var(--marron);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // En el ordenador el mes ocupa todo el ancho (el resumen ya está en los chips de arriba y en el
+  // subtítulo); la tarjeta «Este mes» solo sale en el móvil, debajo de la lista del día
+  @media (min-width: $ancho-min) {
+    .rsv-cal--mes {
+      grid-template-columns: minmax(0, 1fr);
+
+      .rsv-cal__lado {
+        display: none;
+      }
+    }
+  }
+
+  // Solo móvil: puntos, contador y el botón que elige el día
+  .rsv-mes__puntos,
+  .rsv-mes__elegir {
+    display: none;
+  }
+
+  .rsv-movil__pie {
+    padding: 14px 16px 16px;
+  }
+
+  .rsv-movil__festivo {
+    margin: 0 16px 8px;
+  }
+
+  @media (max-width: $movil-max) {
+    .rsv-mes__nombres span {
+      padding: 8px 0;
+      font-size: 11px;
+    }
+
+    .rsv-mes__dia {
+      align-items: center;
+      gap: 3px;
+      min-height: 60px;
+      padding: 6px 1px 5px;
+    }
+
+    .rsv-mes__cab {
+      justify-content: center;
+    }
+
+    .rsv-mes__festivo,
+    .rsv-mes__pildoras {
+      display: none;
+    }
+
+    .rsv-mes__num {
+      pointer-events: none;
+      font-size: 14px;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    .rsv-mes__puntos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+
+      .rsv-muestra {
+        width: 6px;
+        height: 6px;
+      }
+
+      b {
+        margin-left: 1px;
+        color: var(--texto-2);
+        font: 600 10.5px/1 var(--fuente);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    .rsv-mes__elegir {
+      position: absolute;
+      inset: 0;
+      display: block;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+
+      &[aria-pressed='true'] {
+        box-shadow: inset 0 0 0 2px var(--marron);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--marron);
+        outline-offset: -2px;
+      }
+    }
+
+    .rsv-movil--mes {
+      margin-top: 14px;
+    }
+  }
+
   // ---------- Lista ----------
   .rsv-ics {
     margin-top: 18px;
@@ -395,6 +691,56 @@
 
     input {
       width: 100%;
+    }
+  }
+
+  // Filtros de estado de un toque, con su número. Hasta que la pieza común (.ui-chip--filtro) tenga
+  // estos estilos en _ui.scss, se pintan aquí; cuando los tenga, esto se puede borrar.
+  .rsv-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+
+    .ui-chip--filtro {
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 8px 0 14px;
+      border-color: var(--linea);
+      background: var(--superficie);
+      color: var(--texto-2);
+      font-size: 13px;
+
+      &:hover {
+        border-color: var(--linea-fuerte);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--marron);
+        outline-offset: 2px;
+      }
+
+      b {
+        min-width: 22px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--superficie-3);
+        color: var(--texto-2);
+        font: 600 11px/1.3 var(--fuente);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+
+      &[aria-pressed='true'] {
+        border-color: var(--tinta);
+        background: var(--tinta);
+        color: #fff;
+
+        b {
+          background: rgba(255, 255, 255, 0.2);
+          color: #fff;
+        }
+      }
     }
   }
 

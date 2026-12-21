@@ -1,4 +1,5 @@
-// Reservas · Lista: todas las reservas con buscador, filtros (mes, estado, tipo) y totales.
+// Reservas · Lista: todas las reservas con buscador, filtros de estado de un toque (con su número),
+// filtros de mes y tipo, y totales.
 // Los filtros van en la dirección (?q=&mes=&estado=&tipo=) para poder volver y compartir la vista.
 // Los datos los prepara cargarLista (components/admin/reservas/datos.js).
 import Link from 'next/link'
@@ -13,6 +14,14 @@ export const ESTADOS_LISTA = [
   ['sin_pagar', 'Sin pagar'],
   ['revisar', 'En revisión'],
   ['pasadas', 'Ya pasadas'],
+  ['canceladas', 'Canceladas'],
+  ['todas', 'Todas'],
+]
+// Los filtros de un toque (los demás estados, como «En revisión», siguen valiendo en la dirección)
+const CHIPS_ESTADO = [
+  ['proximas', 'Próximas'],
+  ['pasadas', 'Pasadas'],
+  ['sin_pagar', 'Sin pagar'],
   ['canceladas', 'Canceladas'],
   ['todas', 'Todas'],
 ]
@@ -34,7 +43,8 @@ function useFiltros(inicial) {
     const consulta = {}
     if (nuevo.q) consulta.q = nuevo.q
     if (nuevo.mes && nuevo.mes !== 'todos') consulta.mes = nuevo.mes
-    if (nuevo.estado && nuevo.estado !== 'proximas') consulta.estado = nuevo.estado
+    // El estado se queda en la dirección en cuanto se elige uno (Próximas, que es el de por defecto, solo si ya estaba)
+    if (nuevo.estado && (nuevo.estado !== 'proximas' || cambios.estado || router.query.estado)) consulta.estado = nuevo.estado
     if (nuevo.tipo && nuevo.tipo !== 'todas') consulta.tipo = nuevo.tipo
     router.push({ pathname: '/admin/reservas/lista', query: consulta }, undefined, { scroll: false })
   }
@@ -48,12 +58,11 @@ function useFiltros(inicial) {
   return { q, setQ, ir }
 }
 
-export default function VistaLista({ filtros, meses, filas, totales, calendario }) {
+export default function VistaLista({ filtros, conteos, meses, filas, totales, calendario }) {
   const router = useRouter()
   const { q, setQ, ir } = useFiltros(filtros)
   const chips = [
     filtros.mes !== 'todos' && { clave: 'mes', texto: (meses.find((m) => m.valor === filtros.mes) || {}).texto, quitar: () => ir({ mes: 'todos' }) },
-    filtros.estado !== 'proximas' && { clave: 'estado', texto: filtros.estado === 'todas' ? 'Todos los estados' : etiquetaDe(ESTADOS_LISTA, filtros.estado), quitar: () => ir({ estado: 'proximas' }) },
     filtros.tipo !== 'todas' && { clave: 'tipo', texto: etiquetaDe(TIPOS_LISTA, filtros.tipo), quitar: () => ir({ tipo: 'todas' }) },
     filtros.q && { clave: 'q', texto: `«${filtros.q}»`, quitar: () => { setQ(''); ir({ q: '' }) } },
   ].filter(Boolean)
@@ -61,16 +70,18 @@ export default function VistaLista({ filtros, meses, filas, totales, calendario 
   return (
     <Panel titulo="Reservas" grupo="reservas" sub="Todas las reservas, con lo que se ha cobrado y su factura." acciones={<AccionesReservas />} clase="adm-reservas">
       <Buscador valor={q} onCambio={setQ} placeholder="Buscar por nombre, correo, teléfono o código" etiqueta="Buscar reservas" />
-      <BarraFiltros columnas={3}>
+      <div className="rsv-estados" role="group" aria-label="Qué reservas ver">
+        {[...CHIPS_ESTADO, ...(filtros.estado === 'revisar' ? [['revisar', 'En revisión']] : [])].map(([v, t]) => (
+          <button key={v} type="button" className="ui-chip ui-chip--filtro" aria-pressed={filtros.estado === v} onClick={() => ir({ estado: v })}>
+            {t}<b>{conteos[v]}</b>
+          </button>
+        ))}
+      </div>
+      <BarraFiltros columnas={2}>
         <Campo etiqueta="Mes">
           <select className="ui-control" value={filtros.mes} onChange={(e) => ir({ mes: e.target.value })}>
             <option value="todos">Todos</option>
             {meses.map((m) => <option key={m.valor} value={m.valor}>{m.texto}</option>)}
-          </select>
-        </Campo>
-        <Campo etiqueta="Estado">
-          <select className="ui-control" value={filtros.estado} onChange={(e) => ir({ estado: e.target.value })}>
-            {ESTADOS_LISTA.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </Campo>
         <Campo etiqueta="Tipo">

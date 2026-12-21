@@ -5,29 +5,15 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import Panel from '../Panel'
-import { Boton, SelectorFlechas, Aviso, Vacio, Tarjeta, Etiqueta } from '../ui'
+import { Boton, SelectorFlechas, Aviso, Vacio, Tarjeta } from '../ui'
 import { AccionesReservas } from './comun'
+import VistaMes from './VistaMes'
+import {
+  corta, may, horasTexto, plural, nombreDia, resumirTipos, minutosReservados,
+  FilasDia, Leyenda, FilasResumen, ConmutadorPeriodo,
+} from './calendario-comun'
 
-const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic']
-const DIAS_LARGOS = { lun: 'lunes', mar: 'martes', 'mié': 'miércoles', jue: 'jueves', vie: 'viernes', 'sáb': 'sábado', dom: 'domingo' }
 export const ALTO_HORA = 44 // px por hora en la rejilla
-
-const corta = (f) => {
-  const [, m, d] = f.split('-').map(Number)
-  return `${d} ${MESES_CORTOS[m - 1]}`
-}
-const may = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t)
-const horasTexto = (min) => `${String(Math.round((min / 60) * 10) / 10).replace('.', ',')} h`
-
-// Los tipos de la semana, con su texto, su punto y su etiqueta
-const TIPOS = [
-  { tipo: 'horas', texto: 'Reservas por horas', etiqueta: ['Pagada', 'marron'] },
-  { tipo: 'plan', texto: 'Miembros', etiqueta: ['Miembro', 'arena'] },
-  { tipo: 'sinpagar', texto: 'Sin pagar', etiqueta: ['Sin pagar', 'aviso'] },
-  { tipo: 'revisar', texto: 'Revisar pago', etiqueta: ['Revisar', 'mal'] },
-  { tipo: 'bloqueo', texto: 'Bloqueos', etiqueta: ['Bloqueo', 'gris'] },
-]
-const DE_TIPO = Object.fromEntries(TIPOS.map((t) => [t.tipo, t]))
 
 function Evento({ e, estilo }) {
   const contenido = (
@@ -42,44 +28,20 @@ function Evento({ e, estilo }) {
   return <Link href={e.href} className={cl} style={estilo} title={etiqueta} aria-label={etiqueta}>{contenido}</Link>
 }
 
-// Las filas de un día (hora, quién, para qué y su etiqueta), para «Hoy» y para el móvil
-function FilasDia({ eventos }) {
-  return (
-    <ul className="ui-filas rsv-filas-dia">
-      {eventos.map((e) => {
-        const [texto, tono] = DE_TIPO[e.tipo]?.etiqueta || ['Reserva', 'gris']
-        const cuerpo = (
-          <>
-            <strong>{e.titulo}{e.duracion ? ` · ${e.duracion}` : ''}</strong>
-            <span className="ui-filas__sub">{e.sub} · hasta las {e.fin}</span>
-          </>
-        )
-        return (
-          <li key={e.clave} className={`rsv-filas-dia--${e.tipo}`}>
-            <time>{e.ini}</time>
-            {e.href ? <Link href={e.href} className="rsv-filas-dia__quien">{cuerpo}</Link> : <span className="rsv-filas-dia__quien">{cuerpo}</span>}
-            <Etiqueta tono={tono}>{texto}</Etiqueta>
-          </li>
-        )
-      })}
-    </ul>
-  )
+// Semana (con ?semana=) o mes (con ?mes=): cada una con su dirección
+export default function VistaCalendario(props) {
+  return props.vista === 'mes' ? <VistaMes {...props} /> : <VistaSemana key={`${props.semana}${props.diaPedido || ''}`} {...props} />
 }
 
-export default function VistaCalendario({ semana, dias, hoy, anterior, siguiente, horas, avisos, hayEventos }) {
+function VistaSemana({ semana, diaPedido, dias, hoy, anterior, siguiente, hrefMes, horas, avisos, hayEventos }) {
   const enSemana = dias.some((d) => d.fecha === hoy)
-  const [elegido, setElegido] = useState(enSemana ? hoy : dias[0].fecha)
+  const [elegido, setElegido] = useState(diaPedido && dias.some((d) => d.fecha === diaPedido) ? diaPedido : enSemana ? hoy : dias[0].fecha)
   const diaElegido = dias.find((d) => d.fecha === elegido) || dias[0]
   const diaHoy = dias.find((d) => d.fecha === hoy)
 
   // Cuántas hay de cada tipo esta semana, y sus horas (solo para enseñar; no cambia nada)
-  const todos = dias.flatMap((d) => d.eventos)
-  const resumen = TIPOS.map((t) => {
-    const xs = todos.filter((e) => e.tipo === t.tipo)
-    return { ...t, n: xs.length, min: xs.reduce((a, e) => a + e.duracionMin, 0) }
-  })
-  const minReservadas = resumen.filter((t) => t.tipo !== 'bloqueo').reduce((a, t) => a + t.min, 0)
-  const nombreDia = (d) => `${DIAS_LARGOS[d.nombre] || d.nombre} ${d.numero}`
+  const resumen = resumirTipos(dias.flatMap((d) => d.eventos))
+  const minReservadas = minutosReservados(resumen)
 
   return (
     <Panel
@@ -92,6 +54,7 @@ export default function VistaCalendario({ semana, dias, hoy, anterior, siguiente
             <>
               <SelectorFlechas texto={`${corta(dias[0].fecha)} – ${corta(dias[6].fecha)}`} anterior={anterior} siguiente={siguiente} etiqueta="Semana" />
               <Boton variante="secundario" href="/admin/reservas" aria-current={enSemana ? 'page' : undefined} className="rsv-boton-hoy">Hoy</Boton>
+              <ConmutadorPeriodo valor="semana" hrefSemana={`/admin/reservas?semana=${semana}`} hrefMes={hrefMes} />
             </>
           )}
         />
@@ -102,14 +65,7 @@ export default function VistaCalendario({ semana, dias, hoy, anterior, siguiente
         <Aviso tono="aviso" titulo="Falta por configurar:" className="rsv-aviso-config">{avisos.join(' · ')}</Aviso>
       )}
 
-      <div className="rsv-leyenda" aria-label="Lo que hay esta semana">
-        {resumen.filter((t) => t.n > 0 || ['horas', 'plan', 'sinpagar', 'bloqueo'].includes(t.tipo)).map((t) => (
-          <span key={t.tipo} className="ui-chip ui-chip--borde">
-            {t.tipo !== 'bloqueo' && <i className={`rsv-muestra rsv-muestra--${t.tipo}`} aria-hidden="true" />}
-            {t.texto} <b>{t.n}</b>
-          </span>
-        ))}
-      </div>
+      <Leyenda resumen={resumen} etiqueta="Lo que hay esta semana" />
 
       <div className="rsv-cal">
         <div className="rsv-cal__principal">
@@ -169,18 +125,7 @@ export default function VistaCalendario({ semana, dias, hoy, anterior, siguiente
             </Tarjeta>
           )}
           <Tarjeta titulo={enSemana ? 'Esta semana' : 'La semana'}>
-            <ul className="ui-filas rsv-resumen">
-              {resumen.filter((t) => t.n > 0 || t.tipo === 'horas' || t.tipo === 'plan').map((t) => (
-                <li key={t.tipo}>
-                  <i className={`ui-punto rsv-punto--${t.tipo}`} aria-hidden="true" />
-                  <span>
-                    <strong>{t.tipo === 'plan' ? 'Sesiones de miembros' : t.texto}</strong>
-                    <span className="ui-filas__sub">{t.n} {t.tipo === 'plan' ? (t.n === 1 ? 'sesión' : 'sesiones') : t.tipo === 'bloqueo' ? (t.n === 1 ? 'bloqueo' : 'bloqueos') : t.n === 1 ? 'reserva' : 'reservas'}</span>
-                  </span>
-                  <b>{horasTexto(t.min)}</b>
-                </li>
-              ))}
-            </ul>
+            <FilasResumen resumen={resumen} />
           </Tarjeta>
         </aside>
       </div>
@@ -191,5 +136,3 @@ export default function VistaCalendario({ semana, dias, hoy, anterior, siguiente
     </Panel>
   )
 }
-
-const plural = (n) => `${n} ${n === 1 ? 'cosa' : 'cosas'}`
