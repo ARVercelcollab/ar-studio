@@ -257,8 +257,9 @@ correo. Las páginas del panel van sin el píxel de Meta.
 
 ### Agentes IA (conector MCP)
 
-Un asistente (Claude, Grok u otro que hable MCP) puede usar el panel por quien le da una clave:
-«¿Cómo va el mes?», «apunta Aquaservice 32 € con tarjeta», «bloquea el sábado por la mañana»…
+Un agente (Claude, Grok u otra IA que hable MCP) puede usar el panel por quien le da una clave:
+«¿Cómo va el mes?», «apunta Aquaservice 32 € con tarjeta», «bloquea el sábado por la mañana»,
+«resérvale a Marta el jueves de 16 a 20»…
 
 1. **Ajustes → Agentes IA → Crear clave** (hay que haber entrado con correo y contraseña). La
    clave se ve **una sola vez**: cópiala y pégala en el asistente. Cada persona tiene las suyas
@@ -269,27 +270,36 @@ Un asistente (Claude, Grok u otro que hable MCP) puede usar el panel por quien l
 3. Para cortarle el paso: **Quitar** la clave. Quitar el acceso a una persona quita también sus
    claves (y no vuelven aunque se le dé acceso otra vez).
 
-Qué puede hacer (`lib/agentes/herramientas.js`), con las mismas funciones y comprobaciones que los
-formularios del panel:
+Qué puede hacer (`lib/agentes/herramientas.js` y `lib/agentes/miembros.js`), con las mismas
+funciones y comprobaciones que los formularios del panel:
 
 - **Ver:** resumen de cuentas de un mes, trimestre o año; movimientos; agenda (reservas y
   bloqueos); huecos libres de un día; cuotas y reservas pendientes de cobro; categorías y gastos
-  fijos.
+  fijos; los miembros (lista y ficha: plan, horas, cuotas, sesiones, cobro, contrato y fianza).
 - **Apuntar:** gastos, gastos fijos (si empiezan en un mes pasado, apunta también esos meses),
   otros ingresos y facturas AR-M, bloqueos y cuotas pagadas (sin hacer la factura).
+- **Sesiones de los miembros:** comprobar si cabe una (horas, avisos y huecos), reservarla,
+  moverla y cancelarla, solo con horas del plan y antes de que empiece, con el correo al miembro
+  (por defecto sí, como en la ficha). Los avisos del plan (duración, sesiones del mes,
+  antelación…) se le cuentan a la persona y solo se sigue si ella los acepta. En el historial del
+  miembro sale «Un agente IA».
 - **Deshacer** lo que se ha apuntado con las claves de esa persona, solo si nadie lo ha cambiado
-  después en el panel.
-- **No puede:** cobrar ni devolver dinero, mover ni cancelar reservas, cambiar precios, borrar lo
-  que no ha apuntado él ni dar accesos. Como mucho 60 cambios por clave y hora.
+  después en el panel: una sesión reservada se cancela (sin contar como usada) y una movida vuelve
+  a su hora. Una sesión cancelada no se recupera: se reserva otra vez.
+- **No puede:** cobrar ni devolver dinero, dar de baja, cambiar cuotas, condiciones o precios,
+  sesiones con horas aparte (se cobran) o con algo pagado, cambiar las reservas de la web, borrar
+  lo que no ha apuntado él ni dar accesos. Como mucho 60 cambios por clave y hora.
 
 Lo que hace cada clave queda en **Ajustes → Agentes IA → Lo que han apuntado** (tabla
-`acciones_agente`). Por dentro (migración 21): de cada clave solo se guarda su resumen (sha256) y
+`acciones_agente`, con lo necesario para deshacer cada cosa). Por dentro (migraciones 21 y 22): de cada clave solo se guarda su resumen (sha256) y
 sus 4 últimos caracteres; la ruta solo acepta la clave en la cabecera (no la cookie del panel), y
 contesta por JSON sin sesiones (`lib/agentes/mcp.js`). Lo que entra en Google Calendar se sincroniza
 igual que desde el panel.
 
-**Siguiente parte (aún no hecha):** devolver pagos por el TPV con confirmación por correo. Antes hay
-que preguntar a Comercia si están activadas las devoluciones por programa y probar una pequeña.
+**Siguiente parte (aún no hecha):** lo que el agente solo deja preparado y la persona confirma en
+el panel (con un correo): dar de baja a un miembro, cambiar su cuota o condiciones, y devolver pagos
+por el TPV. Para las devoluciones, antes hay que preguntar a Comercia si están activadas por
+programa y probar una pequeña.
 
 ### Las secciones
 

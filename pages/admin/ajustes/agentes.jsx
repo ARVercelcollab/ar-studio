@@ -62,10 +62,11 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
 
         <Tarjeta titulo="Qué pueden hacer" nota="Actúan como tú, con las mismas comprobaciones que los formularios del panel.">
           <ul className="adm-ajustes__texto adm-agentes__lista">
-            <li><b>Ver:</b> cómo van las cuentas, los movimientos, la agenda, los huecos libres y lo pendiente de cobrar.</li>
+            <li><b>Ver:</b> cómo van las cuentas, los movimientos, la agenda, los huecos libres, lo pendiente de cobrar y los miembros (su ficha, horas, cuotas y sesiones).</li>
             <li><b>Apuntar:</b> gastos, gastos fijos, otros ingresos y facturas AR-M, horas bloqueadas y cuotas pagadas.</li>
+            <li><b>Miembros:</b> reservar, mover y cancelar sus sesiones con horas del plan, con el correo al miembro como desde su ficha.</li>
             <li><b>Deshacer</b> lo que hayan apuntado ellos, si nadie lo ha cambiado después.</li>
-            <li><b>No pueden</b> cobrar ni devolver dinero, mover ni cancelar reservas, cambiar precios, borrar lo que no han apuntado ellos ni dar accesos. Como mucho hacen 60 cambios por hora.</li>
+            <li><b>No pueden</b> cobrar ni devolver dinero, dar de baja, cambiar cuotas o precios, hacer sesiones con horas aparte, cambiar las reservas de la web, borrar lo que no han apuntado ellos ni dar accesos. Como mucho hacen 60 cambios por hora.</li>
           </ul>
         </Tarjeta>
 

@@ -17,6 +17,8 @@ import rutaLogin from '../pages/api/admin/login.js'
 import rutaGuardar from '../pages/api/admin/clave/guardar.js'
 import rutaAgentes from '../pages/api/admin/agentes.js'
 import rutaMcp from '../pages/api/mcp.js'
+import * as SUS from '../lib/suscripciones/servicio.js'
+import { fechaMadrid, sumarDias, diaSemana } from '../lib/reservas/tiempo.js'
 
 after(() => cerrarDb())
 
@@ -136,15 +138,15 @@ test('el conector: sin clave 401, solo POST, initialize, notificaciones y lista 
 
   const lista = await rpc(clave, 'tools/list')
   const nombres = lista.cuerpo.result.tools.map((t) => t.name)
-  for (const x of ['resumen_cuentas', 'ver_movimientos', 'ver_agenda', 'ver_huecos_libres', 'ver_pendientes', 'datos_para_apuntar', 'apuntar_gasto', 'crear_gasto_fijo', 'apuntar_ingreso', 'bloquear_horas', 'marcar_cuota_pagada', 'deshacer']) {
+  for (const x of ['resumen_cuentas', 'ver_movimientos', 'ver_agenda', 'ver_huecos_libres', 'ver_pendientes', 'datos_para_apuntar', 'apuntar_gasto', 'crear_gasto_fijo', 'apuntar_ingreso', 'bloquear_horas', 'marcar_cuota_pagada', 'ver_miembros', 'ver_miembro', 'comprobar_sesion_miembro', 'reservar_sesion_miembro', 'mover_sesion_miembro', 'cancelar_sesion_miembro', 'deshacer']) {
     assert.ok(nombres.includes(x), x)
   }
   for (const t of lista.cuerpo.result.tools) {
     assert.equal(t.inputSchema.type, 'object', t.name)
     assert.equal(typeof t.annotations.readOnlyHint, 'boolean', t.name)
   }
-  // Nada que cobre, devuelva o borre lo de otros
-  assert.ok(!nombres.some((x) => /devolver|reembols|cobrar|cancelar|precio/.test(x)))
+  // Nada que cobre, devuelva dinero, cambie precios o dé de baja
+  assert.ok(!nombres.some((x) => /devolver|reembols|cobrar|precio|baja/.test(x)))
 
   assert.equal((await rpc(clave, 'tools/call', { name: 'no_existe' })).cuerpo.error.code, -32602)
   assert.equal((await rpc(clave, 'resources/read')).cuerpo.error.code, -32601)
@@ -290,4 +292,107 @@ test('validar: tipos, listas, obligatorios y números como texto', () => {
   assert.throws(() => validar(h.inputSchema, { importe: 10, categoria: 'luz', iva_pct: 7 }), { codigo: 'iva_pct' })
   assert.throws(() => validar(h.inputSchema, { importe: 10, categoria: 'luz', enlace: 'http://x' }), { codigo: 'enlace' })
   assert.deepEqual(validar({ type: 'object', properties: {} }, null), {})
+})
+
+// Tardes laborables (14:00–20:00, la franja del plan de prueba), sin festivos ni repetir
+const usadas = new Set()
+async function tarde(dias) {
+  const { rows } = await query('SELECT fecha::text AS fecha FROM festivos')
+  const fest = new Set(rows.map((r) => r.fecha))
+  let f = sumarDias(fechaMadrid(new Date()), dias)
+  while ([0, 6].includes(diaSemana(f)) || fest.has(f) || usadas.has(f)) f = sumarDias(f, 1)
+  usadas.add(f)
+  return f
+}
+
+test('miembros: verlos, comprobar, reservar, mover, cancelar y deshacer sus sesiones', async () => {
+  const HOY = fechaMadrid(new Date())
+  const { suscripcion: sus } = await SUS.crearSuscripcion({
+    plan: 'starter', nombre: 'Marta', apellidos: 'Ejemplo', email: 'marta@example.com', telefono: '600000000',
+    fechaInicio: HOY, metodoHabitual: 'transferencia', primeraPagada: { metodo: 'transferencia', fecha: HOY },
+    condiciones: { cuotaCent: 14900, horasPeriodo: 8, duracionesH: [4], maxSesiones: 2, franjaDesde: '14:00', franjaHasta: '20:00' },
+    fianza: { estado: 'cobrada', metodo: 'transferencia', fecha: HOY },
+  }, { confirmado: true })
+
+  const lista = await herramienta(clave, 'ver_miembros')
+  assert.equal(lista.error, false, lista.texto)
+  const fila = lista.datos.miembros.find((m) => m.miembro_id === sus.id)
+  assert.equal(fila.nombre, 'Marta Ejemplo')
+  assert.equal(fila.le_quedan, 8)
+  const ficha = await herramienta(clave, 'ver_miembro', { miembro: 'marta' })
+  assert.equal(ficha.error, false, ficha.texto)
+  assert.equal(ficha.datos.email, 'marta@example.com')
+  assert.equal(ficha.datos.este_periodo.horas, 8)
+  assert.equal((await herramienta(clave, 'ver_miembro', { miembro: 'nadie así' })).error, true)
+
+  const [d1, d2, d3, d4] = [await tarde(7), await tarde(8), await tarde(9), await tarde(10)]
+  const c = await herramienta(clave, 'comprobar_sesion_miembro', { miembro: sus.id, fecha: d1, desde: '14:00', hasta: '18:00' })
+  assert.equal(c.datos.se_puede, true, c.texto)
+  assert.equal(c.datos.horas_del_plan, 4)
+  assert.equal(c.datos.le_quedan_despues, 4)
+  // Una de 3 h no es de su plan: aviso que la persona tiene que aceptar
+  const corta = await herramienta(clave, 'reservar_sesion_miembro', { miembro: sus.id, fecha: d1, desde: '14:00', hasta: '17:00' })
+  assert.equal(corta.error, true)
+  assert.match(corta.texto, /avisos_aceptados: \["duracion"\]/)
+
+  const s1 = await herramienta(clave, 'reservar_sesion_miembro', { miembro: 'Marta', fecha: d1, desde: '14:00', hasta: '18:00', nota: 'Prueba' })
+  assert.equal(s1.error, false, s1.texto)
+  assert.match(s1.datos.mensaje, /Le quedan 4 h/)
+  assert.match(s1.datos.mensaje, /correo a marta@example.com/)
+  const { rows: r1 } = await query('SELECT origen, estado, horas_plan, suscripcion_id FROM reservas WHERE id = $1', [s1.datos.sesion_id])
+  assert.deepEqual({ ...r1[0], horas_plan: Number(r1[0].horas_plan) }, { origen: 'plan', estado: 'confirmada', horas_plan: 4, suscripcion_id: sus.id })
+  const { rows: ev } = await query(`SELECT autor FROM eventos WHERE reserva_id = $1 AND tipo = 'creada'`, [s1.datos.sesion_id])
+  assert.equal(ev[0].autor, 'agente')
+
+  const s2 = await herramienta(clave, 'reservar_sesion_miembro', { miembro: sus.id, fecha: d2, desde: '14:00', hasta: '18:00', avisar_por_correo: false })
+  assert.equal(s2.error, false, s2.texto)
+  assert.match(s2.datos.mensaje, /Sin correo/)
+  // Sin horas del plan: irían aparte (se cobran) y eso no lo hace un agente
+  const tercera = await herramienta(clave, 'reservar_sesion_miembro', { miembro: sus.id, fecha: d3, desde: '14:00', hasta: '18:00', avisos_aceptados: ['sesiones'] })
+  assert.equal(tercera.error, true)
+  assert.match(tercera.texto, /horas aparte|Se pasa/)
+
+  // Mover y deshacer: vuelve a su hora
+  const mv = await herramienta(clave, 'mover_sesion_miembro', { sesion_id: s1.datos.sesion_id, fecha: d3, desde: '15:00', hasta: '19:00' })
+  assert.equal(mv.error, false, mv.texto)
+  const hora = async (id) => (await query(`SELECT to_char(inicio AT TIME ZONE 'Europe/Madrid', 'YYYY-MM-DD HH24:MI') AS h FROM reservas WHERE id = $1`, [id])).rows[0].h
+  assert.equal(await hora(s1.datos.sesion_id), `${d3} 15:00`)
+  const ficha2 = await herramienta(clave, 'ver_miembro', { miembro: sus.id })
+  assert.equal(ficha2.datos.proximas_sesiones.length, 2)
+  assert.equal((await herramienta(clave, 'deshacer', { accion_id: mv.datos.accion_id })).error, false)
+  assert.equal(await hora(s1.datos.sesion_id), `${d1} 14:00`)
+
+  // Deshacer una reservada: se cancela sin contar como usada
+  assert.equal((await herramienta(clave, 'deshacer', { accion_id: s2.datos.accion_id })).error, false)
+  const { rows: r2 } = await query('SELECT estado, cuenta_como_usada FROM reservas WHERE id = $1', [s2.datos.sesion_id])
+  assert.deepEqual(r2[0], { estado: 'cancelada', cuenta_como_usada: false })
+
+  // Cancelar: con mucha antelación recupera las horas; no se puede deshacer
+  const can = await herramienta(clave, 'cancelar_sesion_miembro', { sesion_id: s1.datos.sesion_id, motivo: 'Se ha puesto mala' })
+  assert.equal(can.error, false, can.texto)
+  assert.match(can.datos.mensaje, /recupera sus 4 h/)
+  const noVuelve = await herramienta(clave, 'deshacer', { accion_id: can.datos.accion_id })
+  assert.equal(noVuelve.error, true)
+  assert.match(noVuelve.texto, /no se puede recuperar/)
+  assert.equal((await herramienta(clave, 'cancelar_sesion_miembro', { sesion_id: s1.datos.sesion_id, motivo: 'Otra vez' })).error, true)
+  assert.equal((await herramienta(clave, 'ver_miembro', { miembro: sus.id })).datos.este_periodo.le_quedan, 8)
+
+  // Si se cambia desde el panel después, no se deshace
+  const s3 = await herramienta(clave, 'reservar_sesion_miembro', { miembro: sus.id, fecha: d4, desde: '14:00', hasta: '18:00', avisar_por_correo: false })
+  assert.equal(s3.error, false, s3.texto)
+  await query(`UPDATE reservas SET notas_internas = 'cambiada a mano', actualizado_en = now() + interval '1 second' WHERE id = $1`, [s3.datos.sesion_id])
+  const cambiada = await herramienta(clave, 'deshacer', { accion_id: s3.datos.accion_id })
+  assert.equal(cambiada.error, true)
+  assert.match(cambiada.texto, /después/)
+
+  // Una reserva normal (de la web) no es de un plan
+  const { rows: web } = await query(
+    `INSERT INTO reservas (codigo, token, origen, estado, pago_estado, inicio, fin, bloqueo_hasta, duracion_horas, tipo_dia, precio_cent, nombre, email, actividad, fondos, equipo)
+     VALUES ('WEB1', 'tok-web-1', 'web', 'confirmada', 'pagado', now() + interval '30 days', now() + interval '30 days 2 hours', now() + interval '30 days 2 hours 30 minutes', 2, 'laborable', 9680, 'Cliente', 'c@example.com', 'Fotos', 'no', '[]')
+     RETURNING id`
+  )
+  const otra = await herramienta(clave, 'cancelar_sesion_miembro', { sesion_id: 'web1', motivo: 'x' })
+  assert.equal(otra.error, true)
+  assert.match(otra.texto, /no es una sesión de un plan/)
+  assert.ok(web[0].id)
 })
