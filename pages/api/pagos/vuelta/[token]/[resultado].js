@@ -5,6 +5,7 @@ import { recibirResultado } from '../../../../../lib/reservas/flujo.js'
 import { reservaPorToken } from '../../../../../lib/reservas/servicio.js'
 import { urlBase, sinCache } from '../../../../../lib/http.js'
 import { vueltaMiembro } from '../../../../../lib/miembros/api.js'
+import { cuentaComoReserva, cookieVuelta, cookieSegura } from '../../../../../lib/reservas/vuelta.js'
 
 export default async function handler(req, res) {
   sinCache(res)
@@ -24,5 +25,14 @@ export default async function handler(req, res) {
     console.error('[pagos] vuelta: reserva no encontrada', e.message)
   }
   if (reserva?.origen === 'plan') return res.redirect(302, vueltaMiembro(reserva, estado))
+  // Alquiler pagado: antes pasa por /reservar/hecha, que lo cuenta en Analytics y en Meta
+  // sin ver la dirección de la reserva (va en una cookie que solo lee el servidor)
+  if (cuentaComoReserva(reserva, estado)) {
+    res.setHeader('Set-Cookie', cookieVuelta(reserva.token, { segura: cookieSegura() }))
+    // Sin página anterior: ni la dirección del banco (o la de esta vuelta) llega a Analytics, ni
+    // el banco aparece como si la visita viniera de otra web
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    return res.redirect(302, '/reservar/hecha')
+  }
   res.redirect(302, `/reserva/${encodeURIComponent(String(token))}?pago=${estado}`)
 }
