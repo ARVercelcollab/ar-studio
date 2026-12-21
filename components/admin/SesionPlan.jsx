@@ -1,6 +1,7 @@
 // Formulario de una sesión de suscripción (reservar o mover), con la vista previa en directo:
 // horas del plan y aparte, avisos que hay que aceptar y huecos libres en su horario.
 import { useEffect, useState } from 'react'
+import { Boton, GrupoCampos, CampoForm, Casilla, HuecosForm, NotaForm, MensajeForm } from './ui'
 import { pedirJson } from '../../lib/reservas/navegador'
 import { METODOS_CUOTA, textoDuracion } from '../../lib/reservas/config'
 import { minutosDeHora, horaDeMinutos } from '../../lib/reservas/tiempo'
@@ -43,24 +44,22 @@ export function usePreviaSesion(susId, { fecha, desde, hasta, horasPlan, excluir
 export function PreviaSesion({ previa, cargando, desde, onElegirHueco }) {
   if (!previa) return null
   return (
-    <div className="adm-ancho">
-      {previa.linea && <p className="adm-nota" style={{ color: '#4b3828' }}>{cargando ? 'Comprobando…' : previa.linea}</p>}
+    <div className="ui-form__ancho ui-form__previa">
+      {previa.linea && <NotaForm style={{ color: 'var(--marron)' }}>{cargando ? 'Comprobando…' : previa.linea}</NotaForm>}
       {previa.huecos && (
-        <div className="adm-huecos">
-          <span>{previa.huecos.length ? 'Libres ese día en su horario:' : 'Ese día no queda hueco en su horario con esa duración.'}</span>
-          {previa.huecos.map((hu) => (
-            <button key={hu} type="button" className={hu === desde ? 'is-activo' : ''} onClick={() => onElegirHueco(hu)}>{hu}</button>
-          ))}
-        </div>
+        <HuecosForm
+          texto={previa.huecos.length ? 'Libres ese día en su horario:' : 'Ese día no queda hueco en su horario con esa duración.'}
+          huecos={previa.huecos} valor={desde} onElegir={onElegirHueco}
+        />
       )}
-      {previa.errores?.map((e) => <p key={e.codigo + e.texto} className="adm-mensaje is-error">{e.texto}</p>)}
+      {previa.errores?.map((e) => <MensajeForm key={e.codigo + e.texto} error>{e.texto}</MensajeForm>)}
       {previa.avisos?.length > 0 && (
-        <div className="adm-avisos">
+        <div className="ui-form__avisos">
           <strong>Avisos (puedes reservar igualmente)</strong>
           {previa.avisos.map((a) => <div key={a.codigo}>· {a.texto}</div>)}
         </div>
       )}
-      {previa.notas?.map((n) => <p key={n.codigo} className="adm-notas">{n.texto}</p>)}
+      {previa.notas?.map((n) => <NotaForm key={n.codigo} aviso>{n.texto}</NotaForm>)}
     </div>
   )
 }
@@ -127,44 +126,44 @@ export default function SesionPlan({ susId, inicial, excluirId = null, accion = 
 
   return (
     <>
-      <div className="adm-form">
-        <label>Día<input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
+      <GrupoCampos>
+        <CampoForm etiqueta="Día"><input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} /></CampoForm>
         <div />
-        <label>Desde<input type="time" required step="900" value={desde} onChange={(e) => moverDesde(e.target.value)} /></label>
-        <label>Hasta<input type="time" required step="900" value={hasta} onChange={(e) => cambiarHasta(e.target.value)} /></label>
+        <CampoForm etiqueta="Desde"><input type="time" required step="900" value={desde} onChange={(e) => moverDesde(e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Hasta"><input type="time" required step="900" value={hasta} onChange={(e) => cambiarHasta(e.target.value)} /></CampoForm>
         <PreviaSesion previa={previa} cargando={cargando} desde={desde} onElegirHueco={moverDesde} />
         {previa?.periodo && (
           <>
-            <label>Del plan (horas)
+            <CampoForm etiqueta="Del plan (horas)">
               <input type="number" min="0" step="0.25" value={horasPlan === '' ? previa.horasPlanPorDefecto ?? '' : horasPlan} onChange={(e) => setHorasPlan(e.target.value)} />
-            </label>
-            <p className="adm-nota" style={{ alignSelf: 'end' }}>{extra > 0 ? `${h(extra)} aparte` : 'Todo dentro del plan'}</p>
+            </CampoForm>
+            <NotaForm>{extra > 0 ? `${h(extra)} aparte` : 'Todo dentro del plan'}</NotaForm>
           </>
         )}
         {previa && !hayErrores && extra > 0 && (
           <>
-            <label>Precio de las {h(extra)} aparte (€, IVA incluido)
+            <CampoForm etiqueta={<>Precio de las {h(extra)} aparte (€, IVA incluido)</>} ayuda={precio === null && mismasExtras ? 'El precio que ya tenía (se mantiene su pago).' : 'Precio orientativo de las condiciones. 0 = de regalo.'}>
               <input inputMode="decimal" value={precioMostrado} onChange={(e) => setPrecio(e.target.value)} />
-            </label>
-            <p className="adm-nota" style={{ alignSelf: 'end' }}>{precio === null && mismasExtras ? 'El precio que ya tenía (se mantiene su pago).' : 'Precio orientativo de las condiciones. 0 = de regalo.'}</p>
-            {accion !== 'mover' && <label className="adm-check"><input type="checkbox" checked={extraPagado} onChange={(e) => setExtraPagado(e.target.checked)} /> Ya están pagadas</label>}
+            </CampoForm>
+            <div />
+            {accion !== 'mover' && <Casilla checked={extraPagado} onChange={(e) => setExtraPagado(e.target.checked)}>Ya están pagadas</Casilla>}
             {accion !== 'mover' && (extraPagado ? (
-              <label>Cómo
+              <CampoForm etiqueta="Cómo">
                 <select value={extraMetodo} onChange={(e) => setExtraMetodo(e.target.value)}>
                   {METODOS_CUOTA.filter(([id]) => id !== 'stripe').map(([id, t]) => <option key={id} value={id}>{t}</option>)}
                 </select>
-              </label>
+              </CampoForm>
             ) : <div />)}
           </>
         )}
         {children}
-      </div>
-      {estado.error && <p className="adm-mensaje is-error">{estado.error}</p>}
-      <p style={{ marginTop: 14 }}>
-        <button type="button" className="adm-boton" disabled={estado.enviando || cargando || !previa || hayErrores} onClick={enviar}>
+      </GrupoCampos>
+      <MensajeForm error>{estado.error}</MensajeForm>
+      <div className="ui-form__acciones">
+        <Boton disabled={estado.enviando || cargando || !previa || hayErrores} onClick={enviar}>
           {estado.enviando ? 'Guardando…' : hayAvisos ? `${textoBoton || 'Reservar sesión'} igualmente` : textoBoton || 'Reservar sesión'}
-        </button>
-      </p>
+        </Boton>
+      </div>
     </>
   )
 }

@@ -4,7 +4,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
-import { Tarjeta, Boton, Vacio } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Vacio, Formulario, AccionesForm, GrupoCampos, CampoForm, MensajeForm } from '../../../components/admin/ui'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { listarBloqueos } from '../../../lib/reservas/servicio'
 import { fechaMadrid, horaMadrid, textoFecha } from '../../../lib/reservas/tiempo'
@@ -32,18 +32,18 @@ export default function Bloqueos({ bloqueos }) {
       <SubmenuAjustes />
       <div className="adm-ajustes__pila">
         <Tarjeta titulo="Cerrar unas horas" nota="También puedes hacerlo desde Añadir: «Bloquear el sábado por la mañana».">
-          <form onSubmit={(e) => { e.preventDefault(); enviar({ accion: 'crear', ...f }, 'Horas bloqueadas.') }}>
-            <div className="adm-form">
-              <label>Día<input type="date" required value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></label>
-              <label>Hasta el día (si son varios)<input type="date" value={f.fechaFin} min={f.fecha || undefined} onChange={(e) => setF({ ...f, fechaFin: e.target.value })} /></label>
-              <label>Desde<input type="time" step="1800" required value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></label>
-              <label>Hasta<input type="time" step="1800" required value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></label>
-              <label className="adm-ancho">Motivo (solo lo veis vosotros)<input value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} placeholder="Grabación de Ari, vacaciones…" /></label>
-            </div>
-            {estado.ok && <p className="adm-mensaje" role="status">{estado.ok}</p>}
-            {estado.error && <p className="adm-mensaje is-error" role="alert">{estado.error}</p>}
-            <div className="adm-ajustes__botones"><Boton type="submit" icono="candado" disabled={estado.enviando}>Bloquear</Boton></div>
-          </form>
+          <Formulario onSubmit={(e) => { e.preventDefault(); enviar({ accion: 'crear', ...f }, 'Horas bloqueadas.') }}>
+            <GrupoCampos>
+              <CampoForm etiqueta="Día"><input type="date" required value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Hasta el día (si son varios)"><input type="date" value={f.fechaFin} min={f.fecha || undefined} onChange={(e) => setF({ ...f, fechaFin: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Desde"><input type="time" step="1800" required value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Hasta"><input type="time" step="1800" required value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></CampoForm>
+              <CampoForm ancho etiqueta="Motivo (solo lo veis vosotros)"><input value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} placeholder="Grabación de Ari, vacaciones…" /></CampoForm>
+            </GrupoCampos>
+            <MensajeForm>{estado.ok}</MensajeForm>
+            <MensajeForm error>{estado.error}</MensajeForm>
+            <AccionesForm><Boton type="submit" icono="candado" disabled={estado.enviando}>Bloquear</Boton></AccionesForm>
+          </Formulario>
         </Tarjeta>
 
         <Tarjeta titulo="Próximos bloqueos" tabla={bloqueos.length > 0}>

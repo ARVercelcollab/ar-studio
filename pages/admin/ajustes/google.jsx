@@ -3,7 +3,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
-import { Tarjeta, Boton, Aviso, Etiqueta, Icono } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Aviso, Etiqueta, Icono, Formulario, GrupoCampos, CampoForm, MensajeForm, confirmar } from '../../../components/admin/ui'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { estadoGoogle, listarCalendarios } from '../../../lib/google/calendario'
 import { pedirJson } from '../../../lib/reservas/navegador'
@@ -38,7 +38,7 @@ export default function Google({ estado, calendarios, errorCalendarios, mensaje,
     <Panel titulo="Google Calendar" sub="Que cada reserva salga en el calendario del estudio." clase="adm-ajustes">
       <SubmenuAjustes />
       <div className="adm-ajustes__pila">
-        {aviso && <p className={`adm-mensaje${aviso.ok ? '' : ' is-error'}`} role={aviso.ok ? 'status' : 'alert'}>{aviso.texto}</p>}
+        {aviso && <MensajeForm error={!aviso.ok}>{aviso.texto}</MensajeForm>}
 
         {!estado.configurado ? (
           <Aviso tono="aviso" titulo="Falta preparar la conexión.">
@@ -67,31 +67,32 @@ export default function Google({ estado, calendarios, errorCalendarios, mensaje,
                 </span>
                 {estado.errores > 0 ? <Etiqueta tono="mal" punto>{estado.errores} sin pasar</Etiqueta> : estado.pendientes > 0 ? <Etiqueta tono="aviso" punto>{estado.pendientes} pendientes</Etiqueta> : <Etiqueta tono="bien" punto>Al día</Etiqueta>}
               </div>
-              <form
-                className="adm-form adm-ajustes__calendario"
+              <Formulario
+                className="adm-ajustes__calendario"
                 onSubmit={(e) => {
                   e.preventDefault()
                   accion({ accion: 'calendario', id: cal }, 'Calendario guardado: las reservas van ahora a ese calendario.')
                 }}
               >
-                <label>
-                  Calendario donde van las reservas
-                  {calendarios ? (
-                    <select value={cal} onChange={(e) => setCal(e.target.value)} disabled={ocupado}>
-                      {calendarios.map((c) => (
-                        <option key={c.id} value={c.principal ? 'primary' : c.id}>{c.nombre}{c.principal ? ' (principal)' : ''}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span>{estado.calendarioNombre || 'Calendario principal'}</span>
+                <GrupoCampos>
+                  <CampoForm etiqueta="Calendario donde van las reservas">
+                    {calendarios ? (
+                      <select value={cal} onChange={(e) => setCal(e.target.value)} disabled={ocupado}>
+                        {calendarios.map((c) => (
+                          <option key={c.id} value={c.principal ? 'primary' : c.id}>{c.nombre}{c.principal ? ' (principal)' : ''}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span>{estado.calendarioNombre || 'Calendario principal'}</span>
+                    )}
+                  </CampoForm>
+                  {calendarios && (
+                    <p className="ui-form__atajos">
+                      <Boton type="submit" variante="secundario" disabled={ocupado || cal === (estado.calendarioId || 'primary')}>Guardar</Boton>
+                    </p>
                   )}
-                </label>
-                {calendarios && (
-                  <p style={{ alignSelf: 'end' }}>
-                    <Boton type="submit" variante="secundario" disabled={ocupado || cal === (estado.calendarioId || 'primary')}>Guardar</Boton>
-                  </p>
-                )}
-              </form>
+                </GrupoCampos>
+              </Formulario>
               {errorCalendarios && <p className="adm-ajustes__texto ui-mal">No se pudo cargar la lista de calendarios: {errorCalendarios}</p>}
             </Tarjeta>
 
@@ -110,8 +111,8 @@ export default function Google({ estado, calendarios, errorCalendarios, mensaje,
                 <Boton
                   variante="secundario"
                   disabled={ocupado}
-                  onClick={() => {
-                    if (window.confirm('¿Desconectar Google Calendar? Los eventos que ya están se quedan en el calendario, pero los cambios nuevos no llegarán.')) {
+                  onClick={async () => {
+                    if (await confirmar('¿Desconectar Google Calendar? Los eventos que ya están se quedan en el calendario, pero los cambios nuevos no llegarán.', { boton: 'Desconectar', peligro: true })) {
                       accion({ accion: 'desconectar' }, 'Google Calendar desconectado.')
                     }
                   }}

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
-import { Boton, Vacio } from '../ui'
+import { Boton, Vacio, Formulario, GrupoCampos, CampoForm, Casilla, NotaForm, MensajeForm } from '../ui'
 import { METODOS_CUOTA } from '../../../lib/reservas/config'
 import { pedirJson } from '../../../lib/reservas/navegador'
 import { euros } from '../../../lib/admin/interprete'
@@ -46,9 +46,9 @@ export function FormCuota({ cuotas, hoy, facturas, inicial = {}, onAnadido }) {
   }
 
   return (
-    <form onSubmit={guardar}>
-      <div className="adm-form">
-        <label className="adm-ancho">Qué cuota
+    <Formulario onSubmit={guardar}>
+      <GrupoCampos>
+        <CampoForm ancho etiqueta="Qué cuota">
           <select required value={f.cuotaId} onChange={(e) => poner('cuotaId', e.target.value)}>
             <option value="">Elige la cuota…</option>
             {cuotas.map((x) => (
@@ -57,32 +57,30 @@ export function FormCuota({ cuotas, hoy, facturas, inicial = {}, onAnadido }) {
               </option>
             ))}
           </select>
-        </label>
+        </CampoForm>
         {c && (
-          <p className="adm-ancho adm-nota">
-            {c.plan ? `Plan ${c.plan} · ` : ''}<Link href={`/admin/miembros/${c.susId}`} className="adm-enlace">Ver su ficha</Link>
+          <NotaForm ancho>
+            {c.plan ? `Plan ${c.plan} · ` : ''}<Link href={`/admin/miembros/${c.susId}`} className="ui-form__enlace">Ver su ficha</Link>
             {(c.cobroEstado === 'cobrando' || c.cobroEstado === 'revisar') && ' · Tiene un cobro con tarjeta sin resolver: compruébalo en el portal del TPV antes de marcarla pagada.'}
-          </p>
+          </NotaForm>
         )}
-        <label>Cómo ha pagado
+        <CampoForm etiqueta="Cómo ha pagado">
           <select value={f.metodo} onChange={(e) => setF((x) => ({ ...x, metodo: e.target.value, emitirFactura: e.target.value === 'stripe' ? false : x.emitirFactura }))}>
             {METODOS_CUOTA.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
           </select>
-        </label>
-        <label>Cuándo<input type="date" required max={hoy} value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-        <label className="adm-ancho">Referencia o enlace (opcional)<input value={f.referencia} onChange={(e) => poner('referencia', e.target.value)} placeholder="Concepto, n.º de cobro, o el enlace al recibo de Stripe" /></label>
+        </CampoForm>
+        <CampoForm etiqueta="Cuándo"><input type="date" required max={hoy} value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></CampoForm>
+        <CampoForm ancho etiqueta="Referencia o enlace (opcional)"><input value={f.referencia} onChange={(e) => poner('referencia', e.target.value)} placeholder="Concepto, n.º de cobro, o el enlace al recibo de Stripe" /></CampoForm>
         {facturas ? (
-          <label className="adm-check adm-ancho">
-            <input type="checkbox" checked={f.emitirFactura} onChange={(e) => poner('emitirFactura', e.target.checked)} /> Emitir y enviarle la factura{c?.conDatos === false ? ' simplificada (no ha dado sus datos de facturación)' : ''}{f.metodo === 'stripe' ? ' (si Stripe ya se la manda, déjalo sin marcar)' : ''}
-          </label>
+          <Casilla ancho checked={f.emitirFactura} onChange={(e) => poner('emitirFactura', e.target.checked)}>Emitir y enviarle la factura{c?.conDatos === false ? ' simplificada (no ha dado sus datos de facturación)' : ''}{f.metodo === 'stripe' ? ' (si Stripe ya se la manda, déjalo sin marcar)' : ''}</Casilla>
         ) : (
-          <p className="adm-ancho adm-nota">Para emitir facturas faltan los datos de quien factura en Vercel.</p>
+          <NotaForm ancho>Para emitir facturas faltan los datos de quien factura en Vercel.</NotaForm>
         )}
-      </div>
-      {estado.ok && <p className="adm-mensaje" role="status">{estado.ok}</p>}
-      {estado.error && <p className="adm-mensaje is-error" role="alert">{estado.error}</p>}
+      </GrupoCampos>
+      <MensajeForm>{estado.ok}</MensajeForm>
+      <MensajeForm error>{estado.error}</MensajeForm>
       <div className="adm-anadir__guardar"><Boton type="submit" icono="check" disabled={estado.enviando || !c}>{estado.enviando ? 'Guardando…' : 'Marcar pagada'}</Boton></div>
-    </form>
+    </Formulario>
   )
 }
 
@@ -106,17 +104,17 @@ export function FormBloqueo({ inicial = {}, onAnadido }) {
   }
 
   return (
-    <form onSubmit={guardar}>
-      <div className="adm-form">
-        <label>Día<input type="date" required value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-        <label>Hasta el día (si son varios)<input type="date" value={f.fechaFin} min={f.fecha || undefined} onChange={(e) => poner('fechaFin', e.target.value)} /></label>
-        <label>Desde<input type="time" step="1800" required value={f.desde} onChange={(e) => poner('desde', e.target.value)} /></label>
-        <label>Hasta<input type="time" step="1800" required value={f.hasta} onChange={(e) => poner('hasta', e.target.value)} /></label>
-        <label className="adm-ancho">Motivo (solo lo veis vosotros)<input value={f.motivo} onChange={(e) => poner('motivo', e.target.value)} placeholder="Grabación de Ari, vacaciones…" /></label>
-      </div>
-      {estado.ok && <p className="adm-mensaje" role="status">{estado.ok} <Link href="/admin/ajustes/bloqueos" className="adm-enlace">Ver los bloqueos</Link></p>}
-      {estado.error && <p className="adm-mensaje is-error" role="alert">{estado.error}</p>}
+    <Formulario onSubmit={guardar}>
+      <GrupoCampos>
+        <CampoForm etiqueta="Día"><input type="date" required value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Hasta el día (si son varios)"><input type="date" value={f.fechaFin} min={f.fecha || undefined} onChange={(e) => poner('fechaFin', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Desde"><input type="time" step="1800" required value={f.desde} onChange={(e) => poner('desde', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Hasta"><input type="time" step="1800" required value={f.hasta} onChange={(e) => poner('hasta', e.target.value)} /></CampoForm>
+        <CampoForm ancho etiqueta="Motivo (solo lo veis vosotros)"><input value={f.motivo} onChange={(e) => poner('motivo', e.target.value)} placeholder="Grabación de Ari, vacaciones…" /></CampoForm>
+      </GrupoCampos>
+      {estado.ok && <MensajeForm>{estado.ok} <Link href="/admin/ajustes/bloqueos" className="ui-form__enlace">Ver los bloqueos</Link></MensajeForm>}
+      <MensajeForm error>{estado.error}</MensajeForm>
       <div className="adm-anadir__guardar"><Boton type="submit" icono="candado" disabled={estado.enviando}>{estado.enviando ? 'Guardando…' : 'Bloquear'}</Boton></div>
-    </form>
+    </Formulario>
   )
 }
