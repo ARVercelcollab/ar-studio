@@ -2780,10 +2780,14 @@ $rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
       margin: 16px 0 0;
     }
 
-    // En el móvil el resumen va al final, sin botón ni avisos (los lleva la barra de abajo)
     @include ed-movil {
       position: static;
+    }
+  }
 
+  // Al reservar, en el móvil el resumen va al final, sin botón ni avisos (los lleva la barra de abajo)
+  .rvp-res--compra {
+    @include ed-movil {
       .rvp-btn,
       .rsv-alerta,
       .rvp-res__nota {
@@ -3153,6 +3157,447 @@ $rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
       padding: 0 20px;
       height: 48px;
       flex: none;
+    }
+  }
+}
+
+// --------------------------------------------------------------------------------------------
+// Con el mismo diseño: la página de cada reserva (/reserva/[token]) y la vuelta del banco
+// (/reservar/hecha). Mismas piezas que /reservar; aquí solo lo que añaden.
+// --------------------------------------------------------------------------------------------
+.rsv-ed .rvp {
+  .rvp-pag--estrecha {
+    max-width: 680px;
+  }
+
+  .rvp-cab--ficha {
+    h1 {
+      margin-top: 2px;
+    }
+  }
+
+  .rvp-estado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .rvp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+
+    .rsv-ic {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2.4;
+    }
+
+    &--ok {
+      background: $rvp-marron;
+      color: #fff;
+    }
+
+    &--aviso {
+      background: $rvp-beige;
+      color: $rvp-marron;
+      box-shadow: inset 0 0 0 1px $rvp-arena;
+    }
+
+    &--apagado {
+      background: $rvp-borde;
+      color: $rvp-suave;
+    }
+  }
+
+  // Los importes del resumen no se parten en dos líneas
+  .rvp-fila .rvp-euros {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .rvp-codigo {
+    font-size: 13.5px;
+    color: $rvp-suave;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rvp-alerta {
+    margin: 0 0 20px;
+  }
+
+  // En el móvil, el resumen de la reserva va arriba del todo, con sus botones
+  .rvp-rej--ficha {
+    @include ed-movil {
+      .rvp-res {
+        order: -1;
+      }
+    }
+  }
+
+  .rvp-res {
+    > .rvp-btn + .rvp-btn {
+      margin-top: 10px;
+    }
+  }
+
+  .rvp-res__enls {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid $rvp-borde;
+    font-size: 14px;
+
+    a,
+    button {
+      color: $rvp-marron;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: $rvp-arena;
+      font-size: inherit;
+    }
+  }
+
+  .rvp-total--texto strong {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+
+  // Botones dentro de las cajas
+  .rvp-btn {
+    text-decoration: none;
+  }
+
+  .rvp-btn--s {
+    background: #fff !important;
+    color: $rvp-texto;
+    box-shadow: inset 0 0 0 1px $rvp-borde-2;
+  }
+
+  .rvp-btn--peq {
+    width: auto;
+    height: 44px;
+    margin-top: 0;
+    padding: 0 18px;
+    font-size: 14px;
+    display: inline-flex;
+
+    .rsv-ic {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .rvp-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+
+    > .rvp-btn:not(.rvp-btn--peq) {
+      margin-top: 0;
+      flex: 1 1 auto;
+      min-width: 180px;
+    }
+
+    &--centro {
+      justify-content: center;
+    }
+
+    &--pie {
+      justify-content: space-between;
+
+      .rvp-nota {
+        flex: 1 1 auto;
+        min-width: 200px;
+        max-width: 420px;
+      }
+    }
+
+    // En el móvil, los botones a todo el ancho y uno debajo de otro
+    @include ed-movil {
+      flex-direction: column;
+      align-items: stretch;
+
+      > .rvp-btn,
+      > .rvp-btn:not(.rvp-btn--peq) {
+        width: 100%;
+        flex: none;
+        min-width: 0;
+      }
+
+      .rvp-nota {
+        flex: none;
+        min-width: 0;
+      }
+    }
+  }
+
+  .rvp-texto {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: $rvp-suave;
+
+    b {
+      color: $rvp-texto;
+      font-weight: 600;
+    }
+  }
+
+  .rvp-direccion {
+    display: grid;
+    gap: 2px;
+
+    b {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    span {
+      font-size: 14px;
+      color: $rvp-suave;
+    }
+  }
+
+  .rvp-enl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: $rvp-marron;
+
+    .rsv-ic {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  // Lista de lo que hay en el estudio, con su marca
+  .rvp-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin-top: 16px;
+    font-size: 14px;
+
+    li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .rsv-ic {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      color: $rvp-marron;
+      stroke-width: 2.2;
+    }
+
+    @include ed-movil {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Normas y condiciones: lista con una raya a la izquierda
+  .rvp-normas {
+    display: grid;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $rvp-suave;
+
+    li {
+      padding-left: 14px;
+      border-left: 2px solid $rvp-beige-2;
+    }
+
+    b {
+      color: $rvp-texto;
+      font-weight: 600;
+    }
+  }
+
+  // WiFi: red y clave a la vista, copiar y (en ordenador) el QR
+  .rvp-wifi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px;
+    border-radius: $rvp-radio-s;
+    background: $rvp-fondo;
+
+    .rvp-btn--peq {
+      height: 38px;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    @include ed-movil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rvp-wifi__datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+
+    > .rsv-ic {
+      width: 20px;
+      height: 20px;
+      color: $rvp-marron;
+    }
+
+    span {
+      display: block;
+      font-size: 12.5px;
+      color: $rvp-suave;
+    }
+
+    b {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+  }
+
+  .rvp-wifi__qr-txt {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: $rvp-suave;
+  }
+
+  .rvp-wifi__qr {
+    padding: 8px;
+    border-radius: $rvp-radio-s;
+    background: #fff;
+    line-height: 0;
+
+    svg {
+      width: 92px;
+      height: 92px;
+    }
+  }
+
+  @include ed-movil {
+    .rvp-wifi__qr,
+    .rvp-wifi__qr-txt {
+      display: none;
+    }
+  }
+
+  // Factura con tus datos: caja que se despliega
+  .rvp-desp {
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      h2 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .rvp-texto {
+        margin-top: 6px;
+      }
+
+      .rvp-btn {
+        flex: none;
+      }
+
+      @include ed-movil {
+        flex-direction: column;
+        align-items: stretch;
+
+        .rvp-btn {
+          width: 100%;
+        }
+      }
+    }
+
+    &[open] summary .rsv-ic {
+      transform: rotate(180deg);
+    }
+  }
+
+  .rvp-desp__cuerpo {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid $rvp-borde;
+  }
+
+  .rvp-campos--1 {
+    grid-template-columns: 1fr;
+    margin-top: 18px;
+  }
+
+  // Dentro de un formulario, el hueco lo pone la rejilla
+  .rvp-campos > .rvp-aviso,
+  .rvp-campos > .rvp-botones {
+    margin-top: 0;
+  }
+
+  // Vuelta del banco: una caja centrada
+  .rvp-fin {
+    text-align: center;
+    padding: 44px 32px;
+
+    h1 {
+      margin-top: 18px;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-transform: none;
+    }
+
+    p {
+      margin-top: 10px;
+      color: $rvp-suave;
+    }
+
+    @include ed-movil {
+      padding: 32px 20px;
+    }
+  }
+
+  .rvp-fin__ok {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: $rvp-marron;
+    color: #fff;
+
+    .rsv-ic {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2.4;
     }
   }
 }

@@ -8,8 +8,8 @@ import {
   DURACIONES, ACTIVIDADES, FONDOS, EQUIPO_DISPONIBLE, TEXTO_FONDOS, TEXTO_EQUIPO, REGLAS, ESTUDIO, FONDO_METROS, FONDO_METRO_CENT,
   formatoEuros, fondoCent, metrosDeFondo,
 } from '../../lib/reservas/config'
-import Logo from '../admin/ui/Logo'
 import Icono from './Icono'
+import BarraArriba from './BarraArriba'
 import { fechaMadrid, sumarDias, diaSemana, nombreMes, textoFecha, textoDia, textoDiaCorto } from '../../lib/reservas/tiempo'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
 import { validarReserva } from '../../lib/reservas/validacion'
@@ -284,17 +284,7 @@ export default function Reservador() {
   const whatsapp = `https://wa.me/${ESTUDIO.whatsapp}`
   const alerta = aviso && <p className={`rsv-alerta${aviso.tipo === 'error' ? ' is-error' : ''}`} role="alert">{aviso.texto}</p>
 
-  const cabecera = (
-    <header className="rvp-top">
-      <div className="rvp-top__in">
-        <Link href="/" className="rsv-logo" aria-label="AR Studio, ir a la portada"><Logo ancho={116} /></Link>
-        <div className="rvp-top__d">
-          <Link href="/" className="rvp-top__enl rvp-solo-ordenador"><Icono n="atras" />Volver a la web</Link>
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="rvp-top__enl rvp-top__enl--b"><Icono n="whatsapp" />WhatsApp</a>
-        </div>
-      </div>
-    </header>
-  )
+  const cabecera = <BarraArriba whatsapp={whatsapp} />
 
   const pasos = (
     <ol className="rvp-pasos" aria-label="Pasos de la reserva">
@@ -413,7 +403,7 @@ export default function Reservador() {
               <p className="rvp-aviso rvp-aviso--fuera"><Icono n="whatsapp" /><span>Se reserva con {REGLAS.antelacionMinimaHoras} horas de antelación como mínimo. Si lo necesitas antes, escríbenos por <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>
             </div>
 
-            <aside className="rvp-caja rvp-res rvp-solo-ordenador">
+            <aside className="rvp-caja rvp-res rvp-res--compra rvp-solo-ordenador">
               <h2>Tu reserva</h2>
               <div className="rvp-filas">{filasReserva}</div>
               <div className="rvp-sep" />
@@ -545,13 +535,13 @@ export default function Reservador() {
             </section>
           </div>
 
-          <aside className="rvp-caja rvp-res">
+          <aside className="rvp-caja rvp-res rvp-res--compra">
             <h2>Tu reserva<button type="button" className="rvp-enl" onClick={() => irAPaso(1)}>Cambiar</button></h2>
             <div className="rvp-filas">
               {filasReserva}
-              <div className="rvp-fila"><span>Alquiler</span><span>{formatoEuros(precio)}</span></div>
+              <div className="rvp-fila"><span>Alquiler</span><span className="rvp-euros">{formatoEuros(precio)}</span></div>
               {Object.entries(metros).map(([color, n]) => (
-                <div key={color} className="rvp-fila"><span>Fondo {color}, {n} m</span><span>{formatoEuros(n * FONDO_METRO_CENT)}</span></div>
+                <div key={color} className="rvp-fila"><span>Fondo {color}, {n} m</span><span className="rvp-euros">{formatoEuros(n * FONDO_METRO_CENT)}</span></div>
               ))}
             </div>
             <div className="rvp-sep" />
