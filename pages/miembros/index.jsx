@@ -4,14 +4,14 @@ import Head from 'next/head'
 import Entrada from '../../components/miembros/Entrada'
 import Area, { avisoDeVuelta } from '../../components/miembros/Area'
 
-export default function Miembros({ area, aviso, avisoEntrada, cerrada = false, minutosEnlace = null }) {
+export default function Miembros({ area, aviso, avisoEntrada, minutosEnlace = null }) {
   return (
     <>
       <Head>
         <title>Área de miembros | AR Studio</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      {area ? <Area {...area} aviso={aviso} /> : <Entrada aviso={avisoEntrada} cerrada={cerrada} minutosEnlace={minutosEnlace} />}
+      {area ? <Area {...area} aviso={aviso} /> : <Entrada aviso={avisoEntrada} minutosEnlace={minutosEnlace} />}
     </>
   )
 }
@@ -21,9 +21,6 @@ const aJson = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)))
 
 export async function getServerSideProps(ctx) {
   ctx.res.setHeader('Cache-Control', 'private, no-store')
-  // Mientras las reservas propias no estén abiertas, el área tampoco (las rutas dan 503)
-  const { areaAbierta } = await import('../../lib/miembros/api')
-  if (!areaAbierta()) return { props: { area: null, aviso: null, avisoEntrada: null, cerrada: true } }
   const { miembroDeLaPeticion, MINUTOS_ENLACE } = await import('../../lib/miembros/acceso')
   const { datosArea } = await import('../../lib/miembros/area')
   const miembro = await miembroDeLaPeticion(ctx.req)

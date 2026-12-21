@@ -1,7 +1,6 @@
 import Head from 'next/head'
 import Reservador from '../components/reservas/Reservador'
 import LetrasPlataforma from '../components/LetrasPlataforma'
-import { reservasAbiertas } from '../lib/http'
 
 export default function Reservar() {
   return (
@@ -19,8 +18,7 @@ export default function Reservar() {
   )
 }
 
-// Mientras las reservas propias no estén abiertas en producción, se sigue usando Calendly
+// Se genera en cada visita, como hasta ahora
 export async function getServerSideProps() {
-  if (!reservasAbiertas()) return { redirect: { destination: 'https://calendly.com/ar-studio', permanent: false } }
   return { props: {} }
 }

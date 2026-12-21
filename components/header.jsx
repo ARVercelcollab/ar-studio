@@ -8,18 +8,7 @@ export default function Header() {
   const { pathname } = useRouter()
   const hrefPlan = pathname === '/planmensual' ? '#planes' : '/planmensual'
 
-  
 
-  const abrirCalendly = () => {
-    if (window.Calendly) {
-      window.Calendly.initPopupWidget({
-        url: 'https://calendly.com/ar-studio?hide_gdpr_banner=1&text_color=4b3828&primary_color=4b3828'
-      })
-    }
-  }
-
-
-  
   return (
     <header className="header__master">
       <Link href="/"><Image  width={400} height={50} className="header__logo" src="/assets/AR_Studio.svg" alt="AR Studio" /></Link>

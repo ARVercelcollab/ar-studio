@@ -30,7 +30,7 @@ function Pantalla({ children }) {
 
 const correoValido = (t) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.trim())
 
-export default function Entrada({ aviso = null, cerrada = false, minutosEnlace = null }) {
+export default function Entrada({ aviso = null, minutosEnlace = null }) {
   const [email, setEmail] = useState('')
   const [estado, setEstado] = useState({ enviando: false, enviado: null, error: null })
   const pedir = async (e) => {
@@ -44,17 +44,6 @@ export default function Entrada({ aviso = null, cerrada = false, minutosEnlace =
     } catch (err) {
       setEstado({ enviando: false, enviado: null, error: err.message })
     }
-  }
-
-  if (cerrada) {
-    return (
-      <Pantalla>
-        <h1 className="ed-t1 mb-entrar__t">Área de <b>miembros</b></h1>
-        <p className="mb-entrar__texto">El área de miembros abre muy pronto. Mientras tanto, para reservar o cambiar tus sesiones escríbenos por WhatsApp.</p>
-        <a className="ed-btn ed-btn--p ed-btn--ancho ed-btn--grande" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
-        <p className="mb-entrar__nota"><Link className="ed-enl-s" href="/planmensual">Ver los planes</Link></p>
-      </Pantalla>
-    )
   }
 
   if (estado.enviado) {

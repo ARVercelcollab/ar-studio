@@ -20,8 +20,6 @@ const aJson = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)))
 
 export async function getServerSideProps(ctx) {
   ctx.res.setHeader('Cache-Control', 'private, no-store')
-  const { areaAbierta } = await import('../../lib/miembros/api')
-  if (!areaAbierta()) return { redirect: { destination: '/miembros', permanent: false } }
   const { miembroDeLaPeticion } = await import('../../lib/miembros/acceso')
   const { datosArea } = await import('../../lib/miembros/area')
   const miembro = await miembroDeLaPeticion(ctx.req)

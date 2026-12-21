@@ -607,7 +607,7 @@ strong{
 
 
 
-//CALENDLY
+//RESERVAS (portada)
 
 .reservas__master{
   padding-left: 3vw;
@@ -696,33 +696,6 @@ strong{
 
 
 }
-
-.calendly-inline-widget{
-  width: 50vw;
-  max-width: 700px;
-  height: 1700px;
-
-        @include media1300px {
-      height: 1850px;
-    }
-
-      @include media900px {
-      height: 1900px;
-      width: 100%;
-      max-width: 100%;
-    }
-
-     @include media500px {
-      height: 2100px;
-    }
-
-    @include media390px {
-      height: 2400px;
-    }
-}
-
-
-
 
 //DUDAS
 

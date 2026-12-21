@@ -4,8 +4,8 @@ Sustituye a Calendly para el alquiler por horas: el cliente elige duración, dí
 `/reservar`, paga en el TPV de Comercia Global Payments (CaixaBank) y el dinero va directo a
 la cuenta del banco. El estudio lo lleva todo desde `/admin`.
 
-Mientras no se active, **la web sigue funcionando igual con Calendly**: los botones RESERVAR
-apuntan a Calendly y `/reservar` redirige allí.
+Encendido desde el 21-12-2026 y siempre activo: ya no hay interruptor ni nada de Calendly en la
+web. Calendly está apagado; su historial se importó al panel (ver *Importar de Calendly* más abajo).
 
 ## Qué hay
 
@@ -116,7 +116,6 @@ producción queda marcada y rechaza cualquier pago hecho con un TPV en modo prue
 | `ESTUDIO_IBAN` | Número de cuenta del estudio. Sale en la página del contrato y en los correos para que transfieran la fianza, y en el recordatorio de cuota por WhatsApp. Sin él, se les pide que escriban para pedirlo |
 | `CONTRATO_INCLUIR_NIF` | Opcional. `1` para que el contrato firmado ponga el NIF de quien firma por el estudio (`FACTURA_EMISOR_NIF`). Por defecto solo pone el nombre (`FACTURA_EMISOR_NOMBRE`) |
 | `WIFI_CLAVE` | Clave del WiFi del estudio (red «AR ESTUDIO»). Sale en la página de cada reserva confirmada (con «Copiar clave» y un QR en el ordenador) y en el recordatorio del día antes. Sin ella, esa caja no sale. No va en el código porque el repositorio es público |
-| `NEXT_PUBLIC_RESERVAS_PROPIAS` | `1` para activar. **Solo en Producción y el día del cambio** |
 
 Textos aleatorios: `openssl rand -base64 32`.
 
@@ -134,7 +133,7 @@ el correo, que sale en el panel y que el pago aparece en el portal de pruebas de
 
 ### 5. El día del cambio
 
-1. Poner el TPV en **real** y `NEXT_PUBLIC_RESERVAS_PROPIAS=1` en Producción, y volver a desplegar.
+1. Poner el TPV en **real** en Producción y volver a desplegar (las reservas propias ya no tienen interruptor: van siempre encendidas).
 2. Desactivar los tipos de evento de Calendly, para que nadie reserve en los dos sitios.
 3. Exportar de Calendly todas las reservas (*Eventos programados → Exportar*, pasadas y futuras) y subir el CSV en
    *Ajustes → Calendly → Importar reservas de Calendly*. Primero sale un resumen sin tocar nada (nuevas, futuras,
@@ -162,7 +161,7 @@ los miembros no se cuentan.
 - **Devoluciones:** desde el portal del TPV; el panel solo apunta el importe.
 - **Límites antiabuso:** cada conexión puede tener como mucho 2 horas guardadas sin pagar (12 en total a la vez) y 4 intentos de pago por reserva; si alguien vuelve atrás desde el banco y reserva otra vez, se suelta su hora anterior. En el panel, 8 contraseñas falsas seguidas bloquean esa conexión 15 minutos.
 - **Cambios del cliente:** el cliente los pide desde su página y el estudio los hace en el panel.
-- **Política de privacidad:** ya preparada. Con `NEXT_PUBLIC_RESERVAS_PROPIAS=1` nombra a Comercia (Redsys/Bizum), Stripe (planes antiguos), Neon, Vercel, Resend, Google Calendar y OpenAI; sin la variable sigue nombrando a Calendly.
+- **Política de privacidad:** ya preparada. Nombra a Comercia (Redsys/Bizum), Stripe (planes antiguos), Neon, Vercel, Resend, Google Calendar y OpenAI.
 - **Área de clientes** (que los miembros vean sus horas y reserven solos): fase 3. Los planes ya se llevan desde el panel.
 
 ## Google Calendar
@@ -338,7 +337,7 @@ nadie puede reservar encima.
 
 ### Alta de miembros por la web
 
-Con `NEXT_PUBLIC_RESERVAS_PROPIAS=1`, los botones de `/planmensual` llevan a `/planmensual/alta` (sin la variable siguen yendo a WhatsApp).
+Los botones de `/planmensual` llevan a `/planmensual/alta`.
 
 1. **Antes de pagar:** elige plan y pone nombre, apellidos, correo y WhatsApp. **No se le enseña el contrato** (para no meter fricción) ni hay casillas: junto al botón de pagar, en una línea, va lo esencial (cuota al mes, permanencia de 3 meses, cobro mensual automático en la tarjeta hasta la baja, fianza de 100 € por transferencia después) y «Al pagar aceptas las condiciones», con enlace a `/condiciones`. Se guarda cuándo pulsó pagar y la versión del contrato de ese momento.
 2. **Paga el primer mes** en el TPV. Con el cobro recurrente activo (`REDSYS_COBRO_RECURRENTE=1`), **solo con tarjeta** y la tarjeta queda guardada en Redsys: guardamos la referencia que da Redsys, los 4 últimos dígitos y la caducidad, **nunca el número**. Sin el cobro recurrente, tarjeta o Bizum. Cuando el banco lo confirma, se crea la suscripción: empieza ese día, la primera cuota queda pagada (con su factura, simplificada si no ha dado datos de empresa), y sale **«Contrato pendiente»** y **«Fianza pendiente»** en el *Para hacer*. Le llega un correo con el enlace para firmar y al estudio un aviso. Si se pidió guardar la tarjeta y el banco no la devuelve, el estudio recibe un aviso y sus cuotas van con enlace.
@@ -386,7 +385,7 @@ Sin datos personales en el repositorio (es público): todo se mete desde el pane
 
 ### Área de miembros (`/miembros`)
 
-Cada miembro tiene su área en `studioar.es/miembros`, sin contraseña. Se abre a la vez que las reservas propias (`NEXT_PUBLIC_RESERVAS_PROPIAS`; en local y en las vistas previas está abierta).
+Cada miembro tiene su área en `studioar.es/miembros`, sin contraseña.
 
 - **Entrar:** pone su correo y le llega un enlace que **vale 30 minutos y una sola vez**. A quien pide el enlace se le contesta siempre lo mismo y tras el mismo tiempo (unos 1,5 s), exista o no su correo. El enlace lleva a `/miembros/entrar`, donde hay que pulsar «Entrar» (así los antivirus del correo que abren enlaces no lo gastan). Queda una sesión de 30 días (cookie `ar_miembro`, firmada con una clave propia sacada de `SESSION_SECRET`). De los enlaces solo se guarda su resumen (sha256). Límites: 5 enlaces cada 15 minutos por conexión y 3 por correo.
 - **Qué suscripción ve:** la que está en marcha; si no hay, la que va a empezar; si todas terminaron, la última durante 90 días (solo para ver facturas y contrato, sin reservar).

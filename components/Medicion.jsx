@@ -3,14 +3,12 @@ import { datosDePagina, medir } from '../lib/medicion'
 
 // Cuenta los clics en los botones que importan, en cualquier página, sin tener que tocar cada botón:
 // escucha los clics de toda la página y mira adónde iban.
-//   clic_reservar  -> cualquier botón o enlace de Reservar (abre Calendly o lleva a /reservar)
+//   clic_reservar  -> cualquier botón o enlace de Reservar (lleva a /reservar)
 //   clic_whatsapp  -> enlaces a WhatsApp (botones del plan mensual)
 //   clic_correo    -> enlaces de correo
 //   clic_llamar    -> enlaces de teléfono (hoy no hay ninguno; queda preparado)
-// Y lo que pasa dentro de Calendly (el calendario de la portada o la ventana que abre «Reservar»):
-//   reserva_hora_elegida -> la persona ha elegido día y hora
-//   reserva_completada   -> la reserva se ha hecho de verdad
-// Parámetros: pagina, tipo_pagina, boton (parte de la página), texto (lo que pone el botón), plan y donde (Calendly).
+// La reserva hecha (reserva_completada) la cuenta pages/reservar/hecha.jsx.
+// Parámetros: pagina, tipo_pagina, boton (parte de la página), texto (lo que pone el botón) y plan.
 
 // Qué botón es, según la parte de la página donde está. El primero que encaje gana.
 const ZONAS_DE_BOTON = [
@@ -53,30 +51,12 @@ function queEs(elemento) {
   if (enlace) {
     const href = enlace.getAttribute('href') || ''
     if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href)) return ['clic_whatsapp', enlace]
-    if (/calendly\.com/i.test(href)) return ['clic_reservar', enlace]
     if (/^\/reservar(\/|\?|#|$)/.test(href)) return ['clic_reservar', enlace]
     if (/^mailto:/i.test(href)) return ['clic_correo', enlace]
     if (/^tel:/i.test(href)) return ['clic_llamar', enlace]
     return [null, null]
   }
-  // Los «RESERVAR» de la portada son botones que abren la ventana de Calendly.
-  const boton = elemento.closest('button')
-  if (boton && /^reservar$/i.test(textoDe(boton))) return ['clic_reservar', boton]
   return [null, null]
-}
-
-// ¿El mensaje viene del calendario de la portada o de la ventana que abre «Reservar»?
-function dondeEnCalendly(origen) {
-  const enLaPagina = document.querySelectorAll('.calendly-inline-widget iframe')
-  for (const marco of enLaPagina) {
-    if (marco.contentWindow === origen) return 'calendario-portada'
-  }
-  return 'ventana-reservar'
-}
-
-const EVENTOS_CALENDLY = {
-  'calendly.date_and_time_selected': 'reserva_hora_elegida',
-  'calendly.event_scheduled': 'reserva_completada',
 }
 
 export default function Medicion() {
@@ -94,22 +74,9 @@ export default function Medicion() {
       })
     }
 
-    function alRecibirMensaje(evento) {
-      if (evento.origin !== 'https://calendly.com') return
-      const nombre = EVENTOS_CALENDLY[evento.data && evento.data.event]
-      if (!nombre) return
-      // De Calendly solo se usa qué ha pasado: nunca los enlaces de la reserva ni datos de la persona.
-      medir(nombre, {
-        ...datosDePagina(window.location.pathname),
-        donde: dondeEnCalendly(evento.source),
-      })
-    }
-
     document.addEventListener('click', alHacerClic, true)
-    window.addEventListener('message', alRecibirMensaje)
     return () => {
       document.removeEventListener('click', alHacerClic, true)
-      window.removeEventListener('message', alRecibirMensaje)
     }
   }, [])
 
