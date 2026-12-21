@@ -1,6 +1,6 @@
 // Datos de las vistas de Reservas (Calendario, Lista, Clientes). SOLO SERVIDOR: lo usan los
 // getServerSideProps de pages/admin/reservas/* (y la muestra local). No importar desde componentes.
-import { listarReservas, listarBloqueos, buscarReservas, festivos as leerFestivos } from '../../../lib/reservas/servicio'
+import { listarReservas, listarBloqueos, buscarReservas, listarFestivos } from '../../../lib/reservas/servicio'
 import { vistaAdmin } from '../../../lib/admin/vista'
 import { listarClientes, fichaCliente, vecesDeReservas } from '../../../lib/reservas/clientes'
 import { claveValida, textoVez } from '../../../lib/reservas/clientes-vista'
@@ -12,16 +12,13 @@ import { query } from '../../../lib/db/index'
 import { estadoReserva } from './comun'
 import { ESTADOS_LISTA, TIPOS_LISTA } from './VistaLista'
 import { PERIODOS, TIPOS, ORDENES } from './VistaClientes'
+import { esMes, lunesDe, sumarMes, mesDeSemana, semanasDelMes, coincideEstado, contarEstados } from './mes'
 
 const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const ABRE = Math.min(minutosDeHora(HORARIO.laborable.abre), minutosDeHora(HORARIO.finde.abre))
 const CIERRA = Math.max(minutosDeHora(HORARIO.laborable.cierra), minutosDeHora(HORARIO.finde.cierra))
 
 // ---------- Calendario ----------
-function lunesDe(fecha) {
-  return sumarDias(fecha, -((diaSemana(fecha) + 6) % 7))
-}
-
 // Trozo de un intervalo [inicio, fin) que cae en el día `fecha`, recortado al horario
 function trozoDelDia(fecha, inicio, fin) {
   const ini = Math.max(inicio.getTime(), madridAInstante(fecha, '00:00').getTime())
@@ -35,66 +32,110 @@ function trozoDelDia(fecha, inicio, fin) {
   return { desde, hasta, ini: horaMadrid(new Date(ini)), fin: fn === finDia ? '24:00' : horaMadrid(new Date(fn)) }
 }
 
+// Lo que hay un día (reservas y bloqueos), ya ordenado por hora. Sirve para la semana y para el mes.
+function eventosDelDia(fecha, reservas, bloqueos, hasta) {
+  const eventos = []
+  for (const r of reservas) {
+    const t = trozoDelDia(fecha, r.inicio, r.fin)
+    if (!t) continue
+    const esPlan = r.origen === 'plan'
+    const sinPagar = r.estado === 'pendiente' || (r.pagoEstado === 'pendiente' && r.precioCent > 0)
+    const tipo = r.estado === 'conflicto' ? 'revisar' : sinPagar ? 'sinpagar' : esPlan ? 'plan' : 'horas'
+    const quien = `${r.nombre} ${r.apellidos}`.trim()
+    const sub = r.estado === 'conflicto' ? 'Revisar pago'
+      : r.estado === 'pendiente' ? 'Esperando pago'
+      : sinPagar ? 'Sin pagar'
+      : esPlan ? (r.precioCent ? 'Sesión del plan · horas aparte' : 'Incluida en el plan')
+      : `${r.actividad || 'Reserva'}${r.origen === 'calendly' ? ' · Calendly' : ''}`
+    eventos.push({
+      clave: `r${r.id}`, tipo, titulo: quien, sub, href: `/admin/reserva/${r.id}`,
+      ini: t.ini, fin: t.fin, desdeMin: t.desde - ABRE, duracionMin: t.hasta - t.desde,
+      duracion: textoDuracion(r.duracionHoras, { corto: true }),
+    })
+  }
+  for (const b of bloqueos) {
+    if (b.inicio >= hasta) continue
+    const t = trozoDelDia(fecha, b.inicio, b.fin)
+    if (!t) continue
+    eventos.push({
+      clave: `b${b.id}-${fecha}`, tipo: 'bloqueo', titulo: 'Bloqueado', sub: b.motivo || 'No se puede reservar', href: null,
+      ini: t.ini, fin: t.fin, desdeMin: t.desde - ABRE, duracionMin: t.hasta - t.desde,
+    })
+  }
+  return eventos.sort((a, b) => a.desdeMin - b.desdeMin)
+}
 
+const LECTURA_ESTADOS = ['pendiente', 'confirmada', 'conflicto']
+
+// ?semana=AAAA-MM-DD (cualquier día de esa semana) → la semana; ?mes=AAAA-MM → el mes
 export async function cargarCalendario(consulta) {
   const hoy = fechaMadrid(new Date())
+  const verMes = esMes(consulta.mes)
+  const fest = await listarFestivos()
+  const nombresFestivos = new Map(fest.map((f) => [f.fecha, f.nombre]))
+
+  const dia = (fecha, reservas, bloqueos, hasta, extra = {}) => {
+    const [, , d] = fecha.split('-').map(Number)
+    return {
+      fecha, nombre: DIAS_CORTOS[diaSemana(fecha)], numero: d,
+      festivo: nombresFestivos.has(fecha), festivoNombre: nombresFestivos.get(fecha) || null,
+      semanaHref: `/admin/reservas?semana=${fecha}`,
+      eventos: eventosDelDia(fecha, reservas, bloqueos, hasta), ...extra,
+    }
+  }
+
+  if (verMes) {
+    const mes = consulta.mes
+    const semanasFechas = semanasDelMes(mes)
+    const primera = semanasFechas[0][0]
+    const hasta = madridAInstante(sumarDias(semanasFechas[semanasFechas.length - 1][6], 1), '00:00')
+    const [reservas, bloqueos] = await Promise.all([
+      listarReservas({ desde: madridAInstante(sumarDias(primera, -1), '00:00'), hasta, estados: LECTURA_ESTADOS }),
+      listarBloqueos({ desde: madridAInstante(primera, '00:00') }),
+    ])
+    const semanas = semanasFechas.map((fs) => fs.map((f) => dia(f, reservas, bloqueos, hasta, { enMes: f.slice(0, 7) === mes })))
+    const enHoy = semanasFechas.flat().includes(hoy)
+    return {
+      vista: 'mes',
+      mes,
+      semanas,
+      hoy,
+      anterior: `/admin/reservas?mes=${sumarMes(mes, -1)}`,
+      siguiente: `/admin/reservas?mes=${sumarMes(mes, 1)}`,
+      hrefHoy: `/admin/reservas?mes=${hoy.slice(0, 7)}`,
+      hrefSemana: `/admin/reservas?semana=${enHoy && hoy.slice(0, 7) === mes ? hoy : `${mes}-01`}`,
+      avisos: avisosDeConfiguracion(),
+      hayEventos: semanas.flat().some((d) => d.enMes && d.eventos.length > 0),
+    }
+  }
+
   const pedida = typeof consulta.semana === 'string' && esFecha(consulta.semana) ? consulta.semana : hoy
   const lunes = lunesDe(pedida)
   const desde = madridAInstante(lunes, '00:00')
   const hasta = madridAInstante(sumarDias(lunes, 7), '00:00')
 
-  const [reservas, bloqueos, fest] = await Promise.all([
-    listarReservas({ desde: madridAInstante(sumarDias(lunes, -1), '00:00'), hasta, estados: ['pendiente', 'confirmada', 'conflicto'] }),
+  const [reservas, bloqueos] = await Promise.all([
+    listarReservas({ desde: madridAInstante(sumarDias(lunes, -1), '00:00'), hasta, estados: LECTURA_ESTADOS }),
     listarBloqueos({ desde }),
-    leerFestivos(),
   ])
 
   const dias = []
-  for (let i = 0; i < 7; i++) {
-    const fecha = sumarDias(lunes, i)
-    const eventos = []
-    for (const r of reservas) {
-      const t = trozoDelDia(fecha, r.inicio, r.fin)
-      if (!t) continue
-      const esPlan = r.origen === 'plan'
-      const sinPagar = r.estado === 'pendiente' || (r.pagoEstado === 'pendiente' && r.precioCent > 0)
-      const tipo = r.estado === 'conflicto' ? 'revisar' : sinPagar ? 'sinpagar' : esPlan ? 'plan' : 'horas'
-      const quien = `${r.nombre} ${r.apellidos}`.trim()
-      const sub = r.estado === 'conflicto' ? 'Revisar pago'
-        : r.estado === 'pendiente' ? 'Esperando pago'
-        : sinPagar ? 'Sin pagar'
-        : esPlan ? (r.precioCent ? 'Sesión del plan · horas aparte' : 'Incluida en el plan')
-        : `${r.actividad || 'Reserva'}${r.origen === 'calendly' ? ' · Calendly' : ''}`
-      eventos.push({
-        clave: `r${r.id}`, tipo, titulo: quien, sub, href: `/admin/reserva/${r.id}`,
-        ini: t.ini, fin: t.fin, desdeMin: t.desde - ABRE, duracionMin: t.hasta - t.desde,
-        duracion: textoDuracion(r.duracionHoras, { corto: true }),
-      })
-    }
-    for (const b of bloqueos) {
-      if (b.inicio >= hasta) continue
-      const t = trozoDelDia(fecha, b.inicio, b.fin)
-      if (!t) continue
-      eventos.push({
-        clave: `b${b.id}-${fecha}`, tipo: 'bloqueo', titulo: 'Bloqueado', sub: b.motivo || 'No se puede reservar', href: null,
-        ini: t.ini, fin: t.fin, desdeMin: t.desde - ABRE, duracionMin: t.hasta - t.desde,
-      })
-    }
-    eventos.sort((a, b) => a.desdeMin - b.desdeMin)
-    const [, , d] = fecha.split('-').map(Number)
-    dias.push({ fecha, nombre: DIAS_CORTOS[diaSemana(fecha)], numero: d, festivo: fest.has(fecha), eventos })
-  }
+  for (let i = 0; i < 7; i++) dias.push(dia(sumarDias(lunes, i), reservas, bloqueos, hasta))
 
   const horas = []
   for (let m = ABRE; m <= CIERRA; m += 60) horas.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:00`)
 
   return {
+      vista: 'semana',
       semana: lunes,
+      // el día que se tocó en el mes (para el móvil); null si se llega por las flechas o por «Hoy»
+      diaPedido: typeof consulta.semana === 'string' && esFecha(consulta.semana) && consulta.semana !== lunes ? consulta.semana : null,
       dias,
       hoy,
       horas,
       anterior: `/admin/reservas?semana=${sumarDias(lunes, -7)}`,
       siguiente: `/admin/reservas?semana=${sumarDias(lunes, 7)}`,
+      hrefMes: `/admin/reservas?mes=${mesDeSemana(lunes)}`,
       avisos: avisosDeConfiguracion(),
       hayEventos: dias.some((d) => d.eventos.length > 0),
   }
@@ -103,14 +144,7 @@ export async function cargarCalendario(consulta) {
 // ---------- Lista ----------
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
-const ESTADOS_DE = {
-  proximas: ['pendiente', 'confirmada', 'conflicto'],
-  sin_pagar: ['pendiente', 'confirmada', 'conflicto'],
-  revisar: ['conflicto'],
-  pasadas: ['confirmada', 'conflicto'],
-  canceladas: ['cancelada'],
-  todas: ['pendiente', 'confirmada', 'conflicto', 'cancelada'],
-}
+const TODOS_LOS_ESTADOS = ['pendiente', 'confirmada', 'conflicto', 'cancelada']
 
 export async function cargarLista(consulta, req) {
   const texto = (v) => (typeof v === 'string' ? v.trim() : '')
@@ -133,39 +167,33 @@ export async function cargarLista(consulta, req) {
     m = mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}`
   }
 
-  // Lo que hay que leer de la base de datos
-  const estados = ESTADOS_DE[filtros.estado]
+  // Lo que hay que leer de la base de datos: todo lo que cae en el periodo (con el buscador y el mes
+  // puestos, pero sin el estado), para poder contar cada filtro de estado y luego elegir uno
   let lista
   if (filtros.q) {
-    lista = (await buscarReservas(filtros.q, 300)).filter((r) => estados.includes(r.estado) || filtros.estado === 'todas')
+    lista = await buscarReservas(filtros.q, 300)
   } else {
     let desde
     let hasta
     if (filtros.mes !== 'todos') {
       desde = madridAInstante(`${filtros.mes}-01`, '00:00')
       hasta = madridAInstante(`${sumarDias(`${filtros.mes}-01`, 32).slice(0, 7)}-01`, '00:00')
-    } else if (filtros.estado === 'proximas' || filtros.estado === 'sin_pagar' || filtros.estado === 'revisar') {
-      desde = filtros.estado === 'proximas' ? madridAInstante(hoy, '00:00') : madridAInstante(sumarDias(hoy, -365), '00:00')
-      hasta = madridAInstante(sumarDias(hoy, 400), '00:00')
-    } else if (filtros.estado === 'pasadas') {
-      desde = madridAInstante(sumarDias(hoy, -365), '00:00')
-      hasta = ahora
     } else {
       desde = madridAInstante(sumarDias(hoy, -365), '00:00')
       hasta = madridAInstante(sumarDias(hoy, 400), '00:00')
     }
-    lista = await listarReservas({ desde, hasta, estados })
+    lista = await listarReservas({ desde, hasta, estados: TODOS_LOS_ESTADOS })
   }
   lista = lista.filter((r) => {
     if (filtros.mes !== 'todos' && fechaMadrid(r.inicio).slice(0, 7) !== filtros.mes) return false
-    if (filtros.estado === 'proximas' && r.fin.getTime() < ahora.getTime()) return false
-    if (filtros.estado === 'pasadas' && r.fin.getTime() >= ahora.getTime()) return false
-    if (filtros.estado === 'sin_pagar' && !(r.estado === 'conflicto' || r.estado === 'pendiente' || (r.pagoEstado === 'pendiente' && r.precioCent > 0))) return false
     if (filtros.tipo === 'horas' && !['web', 'manual'].includes(r.origen)) return false
     if (filtros.tipo === 'plan' && r.origen !== 'plan') return false
     if (filtros.tipo === 'calendly' && r.origen !== 'calendly') return false
     return true
   })
+  // Cuántas hay en cada filtro de estado (con el buscador, el mes y el tipo puestos)
+  const conteos = contarEstados(lista, ahora)
+  lista = lista.filter((r) => coincideEstado(r, filtros.estado, ahora))
   // Próximas, de la más cercana a la más lejana; el resto, de la más reciente a la más antigua
   lista.sort((a, b) => (filtros.estado === 'proximas' ? a.inicio - b.inicio : b.inicio - a.inicio))
   lista = lista.slice(0, 300)
@@ -201,6 +229,7 @@ export async function cargarLista(consulta, req) {
   const token = process.env.CALENDARIO_TOKEN
   return {
       filtros,
+      conteos,
       meses,
       filas,
       totales,
