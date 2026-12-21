@@ -151,8 +151,6 @@ export default function Alta({ planInicial, cobroAuto }) {
 }
 
 export async function getServerSideProps({ query }) {
-  const { reservasAbiertas } = await import('../../lib/http')
-  if (!reservasAbiertas()) return { redirect: { destination: '/planmensual', permanent: false } }
   const { cobroAutomaticoActivo } = await import('../../lib/suscripciones/alta')
   const plan = typeof query.plan === 'string' && PLANES[query.plan] ? query.plan : null
   return { props: { planInicial: plan, cobroAuto: cobroAutomaticoActivo() } }

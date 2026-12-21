@@ -3,10 +3,9 @@ import { NEGOCIO } from '../lib/seo'
 import ButtonArrow from '../components/button';
 import { useState } from 'react';
 import { useEffect } from 'react';
-import Script from 'next/script';
 import Link from 'next/link';
 import Image from 'next/image';
-import { RESERVAS_PROPIAS } from '../lib/enlaces';
+import { URL_RESERVAR } from '../lib/enlaces';
 import HeroFotos from '../components/HeroFotos';
 
 // Fotos de la portada (29/11/2026). En ordenador la franja es muy ancha y en móvil, vertical,
@@ -35,42 +34,6 @@ const FOTOS_MOVIL = [
 
 
 export default function Home() {  const [verMas, setVerMas] = useState(false)
-  const [scriptCargado, setScriptCargado] = useState(false)
-
-  // Para el inline, solo necesitas que el script esté cargado
-  const [inlineActivo, setInlineActivo] = useState(false)
-
-  useEffect(() => {
-    setInlineActivo(true) // activa render en cliente, necesario para evitar hidratación rota
-  }, [])
-
-  const abrirCalendly = () => {
-    // Con las reservas propias activadas, el botón lleva a /reservar
-    if (RESERVAS_PROPIAS) {
-      window.location.href = '/reservar'
-      return
-    }
-    if (!scriptCargado) {
-      const script = document.createElement('script')
-      script.src = 'https://assets.calendly.com/assets/external/widget.js'
-      script.async = true
-      script.onload = () => {
-        setScriptCargado(true)
-        if (window.Calendly) {
-          window.Calendly.initPopupWidget({
-            url: 'https://calendly.com/ar-studio?hide_gdpr_banner=1&text_color=4b3828&primary_color=4b3828'
-          })
-        }
-      }
-      document.body.appendChild(script)
-    } else {
-      if (window.Calendly) {
-        window.Calendly.initPopupWidget({
-          url: 'https://calendly.com/ar-studio?hide_gdpr_banner=1&text_color=4b3828&primary_color=4b3828'
-        })
-      }
-    }
-  }
 
 
 
@@ -103,7 +66,7 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
           <HeroFotos fotos={FOTOS_MOVIL} className="hero__fotos--movil" sizes="(max-width: 900px) 100vw, 1px" />
 
           <div className="hero__buttons">
-            <ButtonArrow texto="RESERVAR" onClick={abrirCalendly} />
+            <ButtonArrow texto="RESERVAR" href={URL_RESERVAR} />
             <ButtonArrow texto="PLAN MENSUAL" href="/planmensual" />
           </div>
 
@@ -118,7 +81,7 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
             <h2 className="info__lema">Un espacio pensado para lo que no se improvisa.</h2>
 
             <div className="buttons">
-              <ButtonArrow texto="RESERVAR" onClick={abrirCalendly} />
+              <ButtonArrow texto="RESERVAR" href={URL_RESERVAR} />
               <ButtonArrow texto="VER ESPACIO" href="#espacio" variant="light" />
             </div>
           </div>
@@ -229,25 +192,10 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
             <ButtonArrow texto="CONDICIONES" href="/condiciones" />
           </div>
 
-          {/* El script se carga solo si mostramos inline */}
-          {RESERVAS_PROPIAS && (
-            <div className="reservas__propias">
-              <p>Elige cuántas horas necesitas, el día y la hora, y paga online. Recibes la confirmación al momento.</p>
-              <ButtonArrow texto="VER HORAS LIBRES" href="/reservar" />
-            </div>
-          )}
-          {inlineActivo && !RESERVAS_PROPIAS && (
-            <>
-              <Script
-                src="https://assets.calendly.com/assets/external/widget.js"
-                strategy="afterInteractive"
-              />
-              <div
-                className="calendly-inline-widget"
-                data-url="https://calendly.com/ar-studio"
-              />
-            </>
-          )}
+          <div className="reservas__propias">
+            <p>Elige cuántas horas necesitas, el día y la hora, y paga online. Recibes la confirmación al momento.</p>
+            <ButtonArrow texto="VER HORAS LIBRES" href={URL_RESERVAR} />
+          </div>
         </section>
 
         <div className="dudas__master">
@@ -271,7 +219,7 @@ export default function Home() {  const [verMas, setVerMas] = useState(false)
         </section>
 
 
-        <div className="button__cierre"><ButtonArrow texto="RESERVAR" onClick={abrirCalendly} /></div>
+        <div className="button__cierre"><ButtonArrow texto="RESERVAR" href={URL_RESERVAR} /></div>
 
 
       </main>
