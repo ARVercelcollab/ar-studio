@@ -1,7 +1,7 @@
-// Ajustes › Asistentes de IA: claves para que un asistente (Claude, Grok u otra IA con MCP) use el
+// Ajustes › Agentes IA: claves para que un agente (Claude, Grok u otra IA con MCP) use el
 // panel por ti (conector de /api/mcp).
 // Cada persona crea y quita las suyas (quien puede dar acceso ve y puede quitar las de todos). La
-// clave se ve una sola vez, al crearla. Debajo, lo último que han apuntado los asistentes.
+// clave se ve una sola vez, al crearla. Debajo, lo último que han apuntado los agentes.
 import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
@@ -54,7 +54,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
   }
 
   return (
-    <Panel titulo="Asistentes de IA" sub="Conecta Claude, Grok u otra IA al panel. Cada asistente con su clave." clase="adm-ajustes">
+    <Panel titulo="Agentes IA" sub="Conecta Claude, Grok u otra IA al panel. Cada agente con su clave." clase="adm-ajustes">
       <SubmenuAjustes />
       <div className="adm-ajustes__pila">
         {mensaje && <Aviso tono="bien" icono="ok">{mensaje}</Aviso>}
@@ -72,7 +72,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
         {compartida ? (
           <Aviso tono="info">Para crear claves, entra en el panel con tu correo y tu contraseña.</Aviso>
         ) : (
-          <Tarjeta titulo="Crear una clave" nota="Una para cada asistente (Claude, Grok…): así puedes quitar una sin tocar las otras.">
+          <Tarjeta titulo="Crear una clave" nota="Una para cada agente (Claude, Grok…): así puedes quitar una sin tocar las otras.">
             {nueva ? (
               <div className="adm-agentes__nueva">
                 <Aviso tono="aviso" titulo={`Clave «${nueva.nombre}»: cópiala ahora.`}>
@@ -93,7 +93,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
             ) : (
               <form onSubmit={(e) => { e.preventDefault(); accion({ accion: 'crear', nombre }) }}>
                 <div className="adm-form">
-                  <label>Para qué asistente<input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={40} autoComplete="off" placeholder="Claude, Grok…" /></label>
+                  <label>Para qué agente<input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={40} autoComplete="off" placeholder="Claude, Grok…" /></label>
                 </div>
                 <div className="adm-ajustes__botones">
                   <Boton type="submit" icono="mas" disabled={enviando || !nombre.trim()}>Crear clave</Boton>
@@ -131,7 +131,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
                         {!k.quitada && (
                           <Boton
                             variante="peligro" tam="peq" disabled={enviando}
-                            onClick={() => accion({ accion: 'quitar', id: k.id }, { confirmar: `¿Quitar la clave «${k.nombre}»${k.mia ? '' : ` de ${k.persona}`}? El asistente que la use dejará de entrar al momento.` })}
+                            onClick={() => accion({ accion: 'quitar', id: k.id }, { confirmar: `¿Quitar la clave «${k.nombre}»${k.mia ? '' : ` de ${k.persona}`}? El agente que la use dejará de entrar al momento.` })}
                           >
                             Quitar
                           </Boton>
@@ -145,7 +145,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
           )}
         </Tarjeta>
 
-        <Tarjeta titulo="Lo que han apuntado" nota="Lo último hecho con las claves. Para deshacer algo, pídeselo al asistente o bórralo en el panel como siempre." tabla={acciones.length > 0}>
+        <Tarjeta titulo="Lo que han apuntado" nota="Lo último hecho con las claves. Para deshacer algo, pídeselo al agente o bórralo en el panel como siempre." tabla={acciones.length > 0}>
           {acciones.length === 0 ? <Vacio compacto texto="Todavía no han apuntado nada." /> : (
             <div className="ui-tabla-caja">
               <table className="ui-tabla adm-ajustes__tabla">

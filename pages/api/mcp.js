@@ -1,5 +1,5 @@
 // Conector para asistentes (Claude, Grok…): servidor MCP remoto, Streamable HTTP sin sesiones.
-// Cada petición lleva la clave de una persona del panel (Ajustes → Asistentes de IA) en
+// Cada petición lleva la clave de una persona del panel (Ajustes → Agentes IA) en
 // «Authorization: Bearer …» o en «X-API-Key». Las herramientas están en lib/agentes/herramientas.js.
 //
 // Solo POST con JSON: se contesta con JSON (sin flujo SSE); GET y el resto, 405. Sin cookies: la
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   }
   if (!acceso) {
     res.setHeader('WWW-Authenticate', 'Bearer realm="AR Studio"')
-    return res.status(401).json(errorRpc(null, -32001, 'Falta la clave del panel o ya no vale. Créala en el panel: Ajustes → Asistentes de IA.'))
+    return res.status(401).json(errorRpc(null, -32001, 'Falta la clave del panel o ya no vale. Créala en el panel: Ajustes → Agentes IA.'))
   }
 
   let cuerpo = req.body

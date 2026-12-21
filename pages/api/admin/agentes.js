@@ -1,4 +1,4 @@
-// Ajustes › Asistentes de IA: crear y quitar claves para el conector (/api/mcp). Cada persona
+// Ajustes › Agentes IA: crear y quitar claves para el conector (/api/mcp). Cada persona
 // gestiona las suyas; quien puede dar acceso también puede quitar las de los demás.
 import { rutaAdmin } from '../../../lib/admin/api.js'
 import { personaDeLaPeticion } from '../../../lib/admin/auth.js'
