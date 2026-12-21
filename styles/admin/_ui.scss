@@ -1102,20 +1102,29 @@ html.adm-con-capa {
     }
   }
 
-  // Totales de una lista (Movimientos 44 · Entra · Sale · Diferencia): cuatro cifras en caja
+  // Totales de una lista (Movimientos 44 · Entra · Sale · Diferencia): una sola caja partida con
+  // rayas finas, como la gestión de AR Academy (las cajas con filete son para las cifras principales).
+  // Las rayas son el fondo que asoma por el hueco de 1 px: valen para cualquier reparto.
   .ui-totales {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 1px;
     margin-bottom: 14px;
+    background: var(--linea-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
 
     > div {
       min-width: 0;
-      padding: 15px 18px;
+      padding: 14px 16px;
       background: var(--superficie);
-      border: 1px solid var(--linea);
-      border-radius: var(--radio);
-      box-shadow: inset 0 3px 0 var(--marron), var(--sombra);
+    }
+
+    // En el móvil van de dos en dos: si son impares, la última ocupa la fila
+    > div:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
 
     span {
@@ -1127,10 +1136,10 @@ html.adm-con-capa {
 
     b {
       display: block;
-      margin-top: 8px;
+      margin-top: 6px;
       color: var(--tinta);
-      font: 600 22px/1.1 var(--fuente);
-      letter-spacing: -0.02em;
+      font: 600 18px/1.15 var(--fuente);
+      letter-spacing: -0.01em;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
@@ -1139,15 +1148,25 @@ html.adm-con-capa {
 
     b.ui-bien { color: var(--bien); }
     b.ui-mal { color: var(--mal); }
+
+    small {
+      display: block;
+      margin-top: 3px;
+      color: var(--texto-3);
+      font-size: 12px;
+    }
   }
 
   @media (min-width: $ancho-min) {
     .ui-totales {
       grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
-      gap: 14px;
 
-      b {
-        font-size: 26px;
+      > div {
+        padding: 16px 18px;
+      }
+
+      > div:last-child:nth-child(odd) {
+        grid-column: auto;
       }
     }
   }
@@ -1388,6 +1407,90 @@ html.adm-con-capa {
     border-color: var(--linea);
     background: var(--superficie);
     color: var(--texto-2);
+  }
+
+  // Chip de filtro de un toque con su número («Todas 11 · Sin pagar 2»); el elegido, en negro
+  .ui-chip--filtro {
+    min-height: 36px;
+    padding: 0 12px;
+    border-color: var(--linea);
+    background: var(--superficie);
+    color: var(--texto-2);
+    font-size: 13px;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--linea-fuerte);
+      color: var(--tinta);
+    }
+
+    &[aria-pressed='true'],
+    &[aria-current='true'] {
+      background: var(--tinta);
+      border-color: var(--tinta);
+      color: #fff;
+    }
+  }
+
+  .ui-chip__n {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--superficie-3);
+    color: var(--texto-2);
+    font: 600 11px/18px var(--fuente);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-chip--filtro[aria-pressed='true'] .ui-chip__n,
+  .ui-chip--filtro[aria-current='true'] .ui-chip__n {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+  }
+
+  // «Por revisar» y parecidos: en ámbar mientras no esté elegido
+  .ui-chip--aviso:not([aria-pressed='true']):not([aria-current='true']) {
+    border-color: var(--aviso-linea);
+    background: var(--aviso-fondo);
+    color: var(--aviso);
+
+    .ui-chip__n {
+      background: var(--aviso);
+      color: #fff;
+    }
+  }
+
+  // En el móvil, si no caben, se deslizan de lado en vez de ocupar tres filas
+  .ui-chips--filtro {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding-inline: 16px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ui-chip {
+      flex: none;
+    }
+  }
+
+  @media (min-width: $ancho-min) {
+    .ui-chips--filtro {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+
+    .ui-chip--filtro {
+      min-height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
   }
 
   // Tablas
@@ -1892,6 +1995,64 @@ html.adm-con-capa {
 
   .ui-vacio__accion {
     margin-top: 10px;
+  }
+
+  // Vacío grande, para una pantalla entera sin nada: icono en su cuadro, título, explicación y el
+  // botón del primer paso (como la gestión de AR Academy)
+  .ui-vacio--grande {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 44px 24px;
+    text-align: center;
+    font-size: 13.5px;
+
+    .ui-vacio__icono {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 4px;
+      border-radius: 12px;
+      background: var(--beige-3);
+      color: var(--marron);
+
+      .ui-icono {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    .ui-vacio__titulo {
+      color: var(--tinta);
+      font: 600 16px/1.3 var(--fuente);
+      letter-spacing: -0.01em;
+    }
+
+    .ui-vacio__texto {
+      max-width: 560px;
+      color: var(--texto-2);
+    }
+
+    .ui-vacio__accion {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    &.ui-vacio--bien .ui-vacio__icono {
+      background: var(--bien-fondo);
+      color: var(--bien);
+    }
+  }
+
+  .ui-vacio--tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
   }
 
   .ui-aviso {
