@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useMemo, useState } from 'react'
-import { Boton, Conmutador, Etiqueta } from './ui'
+import { Boton, Conmutador, Etiqueta, GrupoCampos, CampoForm, Casilla, NotaForm, MensajeForm, Formulario, OpcionesForm, AccionesForm } from './ui'
 import { pedirJson } from '../../lib/reservas/navegador'
 import { euros, leerImporte, desgloseGasto, textoMes, sumarMesesMes, costeGasto } from '../../lib/finanzas/calculos'
 import { GRUPOS, TIPOS_FACTURA, TIPOS_FACTURA_CORTO, RETENCIONES, METODOS_GASTO, METODOS_INGRESO, TIPOS_INGRESO, CADA_MESES } from '../../lib/finanzas/config'
@@ -45,7 +45,7 @@ export function useAccion() {
 
 export function Mensaje({ estado }) {
   if (!estado.mensaje) return null
-  return <p className={`adm-mensaje${estado.error ? ' is-error' : ''}`}>{estado.mensaje}</p>
+  return <MensajeForm error={estado.error}>{estado.mensaje}</MensajeForm>
 }
 
 const ivaTexto = (v) => (v === 'mano' ? 'IVA a mano' : `IVA ${v} %`)
@@ -124,99 +124,100 @@ export function FormularioGasto({ datos, hoy, inicial = null, gasto = null, fijo
   }
 
   return (
-    <form className="ui-tarjeta adm-fin-form" onSubmit={(e) => { e.preventDefault(); guardar(false) }}>
-      {!fijo && <p className="adm-nota">No apuntes aquí el IVA ni el IRPF que pagáis a Hacienda, ni la cuota de autónomos: no son gastos del estudio.</p>}
-      {fijo && <p className="adm-nota">Este cambio es solo para {textoMes(gasto.mes.slice(0, 7))}. Para cambiarlo todos los meses, ve a <Link href="/admin/ajustes/fijos" className="adm-enlace">Gastos fijos</Link>.</p>}
-      <h2>¿Qué es?</h2>
-      {fijo ? (
-        <p><Etiqueta tono="marron">{cat?.nombre}</Etiqueta></p>
-      ) : (
-        ['variable', 'material', 'fijo'].map((g) => {
-          const cs = categorias.filter((c) => c.grupo === g && (c.activa || c.id === Number(f.categoriaId)))
-          if (!cs.length) return null
-          return (
-            <div key={g} className="adm-fin-grupo">
-              <h3>{GRUPOS.find((x) => x[0] === g)[1]}</h3>
-              <div className="adm-fin-chips">
-                {cs.map((c) => (
-                  <button key={c.id} type="button" className={Number(f.categoriaId) === c.id ? 'is-activo' : ''} aria-pressed={Number(f.categoriaId) === c.id} onClick={() => elegirCategoria(c.id)}>{c.nombre}</button>
-                ))}
-              </div>
-            </div>
-          )
-        })
-      )}
-      {cat?.ayuda && <p className="adm-nota">{cat.ayuda}</p>}
+    <Formulario tarjeta onSubmit={(e) => { e.preventDefault(); guardar(false) }}>
+      <GrupoCampos
+        titulo="¿Qué es?"
+        nota={fijo
+          ? <>Este cambio es solo para {textoMes(gasto.mes.slice(0, 7))}. Para cambiarlo todos los meses, ve a <Link href="/admin/ajustes/fijos" className="ui-form__enlace">Gastos fijos</Link>.</>
+          : 'No apuntes aquí el IVA ni el IRPF que pagáis a Hacienda, ni la cuota de autónomos: no son gastos del estudio.'}
+      >
+        <div className="ui-form__ancho">
+          {fijo ? (
+            <p><Etiqueta tono="marron">{cat?.nombre}</Etiqueta></p>
+          ) : (
+            ['variable', 'material', 'fijo'].map((g) => {
+              const cs = categorias.filter((c) => c.grupo === g && (c.activa || c.id === Number(f.categoriaId)))
+              if (!cs.length) return null
+              const nombreGrupo = GRUPOS.find((x) => x[0] === g)[1]
+              return (
+                <div key={g} className="ui-form__bloque">
+                  <h4 className="ui-form__subtitulo">{nombreGrupo}</h4>
+                  <OpcionesForm etiqueta={nombreGrupo} opciones={cs.map((c) => ({ valor: c.id, texto: c.nombre }))} valor={Number(f.categoriaId)} onCambio={elegirCategoria} />
+                </div>
+              )
+            })
+          )}
+        </div>
+        {cat?.ayuda && <NotaForm ancho>{cat.ayuda}</NotaForm>}
+      </GrupoCampos>
 
-      <h2 style={{ marginTop: 18 }}>¿Cuánto?</h2>
-      <Conmutador etiqueta={'Importe'} opciones={([['pagado', 'Lo que has pagado'], ['base', 'Sin IVA (base)']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.importeEs} onCambio={(v) => poner('importeEs', v)} />
-      <div className="adm-form">
-        <label className="adm-ancho">{f.importeEs === 'base' ? 'Importe sin IVA (€)' : 'Importe pagado (€)'}
-          <input className="adm-fin-importe" inputMode="decimal" placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} required />
-        </label>
-        {ultimo && <p className="adm-ancho"><button type="button" className="ui-boton ui-boton--secundario ui-boton--peq" onClick={comoLaUltima}>Como la última vez: {euros(ultimo.totalCent, { decimales: true })}</button></p>}
-        <p className={`adm-ancho ${des && !des.ok ? 'adm-notas' : 'adm-nota'}`} aria-live="polite">{linea}</p>
-        <label>Fecha de la factura (o del cargo)
+      <GrupoCampos titulo="¿Cuánto?">
+        <div className="ui-form__ancho">
+          <Conmutador etiqueta={'Importe'} opciones={([['pagado', 'Lo que has pagado'], ['base', 'Sin IVA (base)']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.importeEs} onCambio={(v) => poner('importeEs', v)} />
+        </div>
+        <CampoForm ancho etiqueta={f.importeEs === 'base' ? 'Importe sin IVA (€)' : 'Importe pagado (€)'}>
+          <input className="ui-form__importe" inputMode="decimal" placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} required />
+        </CampoForm>
+        {ultimo && <p className="ui-form__ancho"><Boton variante="secundario" tam="peq" onClick={comoLaUltima}>Como la última vez: {euros(ultimo.totalCent, { decimales: true })}</Boton></p>}
+        <NotaForm ancho aviso={Boolean(des && !des.ok)} aria-live="polite">{linea}</NotaForm>
+        <CampoForm etiqueta="Fecha de la factura (o del cargo)">
           <input type="date" value={f.fecha} max={fijo ? undefined : hoy} onChange={(e) => poner('fecha', e.target.value)} required />
-        </label>
+        </CampoForm>
         {!fijo && (
-          <p style={{ alignSelf: 'end', display: 'flex', gap: 6 }}>
-            <button type="button" className="ui-boton ui-boton--secundario ui-boton--peq" onClick={() => poner('fecha', hoy)}>Hoy</button>
-            <button type="button" className="ui-boton ui-boton--secundario ui-boton--peq" onClick={() => {
+          <p className="ui-form__atajos">
+            <Boton variante="secundario" tam="peq" onClick={() => poner('fecha', hoy)}>Hoy</Boton>
+            <Boton variante="secundario" tam="peq" onClick={() => {
               const d = new Date(`${hoy}T12:00:00Z`)
               d.setUTCDate(d.getUTCDate() - 1)
               poner('fecha', d.toISOString().slice(0, 10))
-            }}>Ayer</button>
+            }}>Ayer</Boton>
           </p>
         )}
-        <label className="adm-ancho">Concepto (opcional)<input value={f.concepto} placeholder={cat?.nombre || ''} onChange={(e) => poner('concepto', e.target.value)} /></label>
-      </div>
+        <CampoForm ancho etiqueta="Concepto (opcional)"><input value={f.concepto} placeholder={cat?.nombre || ''} onChange={(e) => poner('concepto', e.target.value)} /></CampoForm>
+      </GrupoCampos>
 
-      <details style={{ marginTop: 10 }}>
+      <details className="ui-form__desplegable">
         <summary>Factura, IVA y proveedor: {resumenFactura} · cambiar</summary>
-        <div className="adm-form">
-          <fieldset className="adm-ancho adm-fin-radios">
-            <legend>¿Cómo es la factura?</legend>
-            {TIPOS_FACTURA.map(([id, t]) => (
-              <label key={id} className="adm-check"><input type="radio" name="tipoFactura" checked={f.tipoFactura === id} onChange={() => poner('tipoFactura', id)} /> {t}</label>
-            ))}
-            <p className="adm-nota">Los recibos de la luz, el agua o internet son facturas: si llevan el NIF de la titular, elige la primera.</p>
-          </fieldset>
-          {conIva && (
-            <div className="adm-ancho">
-              <span className="adm-fin-etq">IVA de la factura</span>
-              <Conmutador etiqueta={'IVA'} opciones={([[21, '21 %'], [10, '10 %'], [4, '4 %'], ['mano', 'A mano']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.ivaPct} onCambio={(v) => poner('ivaPct', v)} />
-              {f.ivaPct === 'mano' && <label>IVA en euros (el total que pone la factura)<input inputMode="decimal" value={f.iva} onChange={(e) => poner('iva', e.target.value)} /></label>}
+        <GrupoCampos>
+          <CampoForm ancho grupo etiqueta="¿Cómo es la factura?" ayuda="Los recibos de la luz, el agua o internet son facturas: si llevan el NIF de la titular, elige la primera.">
+            <div className="ui-form__radios">
+              {TIPOS_FACTURA.map(([id, t]) => (
+                <Casilla key={id} type="radio" name="tipoFactura" checked={f.tipoFactura === id} onChange={() => poner('tipoFactura', id)}>{t}</Casilla>
+              ))}
             </div>
+          </CampoForm>
+          {conIva && (
+            <CampoForm ancho grupo etiqueta="IVA de la factura">
+              <Conmutador etiqueta={'IVA'} opciones={([[21, '21 %'], [10, '10 %'], [4, '4 %'], ['mano', 'A mano']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.ivaPct} onCambio={(v) => poner('ivaPct', v)} />
+              {f.ivaPct === 'mano' && <CampoForm etiqueta="IVA en euros (el total que pone la factura)"><input inputMode="decimal" value={f.iva} onChange={(e) => poner('iva', e.target.value)} /></CampoForm>}
+            </CampoForm>
           )}
-          <div className="adm-ancho">
-            <span className="adm-fin-etq">Retención de IRPF</span>
+          <CampoForm ancho grupo etiqueta="Retención de IRPF" ayuda="Solo si la factura pone «Retención IRPF». Lo retenido no se paga al proveedor: lo ingresa la gestoría a Hacienda (alquiler: modelo 115; profesionales: modelo 111).">
             <Conmutador etiqueta={'Retención'} opciones={(RETENCIONES.map(([p, t]) => [p, t])).map(([valor, texto]) => ({ valor, texto }))} valor={Number(f.retencionPct)} onCambio={(v) => poner('retencionPct', v)} />
-            <p className="adm-nota">Solo si la factura pone «Retención IRPF». Lo retenido no se paga al proveedor: lo ingresa la gestoría a Hacienda (alquiler: modelo 115; profesionales: modelo 111).</p>
-          </div>
-          <label>Proveedor
+          </CampoForm>
+          <CampoForm etiqueta="Proveedor">
             <input list="proveedores" value={f.proveedor} onChange={(e) => poner('proveedor', e.target.value)} />
-            <datalist id="proveedores">{proveedores.map((p) => <option key={p} value={p} />)}</datalist>
-          </label>
-          <label>N.º de factura<input value={f.numFactura} onChange={(e) => poner('numFactura', e.target.value)} /></label>
-          <label>Cómo se pagó
+          </CampoForm>
+          <CampoForm etiqueta="N.º de factura"><input value={f.numFactura} onChange={(e) => poner('numFactura', e.target.value)} /></CampoForm>
+          <CampoForm etiqueta="Cómo se pagó">
             <select value={f.metodoPago} onChange={(e) => poner('metodoPago', e.target.value)}>
               <option value="">Sin indicar</option>
               {METODOS_GASTO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
             </select>
-          </label>
-          <label>Enlace a la factura (Drive)<input value={f.enlace} placeholder="https://drive.google.com/…" onChange={(e) => poner('enlace', e.target.value)} /></label>
-          <label className="adm-ancho">Nota<textarea value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></label>
-        </div>
+          </CampoForm>
+          <CampoForm etiqueta="Enlace a la factura (Drive)"><input value={f.enlace} placeholder="https://drive.google.com/…" onChange={(e) => poner('enlace', e.target.value)} /></CampoForm>
+          <CampoForm ancho etiqueta="Nota"><textarea value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></CampoForm>
+        </GrupoCampos>
+        <datalist id="proveedores">{proveedores.map((p) => <option key={p} value={p} />)}</datalist>
       </details>
 
-      {estado.ok && <p className="adm-mensaje">{estado.ok}</p>}
-      {estado.error && <p className="adm-mensaje is-error">{estado.error}</p>}
-      <div className="adm-acciones adm-fin-botones">
+      <MensajeForm>{estado.ok}</MensajeForm>
+      <MensajeForm error>{estado.error}</MensajeForm>
+      <AccionesForm llenas>
         <Boton type="submit" disabled={estado.enviando || !f.categoriaId}>{estado.enviando ? 'Guardando…' : 'Guardar gasto'}</Boton>
         {!gasto && <Boton variante="secundario" disabled={estado.enviando || !f.categoriaId} onClick={() => guardar(true)}>Guardar y añadir otro</Boton>}
-      </div>
-    </form>
+      </AccionesForm>
+    </Formulario>
   )
 }
 
@@ -248,55 +249,54 @@ export function FormularioIngreso({ hoy, reservas, inicial = null, ingreso = nul
     }
   }
   return (
-    <form className="ui-tarjeta adm-fin-form" onSubmit={guardar}>
-      <h2>¿Qué es?</h2>
-      <div className="adm-fin-chips adm-fin-chips--3">
-        {TIPOS_INGRESO.map(([id, t]) => <button key={id} type="button" className={f.tipo === id ? 'is-activo' : ''} aria-pressed={f.tipo === id} onClick={() => poner('tipo', id)}>{t}</button>)}
-      </div>
-      <p className="adm-nota">
-        {f.sentido === 'devolucion'
-          ? 'Para dinero devuelto que no se puede apuntar en el panel, por ejemplo unas horas aparte pagadas de una sesión cancelada por la baja, o un pago que llegó después de cancelar. Elige la reserva.'
-          : f.tipo === 'extras' ? 'Lo que se cobra el mismo día aparte de lo pagado al reservar: los metros de fondo de más (20 € + IVA por metro), normalmente por Bizum. El equipo va incluido.'
-            : f.tipo === 'factura_manual' ? 'Facturas hechas fuera del panel. Si es de una reserva o de unas horas aparte que ya están en el panel como pagadas, no la apuntes: ya cuenta.' : 'Cualquier otro ingreso que no pase por el panel.'}
-      </p>
-      <div style={{ margin: '12px 0' }}><Conmutador etiqueta={'Cobro o devolución'} opciones={([['cobro', 'Cobro'], ['devolucion', 'Devolución']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.sentido} onCambio={(v) => poner('sentido', v)} /></div>
-      <div className="adm-form">
-        <label className="adm-ancho">Concepto<input required value={f.concepto} placeholder={ejemplo} onChange={(e) => poner('concepto', e.target.value)} /></label>
-        <label>Importe (con IVA, €)<input className="adm-fin-importe" inputMode="decimal" required placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} /></label>
-        <label>{f.sentido === 'devolucion' ? 'Fecha de la devolución' : 'Fecha'}<input type="date" max={hoy} required value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-        <div className="adm-ancho">
-          <span className="adm-fin-etq">IVA</span>
+    <Formulario tarjeta onSubmit={guardar}>
+      <GrupoCampos titulo="¿Qué es?">
+        <OpcionesForm className="ui-form__ancho" columnas={3} etiqueta="Tipo de ingreso" opciones={TIPOS_INGRESO.map(([id, t]) => ({ valor: id, texto: t }))} valor={f.tipo} onCambio={(v) => poner('tipo', v)} />
+        <NotaForm ancho>
+          {f.sentido === 'devolucion'
+            ? 'Para dinero devuelto que no se puede apuntar en el panel, por ejemplo unas horas aparte pagadas de una sesión cancelada por la baja, o un pago que llegó después de cancelar. Elige la reserva.'
+            : f.tipo === 'extras' ? 'Lo que se cobra el mismo día aparte de lo pagado al reservar: los metros de fondo de más (20 € + IVA por metro), normalmente por Bizum. El equipo va incluido.'
+              : f.tipo === 'factura_manual' ? 'Facturas hechas fuera del panel. Si es de una reserva o de unas horas aparte que ya están en el panel como pagadas, no la apuntes: ya cuenta.' : 'Cualquier otro ingreso que no pase por el panel.'}
+        </NotaForm>
+        <div className="ui-form__ancho"><Conmutador etiqueta={'Cobro o devolución'} opciones={([['cobro', 'Cobro'], ['devolucion', 'Devolución']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.sentido} onCambio={(v) => poner('sentido', v)} /></div>
+        <CampoForm ancho etiqueta="Concepto"><input required value={f.concepto} placeholder={ejemplo} onChange={(e) => poner('concepto', e.target.value)} /></CampoForm>
+      </GrupoCampos>
+      <GrupoCampos titulo="¿Cuánto y cuándo?">
+        <CampoForm etiqueta="Importe (con IVA, €)"><input className="ui-form__importe" inputMode="decimal" required placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta={f.sentido === 'devolucion' ? 'Fecha de la devolución' : 'Fecha'}><input type="date" max={hoy} required value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></CampoForm>
+        <CampoForm ancho grupo etiqueta="IVA" ayuda={d ? <span aria-live="polite">Base {euros(d.baseCent, { decimales: true })} · IVA {euros(d.ivaCent, { decimales: true })}</span> : null}>
           <Conmutador etiqueta={'IVA'} opciones={([[21, '21 %'], [10, '10 %'], [4, '4 %'], [0, 'Sin IVA'], ['mano', 'A mano']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.ivaPct} onCambio={(v) => poner('ivaPct', v)} />
-          {f.ivaPct === 'mano' && <label>IVA en euros<input inputMode="decimal" value={f.iva} onChange={(e) => poner('iva', e.target.value)} /></label>}
-          {d && <p className="adm-nota" aria-live="polite">Base {euros(d.baseCent, { decimales: true })} · IVA {euros(d.ivaCent, { decimales: true })}</p>}
-        </div>
-        <label className="adm-ancho">¿De qué reserva? (opcional)
+          {f.ivaPct === 'mano' && <CampoForm etiqueta="IVA en euros"><input inputMode="decimal" value={f.iva} onChange={(e) => poner('iva', e.target.value)} /></CampoForm>}
+        </CampoForm>
+      </GrupoCampos>
+      <GrupoCampos titulo="Reserva, factura y cobro">
+        <CampoForm ancho etiqueta="¿De qué reserva? (opcional)">
           <select value={f.reservaId} onChange={(e) => poner('reservaId', e.target.value)}>
             <option value="">Ninguna</option>
             {reservas.map((r) => <option key={r.id} value={r.id}>{r.texto}</option>)}
           </select>
-        </label>
-        <label>N.º de factura{f.tipo === 'factura_manual' && f.sentido === 'cobro' ? '' : ' (opcional)'}<input value={f.facturaRef} placeholder="AR-M-2026-002" onChange={(e) => poner('facturaRef', e.target.value)} /></label>
-        <label>Cómo se cobró
+        </CampoForm>
+        <CampoForm etiqueta={<>N.º de factura{f.tipo === 'factura_manual' && f.sentido === 'cobro' ? '' : ' (opcional)'}</>}><input value={f.facturaRef} placeholder="AR-M-2026-002" onChange={(e) => poner('facturaRef', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Cómo se cobró">
           <select value={f.metodoPago} onChange={(e) => poner('metodoPago', e.target.value)}>
             <option value="">Sin indicar</option>
             {METODOS_INGRESO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
           </select>
-        </label>
+        </CampoForm>
         {f.tipo === 'factura_manual' && (
           <>
-            <label>Cliente<input value={f.clienteNombre} onChange={(e) => poner('clienteNombre', e.target.value)} /></label>
-            <label>NIF<input value={f.clienteNif} onChange={(e) => poner('clienteNif', e.target.value)} /></label>
+            <CampoForm etiqueta="Cliente"><input value={f.clienteNombre} onChange={(e) => poner('clienteNombre', e.target.value)} /></CampoForm>
+            <CampoForm etiqueta="NIF"><input value={f.clienteNif} onChange={(e) => poner('clienteNif', e.target.value)} /></CampoForm>
           </>
         )}
-        <label>Enlace (opcional)<input value={f.enlace} placeholder="https://…" onChange={(e) => poner('enlace', e.target.value)} /></label>
-        <label className="adm-ancho">Nota<textarea value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></label>
-      </div>
-      {estado.error && <p className="adm-mensaje is-error">{estado.error}</p>}
-      <div className="adm-acciones adm-fin-botones">
+        <CampoForm etiqueta="Enlace (opcional)"><input value={f.enlace} placeholder="https://…" onChange={(e) => poner('enlace', e.target.value)} /></CampoForm>
+        <CampoForm ancho etiqueta="Nota"><textarea value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></CampoForm>
+      </GrupoCampos>
+      <MensajeForm error>{estado.error}</MensajeForm>
+      <AccionesForm llenas>
         <Boton type="submit" disabled={estado.enviando}>{estado.enviando ? 'Guardando…' : ingreso ? 'Guardar cambios' : 'Guardar ingreso'}</Boton>
-      </div>
-    </form>
+      </AccionesForm>
+    </Formulario>
   )
 }
 
@@ -322,53 +322,62 @@ export function FormularioFijo({ categorias, hoy, onHecho }) {
   const imp = leerImporte(f.importe)
   const des = imp ? desgloseGasto({ importeCent: imp, importeEs: f.importeEs, tipoFactura: f.tipoFactura, ivaPct: conIva ? f.ivaPct : null, retencionPct: Number(f.retencionPct) }) : null
   return (
-    <div className="adm-form">
-      <label>Qué es<input value={f.concepto} placeholder="Alquiler del local" onChange={(e) => poner('concepto', e.target.value)} /></label>
-      <label>Categoría
-        <select value={f.categoriaId} onChange={(e) => elegirCategoria(Number(e.target.value))}>
-          {['fijo', 'variable', 'material'].map((g) => (
-            <optgroup key={g} label={GRUPOS.find((x) => x[0] === g)[1]}>
-              {categorias.filter((c) => c.grupo === g && c.activa).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <div className="adm-ancho">
-        <span className="adm-fin-etq">¿Cuánto?</span>
-        <Conmutador etiqueta={'Importe'} opciones={([['pagado', 'Lo que has pagado'], ['base', 'Sin IVA (base)']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.importeEs} onCambio={(v) => poner('importeEs', v)} />
-      </div>
-      <label>Importe (€)<input className="adm-fin-importe" inputMode="decimal" placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} /></label>
-      <p className="adm-nota" style={{ alignSelf: 'end' }}>{des?.ok ? `Base ${euros(des.baseCent, { decimales: true })} + IVA ${euros(des.ivaCent, { decimales: true })}${des.retencionCent ? ` − retención ${euros(des.retencionCent, { decimales: true })}` : ''} = ${euros(des.totalCent, { decimales: true })}` : des?.texto || ''}</p>
-      <label>Se paga
-        <select value={f.cadaMeses} onChange={(e) => poner('cadaMeses', Number(e.target.value))}>{CADA_MESES.map(([n, t]) => <option key={n} value={n}>{t}</option>)}</select>
-      </label>
-      <label>Día del cargo<input type="number" min="1" max="31" value={f.dia} onChange={(e) => poner('dia', e.target.value)} /></label>
-      <label>Desde
-        <SelectorMes valor={f.desdeMes} onCambio={(v) => poner('desdeMes', v)} desde={sumarMesesMes(mesHoy, -24)} hasta={sumarMesesMes(mesHoy, 12)} />
-      </label>
-      <p className="adm-nota" style={{ alignSelf: 'end' }}>Si eliges un mes pasado, se apuntan también los meses de atrás. Si el mes tiene menos días, el último.</p>
-      <label>Cómo es la factura
-        <select value={f.tipoFactura} onChange={(e) => poner('tipoFactura', e.target.value)}>{TIPOS_FACTURA.map(([id]) => <option key={id} value={id}>{TIPOS_FACTURA_CORTO[id]}</option>)}</select>
-      </label>
-      {conIva ? (
-        <label>IVA
-          <select value={f.ivaPct} onChange={(e) => poner('ivaPct', Number(e.target.value))}>{[21, 10, 4].map((p) => <option key={p} value={p}>{p} %</option>)}</select>
-        </label>
-      ) : <div />}
-      <label>Retención
-        <select value={f.retencionPct} onChange={(e) => poner('retencionPct', Number(e.target.value))}>{RETENCIONES.map(([p, t]) => <option key={p} value={p}>{t}</option>)}</select>
-      </label>
-      <label>Cómo se paga
-        <select value={f.metodoPago} onChange={(e) => poner('metodoPago', e.target.value)}>{METODOS_GASTO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select>
-      </label>
-      <label>Proveedor<input value={f.proveedor} onChange={(e) => poner('proveedor', e.target.value)} /></label>
-      <label>Nota<input value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></label>
-      <p className="adm-ancho adm-nota">Si el IVA cambia cada mes (por ejemplo la luz), apúntalo como gasto variable cuando llegue la factura.</p>
-      <div className="adm-ancho">
-        <Mensaje estado={estado} />
+    <Formulario como="div">
+      <GrupoCampos titulo="El gasto">
+        <CampoForm etiqueta="Qué es"><input value={f.concepto} placeholder="Alquiler del local" onChange={(e) => poner('concepto', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Categoría">
+          <select value={f.categoriaId} onChange={(e) => elegirCategoria(Number(e.target.value))}>
+            {['fijo', 'variable', 'material'].map((g) => (
+              <optgroup key={g} label={GRUPOS.find((x) => x[0] === g)[1]}>
+                {categorias.filter((c) => c.grupo === g && c.activa).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </CampoForm>
+        <CampoForm etiqueta="Proveedor"><input value={f.proveedor} onChange={(e) => poner('proveedor', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Nota"><input value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></CampoForm>
+      </GrupoCampos>
+      <GrupoCampos titulo="¿Cuánto?">
+        <div className="ui-form__ancho">
+          <Conmutador etiqueta={'Importe'} opciones={([['pagado', 'Lo que has pagado'], ['base', 'Sin IVA (base)']]).map(([valor, texto]) => ({ valor, texto }))} valor={f.importeEs} onCambio={(v) => poner('importeEs', v)} />
+        </div>
+        <CampoForm
+          etiqueta="Importe (€)"
+          ayuda={des?.ok ? `Base ${euros(des.baseCent, { decimales: true })} + IVA ${euros(des.ivaCent, { decimales: true })}${des.retencionCent ? ` − retención ${euros(des.retencionCent, { decimales: true })}` : ''} = ${euros(des.totalCent, { decimales: true })}` : des?.texto || null}
+        >
+          <input className="ui-form__importe" inputMode="decimal" placeholder="0,00" value={f.importe} onChange={(e) => poner('importe', e.target.value)} />
+        </CampoForm>
+        <div />
+        <CampoForm etiqueta="Cómo es la factura">
+          <select value={f.tipoFactura} onChange={(e) => poner('tipoFactura', e.target.value)}>{TIPOS_FACTURA.map(([id]) => <option key={id} value={id}>{TIPOS_FACTURA_CORTO[id]}</option>)}</select>
+        </CampoForm>
+        {conIva ? (
+          <CampoForm etiqueta="IVA">
+            <select value={f.ivaPct} onChange={(e) => poner('ivaPct', Number(e.target.value))}>{[21, 10, 4].map((p) => <option key={p} value={p}>{p} %</option>)}</select>
+          </CampoForm>
+        ) : <div />}
+        <CampoForm etiqueta="Retención">
+          <select value={f.retencionPct} onChange={(e) => poner('retencionPct', Number(e.target.value))}>{RETENCIONES.map(([p, t]) => <option key={p} value={p}>{t}</option>)}</select>
+        </CampoForm>
+        <CampoForm etiqueta="Cómo se paga">
+          <select value={f.metodoPago} onChange={(e) => poner('metodoPago', e.target.value)}>{METODOS_GASTO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select>
+        </CampoForm>
+        <NotaForm ancho>Si el IVA cambia cada mes (por ejemplo la luz), apúntalo como gasto variable cuando llegue la factura.</NotaForm>
+      </GrupoCampos>
+      <GrupoCampos titulo="¿Cuándo?">
+        <CampoForm etiqueta="Se paga">
+          <select value={f.cadaMeses} onChange={(e) => poner('cadaMeses', Number(e.target.value))}>{CADA_MESES.map(([n, t]) => <option key={n} value={n}>{t}</option>)}</select>
+        </CampoForm>
+        <CampoForm etiqueta="Día del cargo" ayuda="Si el mes tiene menos días, el último."><input type="number" min="1" max="31" value={f.dia} onChange={(e) => poner('dia', e.target.value)} /></CampoForm>
+        <CampoForm etiqueta="Desde" ayuda="Si eliges un mes pasado, se apuntan también los meses de atrás.">
+          <SelectorMes valor={f.desdeMes} onCambio={(v) => poner('desdeMes', v)} desde={sumarMesesMes(mesHoy, -24)} hasta={sumarMesesMes(mesHoy, 12)} />
+        </CampoForm>
+      </GrupoCampos>
+      <Mensaje estado={estado} />
+      <AccionesForm>
         <Boton disabled={estado.enviando} onClick={() => ejecutar('/api/admin/finanzas/fijos/nuevo', f, { despues: onHecho })}>Guardar gasto fijo</Boton>
-      </div>
-    </div>
+      </AccionesForm>
+    </Formulario>
   )
 }
 

@@ -6,7 +6,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
-import { Tarjeta, Boton, Aviso, Etiqueta, Vacio } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Aviso, Etiqueta, Vacio, confirmar as preguntar, GrupoCampos, CampoForm } from '../../../components/admin/ui'
 import { redirigirSiNoAdmin, personaDeLaPeticion } from '../../../lib/admin/auth'
 import { listarClaves, listarAcciones } from '../../../lib/agentes/claves'
 import { pedirJson } from '../../../lib/reservas/navegador'
@@ -23,7 +23,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
   const [enviando, setEnviando] = useState(false)
 
   async function accion(datos, { confirmar = null } = {}) {
-    if (confirmar && !window.confirm(confirmar)) return
+    if (confirmar && !(await preguntar(confirmar, { boton: 'Quitar clave', peligro: true }))) return
     setError(null)
     setMensaje(null)
     setEnviando(true)
@@ -93,9 +93,9 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
               </div>
             ) : (
               <form onSubmit={(e) => { e.preventDefault(); accion({ accion: 'crear', nombre }) }}>
-                <div className="adm-form">
-                  <label>Para qué agente<input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={40} autoComplete="off" placeholder="Claude, Grok…" /></label>
-                </div>
+                <GrupoCampos>
+                  <CampoForm etiqueta="Para qué agente"><input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={40} autoComplete="off" placeholder="Claude, Grok…" /></CampoForm>
+                </GrupoCampos>
                 <div className="adm-ajustes__botones">
                   <Boton type="submit" icono="mas" disabled={enviando || !nombre.trim()}>Crear clave</Boton>
                 </div>

@@ -1,5 +1,6 @@
 // Campos de las condiciones de un plan (cuota, horas, duraciones, horario, permanencia…),
 // para el alta (condiciones especiales) y para «Cambiar condiciones» en la ficha.
+import { GrupoCampos, CampoForm } from './ui'
 import { condicionesDePlan } from '../../lib/suscripciones/reglas'
 
 const txt = (v) => (v === null || v === undefined ? '' : String(v).replace('.', ','))
@@ -31,21 +32,27 @@ export function distintasDelPlan(form, plan) {
 export default function CondicionesPlan({ valor, onCambio }) {
   const poner = (k) => (e) => onCambio({ ...valor, [k]: e.target.value })
   return (
-    <div className="adm-form">
-      <label>Cuota al mes (€, IVA incluido)<input inputMode="decimal" value={valor.cuota} onChange={poner('cuota')} /></label>
-      <label>Horas al mes<input inputMode="decimal" value={valor.horasPeriodo} onChange={poner('horasPeriodo')} /></label>
-      <label>Sesión mínima (h)<input inputMode="decimal" value={valor.sesionMinH} onChange={poner('sesionMinH')} /></label>
-      <label>Sesión máxima (h)<input inputMode="decimal" value={valor.sesionMaxH} onChange={poner('sesionMaxH')} /></label>
-      <label>Duraciones que puede elegir (h)
-        <input value={valor.duracionesH} onChange={poner('duracionesH')} placeholder="Ej.: 4; 8 (vacío = cualquiera entre el mínimo y el máximo)" />
-      </label>
-      <label>Sesiones al mes como mucho<input inputMode="numeric" value={valor.maxSesiones} onChange={poner('maxSesiones')} placeholder="Vacío = sin límite" /></label>
-      <label>Horario: desde (lunes a viernes)<input type="time" step="900" value={valor.franjaDesde} onChange={poner('franjaDesde')} /></label>
-      <label>Horario: hasta<input type="time" step="900" value={valor.franjaHasta} onChange={poner('franjaHasta')} /></label>
-      <label>Reservar con (horas de antelación)<input inputMode="numeric" value={valor.antelacionH} onChange={poner('antelacionH')} /></label>
-      <label>Permanencia (meses)<input inputMode="numeric" value={valor.permanenciaMeses} onChange={poner('permanenciaMeses')} /></label>
-      <label>Se renueva cada (meses)<input inputMode="numeric" value={valor.renovacionMeses} onChange={poner('renovacionMeses')} /></label>
-      <label>Preaviso para la baja (días)<input inputMode="numeric" value={valor.preavisoDias} onChange={poner('preavisoDias')} /></label>
-    </div>
+    <>
+      <GrupoCampos titulo="Cuota y horas">
+        <CampoForm etiqueta="Cuota al mes (€, IVA incluido)"><input inputMode="decimal" value={valor.cuota} onChange={poner('cuota')} /></CampoForm>
+        <CampoForm etiqueta="Horas al mes"><input inputMode="decimal" value={valor.horasPeriodo} onChange={poner('horasPeriodo')} /></CampoForm>
+        <CampoForm etiqueta="Sesión mínima (h)"><input inputMode="decimal" value={valor.sesionMinH} onChange={poner('sesionMinH')} /></CampoForm>
+        <CampoForm etiqueta="Sesión máxima (h)"><input inputMode="decimal" value={valor.sesionMaxH} onChange={poner('sesionMaxH')} /></CampoForm>
+        <CampoForm etiqueta="Duraciones que puede elegir (h)">
+          <input value={valor.duracionesH} onChange={poner('duracionesH')} placeholder="Ej.: 4; 8 (vacío = cualquiera entre el mínimo y el máximo)" />
+        </CampoForm>
+        <CampoForm etiqueta="Sesiones al mes como mucho"><input inputMode="numeric" value={valor.maxSesiones} onChange={poner('maxSesiones')} placeholder="Vacío = sin límite" /></CampoForm>
+      </GrupoCampos>
+      <GrupoCampos titulo="Horario">
+        <CampoForm etiqueta="Horario: desde (lunes a viernes)"><input type="time" step="900" value={valor.franjaDesde} onChange={poner('franjaDesde')} /></CampoForm>
+        <CampoForm etiqueta="Horario: hasta"><input type="time" step="900" value={valor.franjaHasta} onChange={poner('franjaHasta')} /></CampoForm>
+        <CampoForm etiqueta="Reservar con (horas de antelación)"><input inputMode="numeric" value={valor.antelacionH} onChange={poner('antelacionH')} /></CampoForm>
+      </GrupoCampos>
+      <GrupoCampos titulo="Contrato">
+        <CampoForm etiqueta="Permanencia (meses)"><input inputMode="numeric" value={valor.permanenciaMeses} onChange={poner('permanenciaMeses')} /></CampoForm>
+        <CampoForm etiqueta="Se renueva cada (meses)"><input inputMode="numeric" value={valor.renovacionMeses} onChange={poner('renovacionMeses')} /></CampoForm>
+        <CampoForm etiqueta="Preaviso para la baja (días)"><input inputMode="numeric" value={valor.preavisoDias} onChange={poner('preavisoDias')} /></CampoForm>
+      </GrupoCampos>
+    </>
   )
 }

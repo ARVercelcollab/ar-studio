@@ -4,7 +4,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SesionPlan from '../../../components/admin/SesionPlan'
-import { Tarjeta, Datos, Boton, Contacto, Etiqueta, Aviso } from '../../../components/admin/ui'
+import { Tarjeta, Datos, Boton, Contacto, Etiqueta, Aviso, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar, MensajeForm } from '../../../components/admin/ui'
 import { EtiquetaEstado, EtiquetaFactura } from '../../../components/admin/reservas/comun'
 import { vecesDeReservas } from '../../../lib/reservas/clientes'
 import { textoVez } from '../../../lib/reservas/clientes-vista'
@@ -56,7 +56,7 @@ function useAccion(id) {
 
 function Mensaje({ estado }) {
   if (!estado.mensaje) return null
-  return <p className={`adm-mensaje${estado.error ? ' is-error' : ''}`}>{estado.mensaje}</p>
+  return <MensajeForm error={estado.error}>{estado.mensaje}</MensajeForm>
 }
 
 export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, enlaceCliente, factura, emisorListo, cobrosDia, hoy, cliente }) {
@@ -80,12 +80,12 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
   const [datosFactura, setDatosFactura] = useState({ nombre: r.factura?.nombre || '', nif: r.factura?.nif || '', direccion: r.factura?.direccion || '' })
   const formularioFactura = (texto, boton) => (
     <>
-      {texto && <p className="adm-nota rsv-texto-bloque">{texto}</p>}
-      <div className="adm-form">
-        <label className="adm-ancho">Nombre o razón social<input value={datosFactura.nombre} onChange={(e) => setDatosFactura({ ...datosFactura, nombre: e.target.value })} /></label>
-        <label>NIF o CIF<input value={datosFactura.nif} onChange={(e) => setDatosFactura({ ...datosFactura, nif: e.target.value })} /></label>
-        <label className="adm-ancho">Dirección<input value={datosFactura.direccion} onChange={(e) => setDatosFactura({ ...datosFactura, direccion: e.target.value })} /></label>
-      </div>
+      {texto && <NotaForm className="rsv-texto-bloque">{texto}</NotaForm>}
+      <GrupoCampos>
+        <CampoForm ancho etiqueta="Nombre o razón social"><input value={datosFactura.nombre} onChange={(e) => setDatosFactura({ ...datosFactura, nombre: e.target.value })} /></CampoForm>
+        <CampoForm etiqueta="NIF o CIF"><input value={datosFactura.nif} onChange={(e) => setDatosFactura({ ...datosFactura, nif: e.target.value })} /></CampoForm>
+        <CampoForm ancho etiqueta="Dirección"><input value={datosFactura.direccion} onChange={(e) => setDatosFactura({ ...datosFactura, direccion: e.target.value })} /></CampoForm>
+      </GrupoCampos>
       <div className="rsv-pie-acciones"><Boton disabled={eFactura.enviando} onClick={() => accionFactura({ accion: 'factura', ...datosFactura }, '')}>{boton}</Boton></div>
     </>
   )
@@ -231,8 +231,8 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
 
           {puedeCobrarse && (
             <Tarjeta titulo={r.esPlan ? 'Marcar las horas aparte como pagadas' : 'Marcar como pagada'}>
-              <div className="adm-form">
-                <label className="adm-ancho">Cómo ha pagado
+              <GrupoCampos>
+                <CampoForm ancho etiqueta="Cómo ha pagado">
                   <select value={pago.metodo} onChange={(e) => setPago({ ...pago, metodo: e.target.value })}>
                     <option value="transferencia">Transferencia</option>
                     <option value="bizum">Bizum</option>
@@ -240,11 +240,11 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
                     <option value="tarjeta">Tarjeta (datáfono)</option>
                     <option value="otro">Otro</option>
                   </select>
-                </label>
-                <label>Cobrada el<input type="date" max={hoy} value={pago.fecha} onChange={(e) => setPago({ ...pago, fecha: e.target.value })} /></label>
-                <p className="adm-nota" style={{ alignSelf: 'end' }}>Vacío = hoy. Cuenta en Movimientos el día del cobro.</p>
-                {r.email && <label className="adm-check adm-ancho"><input type="checkbox" checked={pago.enviarCorreo} onChange={(e) => setPago({ ...pago, enviarCorreo: e.target.checked })} /> Mandarle el correo de confirmación y la factura</label>}
-              </div>
+                </CampoForm>
+                <CampoForm etiqueta="Cobrada el"><input type="date" max={hoy} value={pago.fecha} onChange={(e) => setPago({ ...pago, fecha: e.target.value })} /></CampoForm>
+                <NotaForm>Vacío = hoy. Cuenta en Movimientos el día del cobro.</NotaForm>
+                {r.email && <Casilla ancho checked={pago.enviarCorreo} onChange={(e) => setPago({ ...pago, enviarCorreo: e.target.checked })}>Mandarle el correo de confirmación y la factura</Casilla>}
+              </GrupoCampos>
               <Mensaje estado={ePago} />
               <div className="rsv-pie-acciones"><Boton disabled={ePago.enviando} onClick={() => accionPago({ accion: 'pagada', ...pago }, 'Marcada como pagada.')} icono="check">Marcar pagada</Boton></div>
             </Tarjeta>
@@ -252,7 +252,7 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
 
           {r.esPlan && r.estado === 'confirmada' && sus && (
             <Tarjeta titulo="Cambiar día u hora">
-              {movida && <p className={`adm-mensaje${movida.error ? ' is-error' : ''}`}>{movida.texto}</p>}
+              {movida && <MensajeForm error={movida.error}>{movida.texto}</MensajeForm>}
               <SesionPlan
                 susId={sus.id}
                 accion="mover"
@@ -266,19 +266,19 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
                   router.replace(router.asPath, undefined, { scroll: false })
                 }}
               >
-                {r.email && <label className="adm-check adm-ancho"><input type="checkbox" checked={mover.enviarCorreo} onChange={(e) => setMover({ ...mover, enviarCorreo: e.target.checked })} /> Avisarle por correo</label>}
+                {r.email && <Casilla ancho checked={mover.enviarCorreo} onChange={(e) => setMover({ ...mover, enviarCorreo: e.target.checked })}>Avisarle por correo</Casilla>}
               </SesionPlan>
             </Tarjeta>
           )}
 
           {!r.esPlan && ['confirmada', 'conflicto'].includes(r.estado) && (
             <Tarjeta titulo={r.estado === 'conflicto' ? 'Confirmar en una hora libre' : 'Cambiar día u hora'} nota="El precio no cambia. Se comprueba que no choque con otra reserva ni con un bloqueo.">
-              <div className="adm-form">
-                <label>Día<input type="date" value={mover.fecha} onChange={(e) => setMover({ ...mover, fecha: e.target.value })} /></label>
-                <label>Desde<input type="time" step="900" value={mover.desde} onChange={(e) => setMover({ ...mover, desde: e.target.value })} /></label>
-                <label>Hasta<input type="time" step="900" value={mover.hasta} onChange={(e) => setMover({ ...mover, hasta: e.target.value })} /></label>
-                {r.email && <label className="adm-check adm-ancho"><input type="checkbox" checked={mover.enviarCorreo} onChange={(e) => setMover({ ...mover, enviarCorreo: e.target.checked })} /> Avisar al cliente por correo</label>}
-              </div>
+              <GrupoCampos>
+                <CampoForm etiqueta="Día"><input type="date" value={mover.fecha} onChange={(e) => setMover({ ...mover, fecha: e.target.value })} /></CampoForm>
+                <CampoForm etiqueta="Desde"><input type="time" step="900" value={mover.desde} onChange={(e) => setMover({ ...mover, desde: e.target.value })} /></CampoForm>
+                <CampoForm etiqueta="Hasta"><input type="time" step="900" value={mover.hasta} onChange={(e) => setMover({ ...mover, hasta: e.target.value })} /></CampoForm>
+                {r.email && <Casilla ancho checked={mover.enviarCorreo} onChange={(e) => setMover({ ...mover, enviarCorreo: e.target.checked })}>Avisar al cliente por correo</Casilla>}
+              </GrupoCampos>
               <Mensaje estado={eMover} />
               <div className="rsv-pie-acciones"><Boton disabled={eMover.enviando} onClick={() => accionMover({ accion: 'mover', ...mover }, r.estado === 'conflicto' ? 'Reserva confirmada.' : 'Reserva movida.')}>{r.estado === 'conflicto' ? 'Confirmar reserva' : 'Mover reserva'}</Boton></div>
             </Tarjeta>
@@ -294,15 +294,15 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
                 </p>
               )}
               {!r.esPlan && r.pagoEstado === 'pagado' && <p className="rsv-peq rsv-texto-bloque">Hoy, según las condiciones, le corresponde el {r.reembolsoHoyPct} % ({formatoEuros(Math.round((r.precioCent * r.reembolsoHoyPct) / 100))}). Cambia el importe si acordáis otra cosa. La devolución hay que hacerla después en el TPV.</p>}
-              <div className="adm-form">
-                <label className="adm-ancho">Motivo<input value={cancel.motivo} onChange={(e) => setCancel({ ...cancel, motivo: e.target.value })} /></label>
-                {r.esPlan && <label className="adm-check adm-ancho"><input type="checkbox" checked={cancel.cuentaComoUsada ?? cuentaPorRegla} onChange={(e) => setCancel({ ...cancel, cuentaComoUsada: e.target.checked })} /> Cuenta como usada (gasta sus horas del plan)</label>}
-                {r.pagoEstado === 'pagado' && r.precioCent > 0 && <label>Se devuelve (€){r.esPlan ? ' de las horas aparte' : ''}<input inputMode="decimal" value={cancel.reembolso} onChange={(e) => setCancel({ ...cancel, reembolso: e.target.value })} /></label>}
-                {r.email && <label className="adm-check adm-ancho"><input type="checkbox" checked={cancel.enviarCorreo} onChange={(e) => setCancel({ ...cancel, enviarCorreo: e.target.checked })} /> Avisar al cliente por correo</label>}
-              </div>
+              <GrupoCampos>
+                <CampoForm ancho etiqueta="Motivo"><input value={cancel.motivo} onChange={(e) => setCancel({ ...cancel, motivo: e.target.value })} /></CampoForm>
+                {r.esPlan && <Casilla ancho checked={cancel.cuentaComoUsada ?? cuentaPorRegla} onChange={(e) => setCancel({ ...cancel, cuentaComoUsada: e.target.checked })}>Cuenta como usada (gasta sus horas del plan)</Casilla>}
+                {r.pagoEstado === 'pagado' && r.precioCent > 0 && <CampoForm etiqueta={<>Se devuelve (€){r.esPlan ? ' de las horas aparte' : ''}</>}><input inputMode="decimal" value={cancel.reembolso} onChange={(e) => setCancel({ ...cancel, reembolso: e.target.value })} /></CampoForm>}
+                {r.email && <Casilla ancho checked={cancel.enviarCorreo} onChange={(e) => setCancel({ ...cancel, enviarCorreo: e.target.checked })}>Avisar al cliente por correo</Casilla>}
+              </GrupoCampos>
               <Mensaje estado={eCancel} />
               <div className="rsv-pie-acciones">
-                <Boton variante="peligro" disabled={eCancel.enviando} onClick={() => { if (window.confirm('¿Cancelar esta reserva? La hora queda libre.')) accionCancel({ accion: 'cancelar', ...cancel }, 'Reserva cancelada.') }}>Cancelar reserva</Boton>
+                <Boton variante="peligro" disabled={eCancel.enviando} onClick={async () => { if (await confirmar('¿Cancelar esta reserva? La hora queda libre.', { boton: 'Cancelar reserva', cancelar: 'Volver', peligro: true })) accionCancel({ accion: 'cancelar', ...cancel }, 'Reserva cancelada.') }}>Cancelar reserva</Boton>
               </div>
             </Tarjeta>
           )}

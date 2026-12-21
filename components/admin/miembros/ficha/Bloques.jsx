@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useMemo, useState } from 'react'
-import { Tarjeta, Boton, Datos as ListaDatos, Aviso } from '../../ui'
+import { Tarjeta, Boton, Datos as ListaDatos, Aviso, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar } from '../../ui'
 import CondicionesPlan, { formularioDeCondiciones, formularioDePlan } from '../../CondicionesPlan'
 import { enlaceWhatsApp } from '../../../../lib/admin/vista'
 import { propuestaBaja, consecuenciasBaja, periodoNumero, textoPeriodo } from '../../../../lib/suscripciones/reglas'
@@ -41,28 +41,28 @@ export function Datos({ sus }) {
         ]} />
       ) : (
         <>
-          <div className="adm-form">
-            <label>Nombre<input value={f.nombre} onChange={(e) => poner('nombre', e.target.value)} /></label>
-            <label>Apellidos<input value={f.apellidos} onChange={(e) => poner('apellidos', e.target.value)} /></label>
-            <label>Correo<input type="email" value={f.email} onChange={(e) => poner('email', e.target.value)} /></label>
-            <label>WhatsApp<input value={f.telefono} onChange={(e) => poner('telefono', e.target.value)} /></label>
-            <label className="adm-ancho">Cómo paga cada mes
+          <GrupoCampos>
+            <CampoForm etiqueta="Nombre"><input value={f.nombre} onChange={(e) => poner('nombre', e.target.value)} /></CampoForm>
+            <CampoForm etiqueta="Apellidos"><input value={f.apellidos} onChange={(e) => poner('apellidos', e.target.value)} /></CampoForm>
+            <CampoForm etiqueta="Correo"><input type="email" value={f.email} onChange={(e) => poner('email', e.target.value)} /></CampoForm>
+            <CampoForm etiqueta="WhatsApp"><input value={f.telefono} onChange={(e) => poner('telefono', e.target.value)} /></CampoForm>
+            <CampoForm ancho etiqueta="Cómo paga cada mes">
               <select value={f.metodoHabitual} onChange={(e) => poner('metodoHabitual', e.target.value)}>
                 <option value="">Sin indicar</option>
                 {METODOS_CUOTA.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
               </select>
-            </label>
-            {f.metodoHabitual === 'stripe' && <label className="adm-ancho">Suscripción en Stripe (sub_…)<input value={f.cobroExternoRef} onChange={(e) => poner('cobroExternoRef', e.target.value)} /></label>}
-            <label className="adm-ancho">Enlace al contrato firmado aparte<input value={f.contratoUrl} onChange={(e) => poner('contratoUrl', e.target.value)} placeholder="https://…" /></label>
-            <label className="adm-check adm-ancho"><input type="checkbox" checked={f.quiereFactura} onChange={(e) => poner('quiereFactura', e.target.checked)} /> Quiere factura con sus datos (si no, se le hace la simplificada)</label>
+            </CampoForm>
+            {f.metodoHabitual === 'stripe' && <CampoForm ancho etiqueta="Suscripción en Stripe (sub_…)"><input value={f.cobroExternoRef} onChange={(e) => poner('cobroExternoRef', e.target.value)} /></CampoForm>}
+            <CampoForm ancho etiqueta="Enlace al contrato firmado aparte"><input value={f.contratoUrl} onChange={(e) => poner('contratoUrl', e.target.value)} placeholder="https://…" /></CampoForm>
+            <Casilla ancho checked={f.quiereFactura} onChange={(e) => poner('quiereFactura', e.target.checked)}>Quiere factura con sus datos (si no, se le hace la simplificada)</Casilla>
             {f.quiereFactura && (
               <>
-                <label className="adm-ancho">Nombre o razón social<input value={f.factura.nombre} onChange={(e) => poner('factura', { ...f.factura, nombre: e.target.value })} /></label>
-                <label>NIF o CIF<input value={f.factura.nif} onChange={(e) => poner('factura', { ...f.factura, nif: e.target.value })} /></label>
-                <label>Dirección<input value={f.factura.direccion} onChange={(e) => poner('factura', { ...f.factura, direccion: e.target.value })} /></label>
+                <CampoForm ancho etiqueta="Nombre o razón social"><input value={f.factura.nombre} onChange={(e) => poner('factura', { ...f.factura, nombre: e.target.value })} /></CampoForm>
+                <CampoForm etiqueta="NIF o CIF"><input value={f.factura.nif} onChange={(e) => poner('factura', { ...f.factura, nif: e.target.value })} /></CampoForm>
+                <CampoForm etiqueta="Dirección"><input value={f.factura.direccion} onChange={(e) => poner('factura', { ...f.factura, direccion: e.target.value })} /></CampoForm>
               </>
             )}
-          </div>
+          </GrupoCampos>
           <div className="mb-botones">
             <Boton disabled={estado.enviando} onClick={async () => { const r = await ejecutar(`/api/admin/suscripciones/${sus.id}`, { accion: 'editar', ...f }); if (r) setEditando(false) }}>Guardar</Boton>
             <Boton variante="texto" onClick={() => setEditando(false)}>Cancelar</Boton>
@@ -83,9 +83,9 @@ export function Condiciones({ sus, condiciones, periodoActual, estado: estadoSus
   // Por defecto, desde el periodo siguiente (el actual ya está en marcha)
   const [desde, setDesde] = useState(() => String((opciones[1] || opciones[0] || periodoActual).numero))
   const [estado, ejecutar] = useAccion()
-  const elegirPlan = (v) => {
+  const elegirPlan = async (v) => {
     const tocado = JSON.stringify(form) !== JSON.stringify(formularioDeCondiciones(sus))
-    if (tocado && !window.confirm(`¿Poner las condiciones del plan ${PLANES[v].nombre}? Se pierden los cambios que has escrito.`)) return
+    if (tocado && !(await confirmar(`¿Poner las condiciones del plan ${PLANES[v].nombre}? Se pierden los cambios que has escrito.`, { boton: 'Poner las del plan' }))) return
     setPlan(v)
     // Del plan nuevo se toma lo suyo (cuota, horas, sesiones, horario); lo del contrato se queda
     setForm(v === sus.plan ? formularioDeCondiciones(sus) : {
@@ -99,18 +99,18 @@ export function Condiciones({ sus, condiciones, periodoActual, estado: estadoSus
       {sus.mesPrueba && <p className="mb-pequeno ui-t3">Primer mes de prueba.</p>}
       {estadoSus !== 'finalizada' && (
         <Desplegable titulo="Cambiar condiciones">
-          <div className="adm-form">
-            <label>Plan
+          <GrupoCampos>
+            <CampoForm etiqueta="Plan">
               <select value={plan} onChange={(e) => elegirPlan(e.target.value)}>
                 {Object.entries(PLANES).map(([id, p]) => <option key={id} value={id}>{p.nombre}</option>)}
               </select>
-            </label>
-            <label>A partir del periodo
+            </CampoForm>
+            <CampoForm etiqueta="A partir del periodo">
               <select value={desde} onChange={(e) => setDesde(e.target.value)}>
                 {opciones.map((p) => <option key={p.numero} value={p.numero}>{p.numero}. {textoPeriodo(p)}{p.numero === periodoActual.numero ? ' (el actual)' : ''}</option>)}
               </select>
-            </label>
-          </div>
+            </CampoForm>
+          </GrupoCampos>
           <CondicionesPlan valor={form} onCambio={setForm} />
           <p className="mb-pequeno ui-t3">La cuota y las horas cambian desde ese periodo (los de antes se quedan como estaban y las cuotas ya pagadas no se tocan). El horario, las duraciones, el máximo de sesiones y la antelación valen ya para las sesiones que se reserven a partir de ahora.</p>
           <div className="mb-botones">
@@ -166,7 +166,7 @@ export function Baja({ sus, sesiones, hoy, estado: estadoSus, puedeBorrarse }) {
         <div className="mb-botones">
           {sus.cobroExterno && <Boton tam="peq" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'cobro_externo_cancelado' })}>Ya está cancelado</Boton>}
           {estadoSus !== 'finalizada' && (
-            <Boton variante="secundario" tam="peq" disabled={estado.enviando} onClick={() => { if (window.confirm('¿Deshacer la baja? Sigue con la suscripción como antes.')) ejecutar(url, { accion: 'deshacer_baja' }) }}>Deshacer la baja</Boton>
+            <Boton variante="secundario" tam="peq" disabled={estado.enviando} onClick={async () => { if (await confirmar('¿Deshacer la baja? Sigue con la suscripción como antes.', { boton: 'Deshacer la baja' })) ejecutar(url, { accion: 'deshacer_baja' }) }}>Deshacer la baja</Boton>
           )}
         </div>
         <Mensaje estado={estado} />
@@ -177,16 +177,16 @@ export function Baja({ sus, sesiones, hoy, estado: estadoSus, puedeBorrarse }) {
   return (
     <Tarjeta titulo="Baja" className="mb-bloque">
       <Desplegable titulo="Ha avisado de que lo deja">
-        <div className="adm-form">
-          <label>Avisó el<input type="date" max={hoy} value={avisoEn} onChange={(e) => { setAvisoEn(e.target.value); setUltimoDia(null) }} /></label>
-          <label>Último día<input type="date" min={sus.fechaInicio} value={dia} onChange={(e) => setUltimoDia(e.target.value)} /></label>
-          <p className="adm-ancho adm-nota">
+        <GrupoCampos>
+          <CampoForm etiqueta="Avisó el"><input type="date" max={hoy} value={avisoEn} onChange={(e) => { setAvisoEn(e.target.value); setUltimoDia(null) }} /></CampoForm>
+          <CampoForm etiqueta="Último día"><input type="date" min={sus.fechaInicio} value={dia} onChange={(e) => setUltimoDia(e.target.value)} /></CampoForm>
+          <NotaForm ancho>
             {propuesta.motivo === 'prueba' ? 'Está en el mes de prueba: puede irse al final de este periodo.' : `Según el contrato, su último día es el ${fecha(propuesta.ultimoDia)} (periodo ${propuesta.ultimoPeriodo}).`}
             {ultimoDia && ultimoDia !== propuesta.ultimoDia && <> <button type="button" className="mb-enlace mb-enlace--boton" onClick={() => setUltimoDia(null)}>Volver a esa fecha</button></>}
-          </p>
-          <label className="adm-ancho">Motivo (opcional)<input value={motivo} onChange={(e) => setMotivo(e.target.value)} /></label>
-          <label className="adm-check adm-ancho"><input type="checkbox" checked={cancelarSesiones} onChange={(e) => setCancelarSesiones(e.target.checked)} /> Cancelar las sesiones que tenga después de ese día</label>
-        </div>
+          </NotaForm>
+          <CampoForm ancho etiqueta="Motivo (opcional)"><input value={motivo} onChange={(e) => setMotivo(e.target.value)} /></CampoForm>
+          <Casilla ancho checked={cancelarSesiones} onChange={(e) => setCancelarSesiones(e.target.checked)}>Cancelar las sesiones que tenga después de ese día</Casilla>
+        </GrupoCampos>
         {consecuencias && (
           <Aviso tono="info" titulo="Qué pasa:">
             {consecuencias.textos.map((t) => <span key={t} className="mb-linea">· {t}</span>)}
@@ -195,14 +195,14 @@ export function Baja({ sus, sesiones, hoy, estado: estadoSus, puedeBorrarse }) {
         {sus.cobroExterno && (
           <Aviso tono="aviso" titulo={`Paga con cobro automático (${sus.cobroExterno === 'stripe' ? 'Stripe' : 'pasarela'}).`}>
             Cancela también allí la suscripción{sus.cobroExternoRef ? ` ${sus.cobroExternoRef}` : ''} para que no le cobren más.
-            <label className="adm-check mb-linea"><input type="checkbox" checked={stripeCancelado} onChange={(e) => setStripeCancelado(e.target.checked)} /> Ya lo he cancelado</label>
+            <Casilla className="mb-linea" checked={stripeCancelado} onChange={(e) => setStripeCancelado(e.target.checked)}>Ya lo he cancelado</Casilla>
           </Aviso>
         )}
         <div className="mb-botones">
-          <Boton disabled={estado.enviando || !dia} onClick={() => {
+          <Boton disabled={estado.enviando || !dia} onClick={async () => {
             const despues = sesiones.filter((x) => ['confirmada', 'pendiente', 'conflicto'].includes(x.estado) && x.fecha > dia).length
             const efecto = despues ? (cancelarSesiones ? ` Se cancelarán ${despues === 1 ? 'su sesión' : `sus ${despues} sesiones`} de después de ese día.` : ` Tiene ${despues === 1 ? 'una sesión' : `${despues} sesiones`} después de ese día.`) : ''
-            if (window.confirm(`¿Apuntar la baja con último día el ${fecha(dia)}?${efecto} Las cuotas pendientes de después se quitan.`)) {
+            if (await confirmar(`¿Apuntar la baja con último día el ${fecha(dia)}?${efecto} Las cuotas pendientes de después se quitan.`, { boton: 'Apuntar la baja' })) {
               ejecutar(url, { accion: 'baja', avisoEn, ultimoDia: dia, motivo, cancelarSesiones, cobroExternoCancelado: stripeCancelado })
             }
           }}>Apuntar la baja</Boton>
@@ -212,7 +212,7 @@ export function Baja({ sus, sesiones, hoy, estado: estadoSus, puedeBorrarse }) {
         <Desplegable titulo="Borrar (solo si el alta fue un error)">
           <p className="mb-pequeno ui-t3">No tiene sesiones ni cuotas cobradas. Se borra del todo, sin dejar rastro.</p>
           <div className="mb-botones">
-            <Boton variante="peligro" tam="peq" disabled={estado.enviando} onClick={() => { if (window.confirm('¿Borrar esta suscripción del todo?')) ejecutar(url, { accion: 'borrar' }, { despues: () => router.push('/admin/miembros?ok=borrada') }) }}>Borrar suscripción</Boton>
+            <Boton variante="peligro" tam="peq" disabled={estado.enviando} onClick={async () => { if (await confirmar('¿Borrar esta suscripción del todo?', { boton: 'Borrar suscripción', peligro: true })) ejecutar(url, { accion: 'borrar' }, { despues: () => router.push('/admin/miembros?ok=borrada') }) }}>Borrar suscripción</Boton>
           </div>
         </Desplegable>
       )}
@@ -283,7 +283,7 @@ export function AreaMiembros({ sus, acceso, estado: estadoSus }) {
             tam="peq"
             icono="salir"
             disabled={estado.enviando}
-            onClick={() => { if (window.confirm('¿Cerrar su sesión en el área de miembros? Tendrá que pedir otro enlace para entrar.')) ejecutar(`/api/admin/suscripciones/${sus.id}`, { accion: 'cerrar_sesiones' }) }}
+            onClick={async () => { if (await confirmar('¿Cerrar su sesión en el área de miembros? Tendrá que pedir otro enlace para entrar.', { boton: 'Cerrar su sesión' })) ejecutar(`/api/admin/suscripciones/${sus.id}`, { accion: 'cerrar_sesiones' }) }}
           >
             Cerrar su sesión en el área
           </Boton>
