@@ -1,8 +1,8 @@
 // La bienvenida del área (/miembros mientras no está «dentro»), como la de la app de las alumnas:
 // «Te damos la bienvenida, Nombre», la foto del estudio con lo importante de su plan y la caja «Tus primeros
-// pasos» con lo que lleva hecho y el botón para seguir. MAQUETA: por ahora solo en la muestra.
-// pp: { pasos: [{ clave, titulo, detalle, minutos, hecho }], siguienteClave, boton }
-// (pasosMuestra() de components/miembros/muestra.js).
+// pasos» con lo que lleva hecho y el botón para seguir.
+// pp: { pasos: [{ clave, titulo, detalle, minutos, hecho }], siguienteClave, boton }: de
+// leerPrimerosPasos() (lib/miembros/primeros-pasos.js) o, en la muestra, de pasosMuestra().
 import Link from 'next/link'
 import MarcoPasos from './MarcoPasos'
 import { useRutas } from '../Marco'

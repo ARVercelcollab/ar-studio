@@ -1,8 +1,8 @@
-// MAQUETA de las páginas de los primeros pasos (como las de la app de las alumnas): 1 sus datos
-// para el contrato, 2 firmar el contrato, 3 la fianza (Bizum o transferencia) y «¡Listo!».
-// Por ahora solo en /miembros/muestra-local. api: datos(), firmar() y fianza(), que devuelven
-// { siguiente } (adónde ir) o, para Bizum, { pago } (al TPV). La muestra pone unas de mentira que
-// no guardan ni cobran nada; las de verdad se programan cuando Carlos dé el visto bueno.
+// Las páginas de los primeros pasos (como las de la app de las alumnas): 1 sus datos para el
+// contrato, 2 firmar el contrato, 3 la fianza (Bizum o transferencia) y «¡Listo!».
+// api: datos(), firmar() y fianza(), que devuelven { siguiente } (adónde ir) o, para Bizum,
+// { pago } (al TPV). Las páginas de /miembros/primeros-pasos pasan API_PASOS (./api.js); la
+// muestra, unas de mentira que no guardan ni cobran nada.
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'

@@ -1,7 +1,6 @@
-// MAQUETA del «Hazte miembro» nuevo (por ahora solo en /miembros/muestra-local): tres pasos, Tu
-// plan · Pago · Tu área. Aquí solo elige el plan, deja nombre, correo y WhatsApp y paga el primer
-// mes; sus datos para el contrato, la firma y la fianza los hace después, dentro de su área.
-// Cuando se programe el recorrido, /planmensual/alta pasará a usar esto con la API de verdad.
+// «Hazte miembro» (/planmensual/alta) en tres pasos: Tu plan · Pago · Tu área. Aquí solo elige
+// el plan, deja nombre, correo y WhatsApp y paga el primer mes; sus datos para el contrato, la
+// firma y la fianza los hace después, dentro de su área (al volver del banco entra sola).
 // api.alta(datos) → { pago } (al TPV) o { siguiente } (la muestra: a la vuelta del banco)
 import { useState } from 'react'
 import Link from 'next/link'

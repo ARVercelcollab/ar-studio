@@ -1,7 +1,7 @@
 // SOLO EN ESTE ORDENADOR: el área de miembros con datos inventados, para revisar el diseño
 // sin servidor ni sesión: /miembros/muestra-local?caso=<caso> (la lista, en CASOS de
 // components/miembros/muestra.js; &limpia=1 quita la barra de los casos, para las capturas).
-// Incluye la MAQUETA del recorrido nuevo (Hazte miembro en 3 pasos, la bienvenida, los primeros
+// Incluye el recorrido de alta (Hazte miembro en 3 pasos, la bienvenida, los primeros
 // pasos y la fianza por Bizum o transferencia): sus botones van de un caso a otro con una API
 // de mentira, sin guardar ni cobrar nada. En producción y en Vercel no existe (404).
 // El menú del área (Inicio, Reservar, Pagos) lleva a los casos de la muestra, no a las páginas de verdad.

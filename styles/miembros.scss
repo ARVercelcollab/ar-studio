@@ -1537,6 +1537,18 @@
     margin: 20px 0 26px;
   }
 
+  // «Entrar en mi área» (le manda el enlace de entrada por correo)
+  .mb-contrato__area {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    margin: 16px 0 26px;
+
+    .ed-nota {
+      margin: 0;
+    }
+  }
+
   .mb-papel {
     position: relative;
   }

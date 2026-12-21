@@ -153,7 +153,7 @@ const CONDICIONES = [
 ]
 const fechaCortita = (f) => `${Number(f.slice(8))} ${MES[Number(f.slice(5, 7)) - 1]}`
 
-// ---------- Primeros pasos (el recorrido nuevo, solo en la maqueta) ----------
+// ---------- Primeros pasos y «Hazte miembro» (datos inventados) ----------
 
 // Los cuatro pasos de la caja «Tus primeros pasos», con «hechos» ya hechos (0 a 3)
 export function pasosMuestra(hechos, hoy) {

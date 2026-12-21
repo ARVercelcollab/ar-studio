@@ -17,7 +17,7 @@ export const RUTAS = {
   inicio: '/miembros',
   reservar: '/miembros/reservar',
   pagos: '/miembros/pagos',
-  // Primeros pasos (el recorrido nuevo: por ahora solo en la muestra)
+  // Primeros pasos (mientras no está «dentro»: lib/miembros/primeros-pasos.js)
   bienvenida: '/miembros',
   datos: '/miembros/primeros-pasos/datos',
   contrato: '/miembros/primeros-pasos/contrato',

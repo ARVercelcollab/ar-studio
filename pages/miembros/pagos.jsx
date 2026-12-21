@@ -2,6 +2,7 @@
 // Mismos datos y misma sesión que /miembros (datosArea): sin sesión o sin plan, vuelve a /miembros.
 import Head from 'next/head'
 import PaginaPagos from '../../components/miembros/Pagos'
+import { API_PASOS } from '../../components/miembros/primeros-pasos/api'
 
 export default function Pagos({ area }) {
   return (
@@ -10,7 +11,7 @@ export default function Pagos({ area }) {
         <title>Pagos | Área de miembros | AR Studio</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <PaginaPagos {...area} />
+      <PaginaPagos {...area} api={API_PASOS} />
     </>
   )
 }
