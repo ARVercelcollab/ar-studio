@@ -1,4 +1,5 @@
-// Ajustes › Claude y Grok: claves para que un asistente use el panel por ti (conector de /api/mcp).
+// Ajustes › Asistentes de IA: claves para que un asistente (Claude, Grok u otra IA con MCP) use el
+// panel por ti (conector de /api/mcp).
 // Cada persona crea y quita las suyas (quien puede dar acceso ve y puede quitar las de todos). La
 // clave se ve una sola vez, al crearla. Debajo, lo último que han apuntado los asistentes.
 import { useRouter } from 'next/router'
@@ -53,7 +54,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
   }
 
   return (
-    <Panel titulo="Claude y Grok" sub="Claves para que un asistente vea y apunte cosas en el panel por ti." clase="adm-ajustes">
+    <Panel titulo="Asistentes de IA" sub="Conecta Claude, Grok u otra IA al panel. Cada asistente con su clave." clase="adm-ajustes">
       <SubmenuAjustes />
       <div className="adm-ajustes__pila">
         {mensaje && <Aviso tono="bien" icono="ok">{mensaje}</Aviso>}
@@ -85,6 +86,7 @@ export default function Agentes({ compartida, gestor, conector, claves, acciones
                 <ol className="adm-ajustes__texto adm-agentes__lista">
                   <li><b>Claude</b> (web u ordenador; luego también sale en el móvil): Ajustes → Conectores → Añadir conector personalizado. Dirección: <code>{conector}</code>. Para entrar, elige clave (API key) y pega esta.</li>
                   <li><b>Grok</b>: en sus conectores, añade un servidor MCP propio con la dirección <code>{conector}</code> y, en la cabecera <code>Authorization</code>, <code>Bearer</code> seguido de esta clave.</li>
+                  <li><b>Otra IA</b> (ChatGPT, Gemini…): si admite conectores MCP, la misma dirección y esta clave.</li>
                   <li>Pídele «¿Cómo va el mes?» para comprobar que funciona.</li>
                 </ol>
               </div>

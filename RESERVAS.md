@@ -17,7 +17,7 @@ web. Calendly está apagado; su historial se importó al panel (ver *Importar de
 | Correos | Resend (`reservas@studioar.es`) | Confirmación al cliente con el `.ics`, aviso al estudio, recordatorio el día antes, avisos de pagos raros |
 | Facturas | PDF por correo | **Todo lo cobrado lleva factura.** Al confirmarse el pago se emite sola y se le envía en PDF con copia al estudio: **completa** (serie AR-W) si ha dado nombre, NIF y dirección, y **simplificada** (serie AR-S, sin datos del cliente) si no. Si después pide la completa (desde la página de su reserva o el estudio desde el panel), se hace una AR-W que dice a qué simplificada sustituye; la simplificada queda marcada, no se borra. Cada serie tiene su numeración correlativa por año. Desde el panel se emite, se descarga o se reenvía («Reenviar» manda la que hay: para cambiar la simplificada por la completa hay que pedirlo con los datos). Si una factura no se puede emitir o enviar (p. ej. falla el correo), queda apuntado, el estudio recibe un aviso y sale en el Inicio («cobros sin factura») |
 | Google Calendar | `/admin/ajustes/google` | Cada reserva confirmada (web, panel y sesiones de los planes) y cada bloqueo entran **al momento** en el calendario de Google del estudio, con todos los datos del cliente (nombre, WhatsApp, correo, qué va a hacer, fondos, equipo, comentarios, horas, importe, si está pagada, factura y enlace a su ficha). Si se mueve o se cancela, se actualiza o se quita solo. Ver «Google Calendar» más abajo |
-| Claude y Grok | `/api/mcp` | Conector (MCP) para que un asistente vea las cuentas, la agenda y lo pendiente, y apunte gastos, ingresos, bloqueos y cuotas pagadas por quien lo usa. Las claves se crean en Ajustes → Claude y Grok. Ver «Claude y Grok» más abajo |
+| Asistentes de IA | `/api/mcp` | Conector (MCP) para que un asistente vea las cuentas, la agenda y lo pendiente, y apunte gastos, ingresos, bloqueos y cuotas pagadas por quien lo usa. Las claves se crean en Ajustes → Asistentes de IA. Ver «Asistentes de IA» más abajo |
 | Calendario para suscribirse | `/api/admin/calendario?clave=…` | Alternativa sin conectar la cuenta (Google solo lo refresca cada varias horas) |
 | Alta de miembros | `/planmensual/alta` | La persona elige plan, paga el primer mes con tarjeta y después firma su contrato en la web (`/contrato/[enlace privado]`); las cuotas siguientes se cobran solas cada mes en esa tarjeta (si falla, le llega un enlace: `/cuota/[enlace privado]`). Ver «Alta de miembros por la web» más abajo |
 
@@ -255,12 +255,12 @@ antes de comprobar la contraseña: 8 cada 15 minutos por conexión, 5 por correo
 correo en total; enlaces de recuperar: 10 por hora por conexión, 3 por correo y conexión y 10 por
 correo. Las páginas del panel van sin el píxel de Meta.
 
-### Claude y Grok (conector para asistentes)
+### Asistentes de IA (conector MCP)
 
 Un asistente (Claude, Grok u otro que hable MCP) puede usar el panel por quien le da una clave:
 «¿Cómo va el mes?», «apunta Aquaservice 32 € con tarjeta», «bloquea el sábado por la mañana»…
 
-1. **Ajustes → Claude y Grok → Crear clave** (hay que haber entrado con correo y contraseña). La
+1. **Ajustes → Asistentes de IA → Crear clave** (hay que haber entrado con correo y contraseña). La
    clave se ve **una sola vez**: cópiala y pégala en el asistente. Cada persona tiene las suyas
    (hasta 5); quien puede dar acceso ve y puede quitar las de todos.
 2. **En Claude:** Ajustes → Conectores → Añadir conector personalizado, con la dirección
@@ -282,7 +282,7 @@ formularios del panel:
 - **No puede:** cobrar ni devolver dinero, mover ni cancelar reservas, cambiar precios, borrar lo
   que no ha apuntado él ni dar accesos. Como mucho 60 cambios por clave y hora.
 
-Lo que hace cada clave queda en **Ajustes → Claude y Grok → Lo que han apuntado** (tabla
+Lo que hace cada clave queda en **Ajustes → Asistentes de IA → Lo que han apuntado** (tabla
 `acciones_agente`). Por dentro (migración 21): de cada clave solo se guarda su resumen (sha256) y
 sus 4 últimos caracteres; la ruta solo acepta la clave en la cabecera (no la cookie del panel), y
 contesta por JSON sin sesiones (`lib/agentes/mcp.js`). Lo que entra en Google Calendar se sincroniza
