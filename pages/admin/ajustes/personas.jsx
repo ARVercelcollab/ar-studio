@@ -5,7 +5,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
-import { Tarjeta, Boton, Aviso, Etiqueta, Vacio } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Aviso, Etiqueta, Vacio, confirmar as preguntar } from '../../../components/admin/ui'
 import { redirigirSiNoAdmin, personaDeLaPeticion } from '../../../lib/admin/auth'
 import { listarPersonas } from '../../../lib/admin/cuentas'
 import { pedirJson } from '../../../lib/reservas/navegador'
@@ -26,7 +26,7 @@ export default function Personas({ permiso, yo, compartida, personas }) {
   const [permisoAlVolver, setPermisoAlVolver] = useState({})
 
   async function accion(datos, { confirmar = null, limpiar = false } = {}) {
-    if (confirmar && !window.confirm(confirmar)) return
+    if (confirmar && !(await preguntar(confirmar, { boton: 'Sí, seguir', peligro: true }))) return
     setError(null)
     setMensaje(null)
     setEnviando(true)
