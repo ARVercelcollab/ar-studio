@@ -224,7 +224,7 @@ export function Baja({ sus, sesiones, hoy, estado: estadoSus, puedeBorrarse }) {
 // ---------- Historial ----------
 
 // Quién lo hizo, solo cuando no ha sido el estudio desde el panel
-const AUTORES = { cliente: 'El miembro', miembro: 'El miembro' }
+const AUTORES = { cliente: 'El miembro', miembro: 'El miembro', agente: 'Un agente IA' }
 
 export function Historial({ eventos }) {
   const [todo, setTodo] = useState(false)
