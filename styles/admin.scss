@@ -16,6 +16,7 @@
 @use './admin/anadir';
 @use './admin/entrada';
 @use './admin/marco';
+@use './admin/revisar';
 
 .adm {
   // Letra, colores y fondo: los pone styles/admin/_ui.scss (Geist, var(--fondo)…; la entrada, Inter)

@@ -36,8 +36,19 @@ export async function contadoresDelMenu({ ahora = new Date() } = {}) {
   return { reservasHoy: reservas.length, miembros: subs.tareas.length, finanzas: revisar.finanzas, porRevisar: revisar.porRevisar }
 }
 
+// El menú los pide en cada pantalla: se guardan unos segundos para no repetir todas las
+// consultas del Inicio en cada clic (cada instancia del servidor tiene su copia)
+const CACHE_MS = 15000
+let cache = null
+async function contadoresConCache() {
+  if (cache && Date.now() - cache.en < CACHE_MS) return cache.valor
+  const valor = await contadoresDelMenu()
+  cache = { en: Date.now(), valor }
+  return valor
+}
+
 export default rutaAdmin(async (req, res) => {
   const p = await personaDeLaPeticion(req)
   const persona = p ? { nombre: p.nombre, email: p.email, iniciales: p.iniciales, puedeDarAcceso: p.puedeDarAcceso, compartida: p.compartida } : null
-  res.status(200).json({ ...(await contadoresDelMenu()), persona })
+  res.status(200).json({ ...(await contadoresConCache()), persona })
 }, { metodos: ['GET'], calendario: false })

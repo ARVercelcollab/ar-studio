@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { useEuros } from '../graficas'
-import { Tarjeta, Vacio, Icono } from '../ui'
+import { Tarjeta, Vacio, Icono, EnlaceFlecha } from '../ui'
 
 const VISIBLES = 5
 
@@ -28,7 +28,7 @@ export default function PorRevisar({ porCobrar, porResolver, avisos = [] }) {
   const visibles = todas ? filas : filas.slice(0, VISIBLES)
 
   return (
-    <Tarjeta titulo="Por revisar" acciones={n > 0 ? <span className="ui-contador" aria-label={`${n} ${n === 1 ? 'cosa' : 'cosas'}`}>{n}</span> : null} className="ini-revisar">
+    <Tarjeta titulo="Por revisar" acciones={n > 0 ? <><span className="ui-contador" aria-label={`${n} ${n === 1 ? 'cosa' : 'cosas'}`}>{n}</span><EnlaceFlecha href="/admin/por-revisar">Ver todo</EnlaceFlecha></> : null} className="ini-revisar">
       {n === 0 ? (
         <Vacio compacto icono="ok" tono="bien" texto="Nada por revisar. Todo en orden." />
       ) : (
@@ -54,7 +54,7 @@ export default function PorRevisar({ porCobrar, porResolver, avisos = [] }) {
           </ul>
           {n > VISIBLES && (
             <button type="button" className="ui-boton ui-boton--texto ui-boton--peq ini-revisar__mas" onClick={() => setTodas(!todas)} aria-expanded={todas}>
-              {todas ? 'Ver menos' : `Ver todo (${n})`}
+              {todas ? 'Ver menos' : `Ver las ${n} aquí`}
             </button>
           )}
         </>
