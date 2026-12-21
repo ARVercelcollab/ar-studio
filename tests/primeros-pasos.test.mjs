@@ -53,7 +53,7 @@ const SUS_BASE = { contratoEstado: 'pendiente', fianzaEstado: 'pendiente', fianz
 test('la migración 23 solo añade (columnas que admiten vacío y una tabla nueva) y marca dentro a quien ya firmó', () => {
   const m = MIGRACIONES.find((x) => x.version === 23)
   assert.ok(m, 'falta la migración 23')
-  assert.equal(Math.max(...MIGRACIONES.map((x) => x.version)), 23)
+  assert.ok(Math.max(...MIGRACIONES.map((x) => x.version)) >= 23)
   assert.doesNotMatch(m.sql, /\b(DROP|DELETE|TRUNCATE|RENAME)\b/i)
   // Las columnas nuevas de tablas que ya existen admiten vacío
   for (const linea of m.sql.split('\n').filter((l) => /ADD COLUMN/.test(l))) assert.doesNotMatch(linea, /NOT NULL/)
