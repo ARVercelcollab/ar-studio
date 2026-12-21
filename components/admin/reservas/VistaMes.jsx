@@ -74,7 +74,11 @@ export default function VistaMes({ mes, semanas, hoy, anterior, siguiente, hrefH
   const dias = semanas.flat()
   const delMes = dias.filter((d) => d.enMes)
   const hoyEnMes = delMes.find((d) => d.fecha === hoy)
-  const [elegido, setElegido] = useState((hoyEnMes || delMes[0]).fecha)
+  // El día elegido es de este mes: al pasar a otro mes vuelve a hoy (o al día 1)
+  const inicial = (hoyEnMes || delMes[0]).fecha
+  const [eleccion, setEleccion] = useState({ mes, fecha: inicial })
+  const elegido = eleccion.mes === mes ? eleccion.fecha : inicial
+  const setElegido = (fecha) => setEleccion({ mes, fecha })
   const diaElegido = dias.find((d) => d.fecha === elegido) || delMes[0]
 
   const resumen = resumirTipos(delMes.flatMap((d) => d.eventos))

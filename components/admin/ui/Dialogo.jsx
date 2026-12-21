@@ -31,7 +31,12 @@ export default function Dialogo({ abierto, titulo, descripcion, pie, onCerrar, c
       aria-describedby={descripcion ? `${id}-texto` : undefined}
       onClose={() => { if (abierto) onCerrar?.() }}
       // Tocar fuera (el fondo oscuro) cierra, como Escape
-      onClick={(e) => { if (e.target === ref.current) onCerrar?.() }}
+      onClick={(e) => {
+        if (e.target !== ref.current) return
+        const r = ref.current.getBoundingClientRect()
+        const fuera = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+        if (fuera) onCerrar?.()
+      }}
     >
       <div className="ui-dialogo__cab">
         <div>

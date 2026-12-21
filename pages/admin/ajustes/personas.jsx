@@ -25,8 +25,8 @@ export default function Personas({ permiso, yo, compartida, personas }) {
   const [enviando, setEnviando] = useState(false)
   const [permisoAlVolver, setPermisoAlVolver] = useState({})
 
-  async function accion(datos, { confirmar = null, limpiar = false } = {}) {
-    if (confirmar && !(await preguntar(confirmar, { boton: 'Sí, seguir', peligro: true }))) return
+  async function accion(datos, { confirmar = null, boton = 'Sí, seguir', peligro = true, limpiar = false } = {}) {
+    if (confirmar && !(await preguntar(confirmar, { boton, peligro }))) return
     setError(null)
     setMensaje(null)
     setEnviando(true)
@@ -114,7 +114,7 @@ export default function Personas({ permiso, yo, compartida, personas }) {
                             {p.estado === 'activa' && (
                               <Boton
                                 variante="secundario" tam="peq" disabled={enviando}
-                                onClick={() => accion({ accion: 'cerrar_sesiones', id: p.id }, { confirmar: soyYo ? 'Se cerrará también esta sesión y tendrás que volver a entrar. ¿Seguro?' : `¿Cerrar las sesiones de ${p.nombre}? Tendrá que volver a entrar.` })}
+                                onClick={() => accion({ accion: 'cerrar_sesiones', id: p.id }, { confirmar: soyYo ? 'Se cerrará también esta sesión y tendrás que volver a entrar. ¿Seguro?' : `¿Cerrar las sesiones de ${p.nombre}? Tendrá que volver a entrar.`, boton: 'Cerrar sesiones' })}
                               >
                                 Cerrar sus sesiones
                               </Boton>
@@ -122,7 +122,7 @@ export default function Personas({ permiso, yo, compartida, personas }) {
                             {p.estado !== 'sin_acceso' && !soyYo && (
                               <Boton
                                 variante="secundario" tam="peq" disabled={enviando}
-                                onClick={() => accion({ accion: 'cambiar_permiso', id: p.id, puedeDarAcceso: !p.puedeDarAcceso }, { confirmar: p.puedeDarAcceso ? `¿Quitar a ${p.nombre} el permiso de dar acceso a otras personas?` : `¿Permitir a ${p.nombre} dar acceso a otras personas? Podrá darlo y quitarlo como tú.` })}
+                                onClick={() => accion({ accion: 'cambiar_permiso', id: p.id, puedeDarAcceso: !p.puedeDarAcceso }, { confirmar: p.puedeDarAcceso ? `¿Quitar a ${p.nombre} el permiso de dar acceso a otras personas?` : `¿Permitir a ${p.nombre} dar acceso a otras personas? Podrá darlo y quitarlo como tú.`, boton: p.puedeDarAcceso ? 'Quitar permiso' : 'Dar permiso', peligro: p.puedeDarAcceso })}
                               >
                                 {p.puedeDarAcceso ? 'Quitar permiso de dar acceso' : 'Permitir dar acceso'}
                               </Boton>
@@ -130,7 +130,7 @@ export default function Personas({ permiso, yo, compartida, personas }) {
                             {p.estado !== 'sin_acceso' && !soyYo && (
                               <Boton
                                 variante="peligro" tam="peq" disabled={enviando}
-                                onClick={() => accion({ accion: 'quitar', id: p.id }, { confirmar: `¿Quitar el acceso a ${p.nombre}? Saldrá del panel al momento.` })}
+                                onClick={() => accion({ accion: 'quitar', id: p.id }, { confirmar: `¿Quitar el acceso a ${p.nombre}? Saldrá del panel al momento.`, boton: 'Quitar acceso' })}
                               >
                                 Quitar acceso
                               </Boton>
