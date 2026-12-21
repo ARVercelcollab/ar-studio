@@ -205,7 +205,9 @@ export default function PaginaPagos(props) {
         </div>
       </header>
 
-      <div className="ed-pegadas ed-pegadas--3 mb-kpis">
+      {/* La tercera cifra solo si hay algo que hacer (fianza o firmar): firmado, el contrato ya sale
+          en «Facturas y contrato» y en «Tu contrato», y aquí sobraba */}
+      <div className={`ed-pegadas ${fianza || !firmado ? 'ed-pegadas--3' : 'ed-pegadas--2'} mb-kpis`}>
         <Kpi rot="Tu cuota" cifra={delPlan ? importe(delPlan) : '—'}>al mes · IVA incluido</Kpi>
         <Kpi rot={pagadoHasta ? 'Pagado hasta el' : cobroAutomatico ? 'Próximo cobro' : 'Próxima cuota'} cifra={cuandoProxima || pagadoHasta || '—'}>
           {cobroAutomatico ? 'Se cobra sola cada mes.' : 'Te avisamos por correo cuando toca pagar.'}
@@ -214,11 +216,11 @@ export default function PaginaPagos(props) {
           <Kpi rot="Fianza" cifra={fianzaImporte || '—'}>
             <a className="ed-enl-s" href="#fianza">Falta pagarla</a>
           </Kpi>
-        ) : (
-          <Kpi rot="Contrato" cifra={firmado ? 'Firmado' : contrato?.enlaceFirmar ? 'Sin firmar' : '—'}>
-            {firmado ? 'Lo tienes en «Facturas y contrato».' : contrato?.enlaceFirmar ? <a className="ed-enl-s" href={contrato.enlaceFirmar}>Firmar el contrato</a> : 'Lo tiene el estudio. Si lo necesitas, pídenoslo.'}
+        ) : !firmado ? (
+          <Kpi rot="Contrato" cifra={contrato?.enlaceFirmar ? 'Sin firmar' : '—'}>
+            {contrato?.enlaceFirmar ? <a className="ed-enl-s" href={contrato.enlaceFirmar}>Firmar el contrato</a> : 'Lo tiene el estudio. Si lo necesitas, pídenoslo.'}
           </Kpi>
-        )}
+        ) : null}
       </div>
 
       <div className="ed-rejilla ed-rejilla--21 mb-pagos">
