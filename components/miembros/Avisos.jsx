@@ -1,9 +1,12 @@
 // «Para ti»: los avisos del área (cuota sin pagar, contrato por firmar, cobro rechazado, tarjeta
 // que caduca…) como una lista de cosas por hacer, con la última cuota pagada ya tachada. La fianza
 // por transferir va aparte, en su caja beige con los datos para copiarlos.
-// Cada aviso: { tipo, titulo?, texto, enlace?, boton?, iban?, titular?, importeTexto?, concepto? }
+// Cada aviso: { tipo, titulo?, texto, tono?, enlace?, boton?, iban?, titular?, importeTexto?, concepto?,
+// bizum? } (bizum: se puede pagar con Bizum; el botón sale si la página pasa api.fianza)
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
+import { irAlTpv } from '../../lib/reservas/navegador'
 import { Icono } from './Iconos'
 import { useRutas } from './Marco'
 import { euros, fechaCorta } from './formato'
@@ -28,14 +31,33 @@ export function Copiar({ valor, etiqueta = 'Copiar' }) {
 }
 
 // Datos para transferir la fianza
-export function FianzaAviso({ aviso, id }) {
+// tono: 'mal' fuera de plazo · 'info' ya dice que la ha hecho (la estamos comprobando)
+export function FianzaAviso({ aviso, id, api = null }) {
+  const router = useRouter()
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState(null)
   const importe = aviso.importeCent ?? aviso.fianzaCent
   const importeTexto = aviso.importeTexto || (importe != null ? euros(importe) : null)
   const concepto = aviso.concepto || (aviso.codigo ? `Fianza ${aviso.codigo}` : 'Fianza')
+  const tono = aviso.tono || null
+  const conBizum = Boolean(aviso.bizum && api?.fianza)
+  const pagarBizum = async () => {
+    setError(null)
+    setEnviando(true)
+    try {
+      const r = await api.fianza({ accion: 'bizum', origen: 'area' })
+      if (r?.pago) return irAlTpv(r.pago)
+      if (r?.siguiente) return router.push(r.siguiente)
+      setEnviando(false)
+    } catch (e) {
+      setEnviando(false)
+      setError(e.message)
+    }
+  }
   return (
-    <section id={id} className="ed-fianza mb-fianza" aria-labelledby="mb-fianza-titulo">
+    <section id={id} className={`ed-fianza mb-fianza${tono ? ` mb-fianza--${tono}` : ''}`} aria-labelledby="mb-fianza-titulo">
       <h2 id="mb-fianza-titulo" className="ed-rot">{aviso.titulo || `Falta la fianza${importeTexto ? ` de ${importeTexto}` : ''}`}</h2>
-      {importeTexto && <p className="ed-cifra-xl" aria-hidden="true">{importeTexto}</p>}
+      {importeTexto && tono !== 'info' && <p className="ed-cifra-xl" aria-hidden="true">{importeTexto}</p>}
       <p className="mb-fianza__texto">
         {aviso.texto || 'Es el depósito de garantía del contrato. Se hace por transferencia y se devuelve al terminar si el estudio y el equipo quedan bien.'}
         {aviso.limite && <> Tienes hasta el <strong>{fechaCorta(aviso.limite)}</strong>.</>}
@@ -56,6 +78,12 @@ export function FianzaAviso({ aviso, id }) {
       ) : aviso.texto ? null : (
         <p className="mb-fianza__texto">Escríbenos y te pasamos el número de cuenta. Pon como concepto <strong>{concepto}</strong>.</p>
       )}
+      {conBizum && (
+        <button type="button" className="ed-btn ed-btn--p ed-btn--grande ed-btn--ancho mb-fianza__bizum" onClick={pagarBizum} disabled={enviando} aria-busy={enviando}>
+          {enviando ? 'Abriendo Bizum…' : `Pagar${importeTexto ? ` ${importeTexto}` : ''} con Bizum`}
+        </button>
+      )}
+      {error && <p className="ed-error" role="alert">{error}</p>}
     </section>
   )
 }
@@ -72,7 +100,7 @@ function Enlace({ href, children, principal }) {
 
 const urlFactura = (f) => f.url || `/api/miembros/factura/${encodeURIComponent(f.id)}`
 
-export default function ParaTi({ avisos = [], cuotas = [] }) {
+export default function ParaTi({ avisos = [], cuotas = [], api = null }) {
   const rutas = useRutas()
   const normales = avisos.filter((a) => a.tipo !== 'fianza')
   const fianzas = avisos.filter((a) => a.tipo === 'fianza')
@@ -121,7 +149,7 @@ export default function ParaTi({ avisos = [], cuotas = [] }) {
           </ul>
         </section>
       )}
-      {fianzas.map((a, i) => <FianzaAviso key={`fianza${i}`} aviso={a} id={!caja && i === 0 ? 'para-ti' : undefined} />)}
+      {fianzas.map((a, i) => <FianzaAviso key={`fianza${i}`} aviso={a} api={api} id={!caja && i === 0 ? 'para-ti' : undefined} />)}
     </>
   )
 }

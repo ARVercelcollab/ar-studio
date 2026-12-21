@@ -99,6 +99,26 @@ function Contrato({ contrato }) {
   )
 }
 
+// La caja «Tu contrato» de la columna derecha (como en la app de las alumnas): el estado y el botón
+function TuContrato({ contrato }) {
+  const firmado = contrato?.firmado || contrato?.estado === 'firmado'
+  const fecha = contrato?.firmadoEn ? fechaCorta(String(contrato.firmadoEn).slice(0, 10), true) : null
+  return (
+    <section className="ed-caja mb-caja mb-contrato" aria-labelledby="mb-tucontrato">
+      <div className="ed-caja__cab">
+        <h2 id="mb-tucontrato" className="ed-t2">Tu contrato</h2>
+        <span className={`ed-estado ${firmado ? 'ed-estado--bien' : contrato?.enlaceFirmar ? 'ed-estado--aviso' : 'ed-estado--neutro'}`}>{firmado ? 'Firmado' : contrato?.enlaceFirmar ? 'Sin firmar' : 'En el estudio'}</span>
+      </div>
+      <p className="ed-texto">{firmado ? (fecha ? `Firmado el ${fecha}.` : 'Firmado.') : contrato?.enlaceFirmar ? 'Falta firmarlo. Son dos minutos, desde el móvil.' : 'Lo tiene el estudio. Si lo necesitas, pídenoslo.'}</p>
+      {firmado ? (
+        <a className="ed-btn ed-btn--s ed-btn--ancho mb-contrato__boton" href={contrato.url || '/api/miembros/contrato'} target="_blank" rel="noopener noreferrer">Ver tu contrato</a>
+      ) : contrato?.enlaceFirmar ? (
+        <a className="ed-btn ed-btn--p ed-btn--ancho mb-contrato__boton" href={contrato.enlaceFirmar}>Firmar el contrato</a>
+      ) : null}
+    </section>
+  )
+}
+
 function Facturas({ cuotas, extras, contrato }) {
   const conFactura = cuotas.filter((c) => c.factura)
   return (
@@ -192,7 +212,7 @@ export default function PaginaPagos(props) {
         </Kpi>
         {fianza ? (
           <Kpi rot="Fianza" cifra={fianzaImporte || '—'}>
-            <a className="ed-enl-s" href="#fianza">Falta la transferencia</a>
+            <a className="ed-enl-s" href="#fianza">Falta pagarla</a>
           </Kpi>
         ) : (
           <Kpi rot="Contrato" cifra={firmado ? 'Firmado' : contrato?.enlaceFirmar ? 'Sin firmar' : '—'}>
@@ -207,7 +227,8 @@ export default function PaginaPagos(props) {
           <Facturas cuotas={cuotas} extras={facturasExtra} contrato={contrato} />
         </div>
         <div className="ed-pila">
-          {fianza && <FianzaAviso aviso={fianza} id="fianza" />}
+          {fianza && <FianzaAviso aviso={fianza} id="fianza" api={props.api || null} />}
+          <TuContrato contrato={contrato} />
           <Tarjeta tarjeta={tarjeta} cobroAutomatico={cobroAutomatico} aviso={avisoTarjeta} />
           <Escribenos nombre={miembro.nombre} plan={suscripcion.planNombre} />
         </div>

@@ -1,16 +1,30 @@
 // Marco del área de miembros (diseño Editorial, como lo que ven las alumnas de AR Academy, en
 // marrón): en el ordenador, el menú de la izquierda («Mi estudio» y «El estudio») con su nombre
-// abajo; en el móvil, la barra marrón de arriba (logo, avisos y su inicial) y las pestañas de abajo.
-// Las direcciones del menú salen de RutasMiembro (la página de muestra pone las suyas).
+// abajo; en el móvil, la barra marrón de arriba (el logo y su inicial, que abre el menú entero) y
+// las cuatro pestañas de abajo.
+// Las direcciones salen de RutasMiembro (la página de muestra pone las suyas).
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import LetrasPlataforma from '../LetrasPlataforma'
 import Logo from '../admin/ui/Logo'
 import { Icono } from './Iconos'
+import MenuMovil from './MenuMovil'
 import { pedirJson } from '../../lib/reservas/navegador'
+import { MARCAS_REDONDAS, MOVIL_SOLO_INICIAL } from './decisiones'
 import { WHATSAPP } from './formato'
 
-export const RUTAS = { inicio: '/miembros', reservar: '/miembros/reservar', pagos: '/miembros/pagos' }
+export const RUTAS = {
+  inicio: '/miembros',
+  reservar: '/miembros/reservar',
+  pagos: '/miembros/pagos',
+  // Primeros pasos (el recorrido nuevo: por ahora solo en la muestra)
+  bienvenida: '/miembros',
+  datos: '/miembros/primeros-pasos/datos',
+  contrato: '/miembros/primeros-pasos/contrato',
+  fianza: '/miembros/primeros-pasos/fianza',
+  listo: '/miembros/primeros-pasos/listo',
+  primera: '/miembros/reservar?primera=1',
+}
 export const RutasMiembro = createContext(RUTAS)
 export const useRutas = () => useContext(RutasMiembro)
 
@@ -20,10 +34,23 @@ const MENU = [
   ['pagos', 'Pagos', 'pagos'],
 ]
 
+// Cerrar la sesión y volver a la entrada
+function useSalir() {
+  const [saliendo, setSaliendo] = useState(false)
+  const salir = async () => {
+    setSaliendo(true)
+    try {
+      await pedirJson('/api/miembros/salir', { method: 'POST', body: {} })
+    } catch {}
+    window.location.href = '/miembros'
+  }
+  return [saliendo, salir]
+}
+
 // Su nombre (abajo del menú) o su inicial (arriba en el móvil): al tocarlo, «Salir»
 function MenuYo({ nombre, plan, movil = false }) {
   const ref = useRef(null)
-  const [saliendo, setSaliendo] = useState(false)
+  const [saliendo, salir] = useSalir()
   const inicial = (nombre || '').trim().charAt(0) || '·'
   useEffect(() => {
     const fuera = (e) => {
@@ -32,13 +59,6 @@ function MenuYo({ nombre, plan, movil = false }) {
     document.addEventListener('click', fuera)
     return () => document.removeEventListener('click', fuera)
   }, [])
-  const salir = async () => {
-    setSaliendo(true)
-    try {
-      await pedirJson('/api/miembros/salir', { method: 'POST', body: {} })
-    } catch {}
-    window.location.href = '/miembros'
-  }
   return (
     <details ref={ref} className={`mb-yo${movil ? ' mb-yo--movil' : ''}`}>
       <summary aria-label={movil ? `Tu cuenta${nombre ? ` (${nombre})` : ''}` : undefined}>
@@ -69,19 +89,52 @@ function MenuYo({ nombre, plan, movil = false }) {
   )
 }
 
-export default function Marco({ activo, nombre, plan, avisos = 0, children }) {
+// El menú entero del móvil: «Mi estudio», «El estudio» y «Tú» (su nombre y Salir)
+function MenuEntero({ activo, nombre, plan, avisos, enlace }) {
+  const [saliendo, salir] = useSalir()
+  return (
+    <>
+      <p className="mb-lat__grupo">Mi estudio</p>
+      {MENU.map(([id, texto, icono]) => (
+        <Link key={id} className={`mb-lat__item${activo === id ? ' is-on' : ''}`} {...enlace(id)}>
+          <Icono n={icono} />
+          <span>{texto}</span>
+          {id === 'pagos' && avisos > 0 && <span className="ed-n" aria-label={`${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}`}>{avisos}</span>}
+        </Link>
+      ))}
+      <p className="mb-lat__grupo">El estudio</p>
+      <a className="mb-lat__item" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+        <Icono n="whatsapp" />
+        <span>Escribir al estudio</span>
+      </a>
+      <p className="mb-lat__grupo">Tú</p>
+      <p className="mb-lat__item mb-mas__yo">
+        <Icono n="usuario" />
+        <span>{[nombre, plan].filter(Boolean).join(' · ') || 'Tu cuenta'}</span>
+      </p>
+      <button type="button" className="mb-lat__item" onClick={salir} disabled={saliendo}>
+        <Icono n="salir" />
+        <span>{saliendo ? 'Saliendo…' : 'Salir'}</span>
+      </button>
+    </>
+  )
+}
+
+// menuAbierto (solo la muestra): el menú del móvil ya abierto, para verlo
+export default function Marco({ activo, nombre, plan, avisos = 0, menuAbierto = false, children }) {
   const rutas = useRutas()
   const enlace = (id) => ({
     href: rutas[id],
     'aria-current': activo === id ? 'page' : undefined,
   })
+  const inicial = (nombre || '').trim().charAt(0) || '·'
   return (
-    <div className="ed mb">
+    <div className={`ed mb${MARCAS_REDONDAS ? ' mb-redondas' : ''}`}>
       <LetrasPlataforma />
       <div className="mb-app">
         <aside className="mb-lat">
           <Link className="mb-lat__logo" href="/" aria-label="AR Studio, ir a la web">
-            <Logo ancho={128} />
+            <Logo ancho={150} />
           </Link>
           <nav aria-label="Tu área de miembro">
             <p className="mb-lat__grupo">Mi estudio</p>
@@ -106,14 +159,22 @@ export default function Marco({ activo, nombre, plan, avisos = 0, children }) {
         <div className="mb-col">
           <header className="mb-mtop">
             <Link className="mb-mtop__logo" href="/" aria-label="AR Studio, ir a la web">
-              <Logo ancho={104} />
+              <Logo ancho={120} />
             </Link>
             <div className="mb-mtop__d">
-              <Link className="mb-mtop__ic" href={`${rutas.inicio}#para-ti`} aria-label={avisos > 0 ? `Avisos: ${avisos}` : 'Avisos'}>
-                <Icono n="campana" />
-                {avisos > 0 && <i aria-hidden="true" />}
-              </Link>
-              <MenuYo nombre={nombre} plan={plan} movil />
+              {MOVIL_SOLO_INICIAL ? (
+                <MenuMovil inicial={inicial} avisos={avisos} abierto={menuAbierto}>
+                  <MenuEntero activo={activo} nombre={nombre} plan={plan} avisos={avisos} enlace={enlace} />
+                </MenuMovil>
+              ) : (
+                <>
+                  <Link className="mb-mtop__ic" href={`${rutas.inicio}#para-ti`} aria-label={avisos > 0 ? `Avisos: ${avisos}` : 'Avisos'}>
+                    <Icono n="campana" />
+                    {avisos > 0 && <i aria-hidden="true" />}
+                  </Link>
+                  <MenuYo nombre={nombre} plan={plan} movil />
+                </>
+              )}
             </div>
           </header>
 

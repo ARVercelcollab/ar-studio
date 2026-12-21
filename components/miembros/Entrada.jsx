@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import LetrasPlataforma from '../LetrasPlataforma'
 import Logo from '../admin/ui/Logo'
+import { FOTOS_EN_COLOR } from './decisiones'
 import { pedirJson } from '../../lib/reservas/navegador'
 import { WHATSAPP } from './formato'
 
@@ -15,9 +16,9 @@ function Pantalla({ children }) {
   return (
     <div className="ed mb-entrar">
       <LetrasPlataforma />
-      <div className="mb-entrar__foto" style={{ backgroundImage: 'url(/media/portada/silla-de-director.jpg)' }}>
+      <div className={`mb-entrar__foto${FOTOS_EN_COLOR ? '' : ' mb-gris'}`} style={{ backgroundImage: 'url(/media/portada/silla-de-director.jpg)' }}>
         <Link className="mb-entrar__logo" href="/" aria-label="AR Studio, ir a la web">
-          <Logo ancho={150} />
+          <Logo ancho={260} />
         </Link>
         <p className="ed-t1 mb-entrar__lema">Un espacio pensado para lo que <b>no se improvisa.</b></p>
       </div>
@@ -83,7 +84,7 @@ export default function Entrada({ aviso = null, minutosEnlace = null }) {
           />
         </label>
         {estado.error && <p id="mb-entrar-error" className="ed-aviso ed-aviso--mal" role="alert">{estado.error}</p>}
-        <button type="submit" className="ed-btn ed-btn--p ed-btn--sin ed-btn--ancho ed-btn--grande" disabled={estado.enviando}>{estado.enviando ? 'Enviando…' : 'Enviarme el enlace'}</button>
+        <button type="submit" className="ed-btn ed-btn--p ed-btn--ancho ed-btn--grande" disabled={estado.enviando}>{estado.enviando ? 'Enviando…' : 'Enviarme el enlace'}</button>
         {minutosEnlace ? <p className="mb-entrar__nota">Te llega un enlace para entrar, <b>sin contraseña</b>. Vale {minutosEnlace} minutos.</p> : null}
         <p className="mb-entrar__nota">¿Aún no eres miembro? <Link className="ed-enl-s" href="/planmensual">Mira los planes</Link></p>
       </form>
@@ -130,7 +131,7 @@ export function EntrarConEnlace({ token: tokenInicial }) {
       <Pantalla>
         <h1 className="ed-t1 mb-entrar__t">Falta el <b>enlace</b></h1>
         <p className="mb-entrar__texto">Abre el enlace tal cual te llegó al correo, o pide uno nuevo.</p>
-        <Link className="ed-btn ed-btn--p ed-btn--sin ed-btn--ancho ed-btn--grande" href="/miembros">Pedir un enlace</Link>
+        <Link className="ed-btn ed-btn--p ed-btn--ancho ed-btn--grande" href="/miembros">Pedir un enlace</Link>
       </Pantalla>
     )
   }
@@ -141,12 +142,12 @@ export function EntrarConEnlace({ token: tokenInicial }) {
         <>
           <p className="ed-aviso ed-aviso--mal" role="alert">{estado.error}</p>
           <p className="mb-entrar__texto">Los enlaces caducan al poco tiempo y solo sirven una vez. Pide otro y entra desde el correo nuevo.</p>
-          <Link className="ed-btn ed-btn--p ed-btn--sin ed-btn--ancho ed-btn--grande" href="/miembros">Pedir otro enlace</Link>
+          <Link className="ed-btn ed-btn--p ed-btn--ancho ed-btn--grande" href="/miembros">Pedir otro enlace</Link>
         </>
       ) : (
         <>
           <p className="mb-entrar__texto">Pulsa el botón para entrar. Te quedarás dentro en este dispositivo durante 30 días.</p>
-          <button type="button" className="ed-btn ed-btn--p ed-btn--sin ed-btn--ancho ed-btn--grande" onClick={entrar} disabled={estado.entrando}>{estado.entrando ? 'Entrando…' : 'Entrar'}</button>
+          <button type="button" className="ed-btn ed-btn--p ed-btn--ancho ed-btn--grande" onClick={entrar} disabled={estado.entrando}>{estado.entrando ? 'Entrando…' : 'Entrar'}</button>
         </>
       )}
     </Pantalla>
