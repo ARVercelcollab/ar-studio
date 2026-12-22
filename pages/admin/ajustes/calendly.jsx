@@ -1,8 +1,8 @@
-// Ajustes › Calendly: lo cobrado por Calendly (Stripe) en un mes, copiado del informe de Stripe
+// Lo cobrado por Calendly (Stripe) en un mes, copiado del informe de Stripe. No sale en Ajustes: se
+// llega desde Finanzas › Movimientos (cada mes de Calendly abre su ficha aquí)
 import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
-import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
 import ImportarCalendly from '../../../components/admin/ajustes/ImportarCalendly'
 import { Tarjeta, Boton, Formulario, AccionesForm, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar } from '../../../components/admin/ui'
 import { useAccion, Mensaje } from '../../../components/admin/Finanzas'
@@ -29,7 +29,6 @@ function FormularioCalendly({ k }) {
   return (
     <Panel titulo="Calendly" sub={`Lo cobrado por Calendly (Stripe) en ${textoMes(k.mes)}. Aparece en Movimientos.`} clase="adm-ajustes"
       acciones={<Boton variante="secundario" href={`/admin/movimientos?p=${k.mes}`}>Ver en Movimientos</Boton>}>
-      <SubmenuAjustes />
       <Tarjeta className="adm-ajustes__calendly">
         <Formulario como="div">
         <GrupoCampos titulo="Qué mes">

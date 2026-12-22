@@ -41,7 +41,8 @@ const ANADIR = '/admin/anadir'
 const PERSONAS = '/admin/ajustes/personas'
 
 // Las pantallas de Finanzas (cada una es su propia página y su pestaña)
-const FINANZAS = GRUPOS.finanzas.pestanas.map((p) => p.href)
+// (con lo de Calendly de cada mes, que se abre desde Movimientos)
+const FINANZAS = [...GRUPOS.finanzas.pestanas.map((p) => p.href), '/admin/ajustes/calendly']
 
 export function rutaActiva(href, pathname) {
   if (href === '/admin') return pathname === '/admin'

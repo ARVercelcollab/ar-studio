@@ -137,7 +137,7 @@ el correo, que sale en el panel y que el pago aparece en el portal de pruebas de
 1. Poner el TPV en **real** en Producción y volver a desplegar (las reservas propias ya no tienen interruptor: van siempre encendidas).
 2. Desactivar los tipos de evento de Calendly, para que nadie reserve en los dos sitios.
 3. Exportar de Calendly todas las reservas (*Eventos programados → Exportar*, pasadas y futuras) y subir el CSV en
-   *Ajustes → Calendly → Importar reservas de Calendly*. Primero sale un resumen sin tocar nada (nuevas, futuras,
+   `/admin/ajustes/calendly#importar` (no sale en el menú). Primero sale un resumen sin tocar nada (nuevas, futuras,
    pasadas, canceladas, ya importadas, ya apuntadas a mano y problemas fila a fila) y luego se confirma. Las
    **futuras ocupan su hora** (con sus 30 minutos) y las pasadas van a las fichas de los clientes. Se puede subir
    varias veces: lo ya importado se salta. Las filas que chocan con otra reserva o un bloqueo no entran: se
@@ -317,7 +317,7 @@ cabecera con el logo y barra abajo: Inicio · Reservas · **Añadir** · Miembro
 | **Movimientos** | `/admin/movimientos` | Todo el dinero apunte a apunte, con IVA: cobros de reservas, cuotas, Calendly, otros ingresos, gastos (los fijos marcados), devoluciones; filtros, totales, la factura de cada uno y **Exportar CSV** para la gestoría. Las categorías de gastos, en `/admin/movimientos/categorias` |
 | **Mes a mes** | `/admin/mes-a-mes` | Tabla del año por categorías y meses, sin IVA (cuadra con el Inicio). Cada cifra lleva a sus movimientos |
 | **Impuestos** | `/admin/impuestos` | El IVA del trimestre: lo cobrado − lo pagado = lo que conviene apartar (orientativo), ingresos por tipo de factura, gastos sin factura y las facturas del trimestre |
-| **Ajustes** | `/admin/ajustes` | Precios y reglas (solo lectura), planes, **gastos fijos**, **Google Calendar**, **Calendly**, festivos y bloqueos |
+| **Ajustes** | `/admin/ajustes` | Precios y reglas (solo lectura), planes, **gastos fijos**, **Google Calendar**, festivos y bloqueos |
 | **Añadir** | `/admin/anadir` | Una reserva (por horas o sesión de un miembro), un gasto, otro ingreso, el cobro de una cuota o un bloqueo. Con **Formulario** o **Escribirlo** (ver abajo) |
 
 - **Clientes:** cada persona que ha reservado tiene su ficha. Las reservas se juntan por **correo**
@@ -326,8 +326,8 @@ cabecera con el logo y barra abajo: Inicio · Reservas · **Añadir** · Miembro
   historial). La ficha enseña sus datos y facturación, reservas este año y en total, horas, lo
   pagado, qué suele hacer, próximas reservas, historial y **notas del estudio** (se guardan en la
   base de datos, tabla `clientes_notas`, migración 14). Desde la ficha: llamar, WhatsApp, correo y
-  «Nueva reserva para este cliente». El historial de Calendly se trae con *Ajustes → Calendly → Importar
-  reservas de Calendly* (CSV de *Eventos programados → Exportar*): cuentan como reservas y horas en la ficha,
+  «Nueva reserva para este cliente». El historial de Calendly se trae con *Importar
+  reservas de Calendly* (`/admin/ajustes/calendly#importar`; CSV de *Eventos programados → Exportar*): cuentan como reservas y horas en la ficha,
   pero **no** en lo pagado (su dinero está en Stripe y se apunta por meses en Calendly).
 - **Importar de Calendly** (`/admin/ajustes/calendly#importar`, `lib/reservas/calendly-importar.js`, migración 17):
   reconoce las columnas en inglés y en español (nombre, correo, teléfono, tipo de evento, inicio, fin, zona horaria,
@@ -461,7 +461,7 @@ programar una subida («desde enero son 950 €») o terminarlos (*Ajustes → G
 
 - **Criterio de caja**: un cobro cuenta el día en que entra el dinero y una devolución el día en que sale. Los gastos, el día de su factura o cargo; los fijos cuentan en su mes desde el día 1.
 - Todo se enseña **sin IVA** (con el IVA al lado). El beneficio es facturación menos gastos, antes del IRPF.
-- Las reservas por horas, las horas aparte de los planes y las cuotas cuentan solas. **Lo cobrado por Calendly no llega solo**: se apunta una vez al mes en *Ajustes → Calendly* (con las pistas de lo que Stripe ya cobró y está en el panel, para no sumarlo dos veces). Las reservas de Calendly pasadas a la agenda no suman.
+- Las reservas por horas, las horas aparte de los planes y las cuotas cuentan solas. **Lo cobrado por Calendly no llega solo**: se apuntaba una vez al mes en `/admin/ajustes/calendly` (hasta noviembre de 2026; se llega desde *Movimientos*, abriendo lo de Calendly de un mes, y ya no sale en Ajustes) (con las pistas de lo que Stripe ya cobró y está en el panel, para no sumarlo dos veces). Las reservas de Calendly pasadas a la agenda no suman.
 - Las fianzas no son ingreso hasta que se resuelven: solo cuenta lo que el estudio se queda.
 - Cobros que no pasan por el panel (fondos o equipo del día, facturas hechas a mano AR-M, otros): *Añadir → Otro ingreso*.
 - Gastos: con factura a nombre del estudio y su NIF, el IVA se descuenta; un ticket sin NIF cuenta entero; seguros y banco no llevan IVA; las empresas de fuera de España (por ejemplo algunas apps) van aparte para la gestoría. El alquiler del estudio no lleva retención; si algún día el casero la aplicara (19 %, modelo 115), se marca en el gasto.
@@ -471,7 +471,7 @@ programar una subida («desde enero son 950 €») o terminarlos (*Ajustes → G
 
 1. *Ajustes → Gastos fijos → Nuevo gasto fijo*: alquiler (con su IVA, si lo factura con IVA), alarma, internet, seguro, gestoría y programas, cada uno con su día de cargo y desde qué mes.
 2. Cada vez que llegue una factura variable (luz, agua, Aquaservice…) o se compre material, *Añadir → Gasto* (o escribirlo: «Aquaservice 32 € con tarjeta»). Si se pega el enlace de Drive de la factura, la gestoría la tiene a mano.
-3. Al acabar cada mes, mientras se cobre por Calendly: *Ajustes → Calendly* con lo cobrado, lo devuelto y las comisiones del informe de Stripe.
+3. Al acabar cada mes, mientras se cobre por Calendly (ya no, desde diciembre de 2026): `/admin/ajustes/calendly` con lo cobrado, lo devuelto y las comisiones del informe de Stripe.
 4. Cada trimestre, *Movimientos → Exportar CSV* (o *Impuestos → Exportar CSV*): los tres CSV. El de facturas lleva las completas y las simplificadas, con su tipo y qué simplificada sustituye cada completa.
 
 ### Pendiente de decidir (con la gestoría)

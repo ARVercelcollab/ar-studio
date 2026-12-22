@@ -5,14 +5,14 @@ import { armarApartados } from '../components/admin/ajustes/apartados.js'
 const base = {
   nDuraciones: 6, nPlanes: 3, nFijos: 2, nFestivos: 3, nBloqueos: 0, nClaves: 0,
   google: { configurado: true, conectado: true, revocado: false, pendientes: 0, errores: 0 },
-  calendly: { sigue: false, hasta: null, falta: null },
 }
 const por = (l, href) => l.find((a) => a.href.endsWith(href))
 
 test('el índice lleva a todos los apartados de hoy, más Precios y reglas e Historial', () => {
   const hrefs = armarApartados(base).map((a) => a.href)
-  for (const h of ['reglas', 'fijos', 'google', 'calendly', 'festivos', 'bloqueos', 'agentes', 'historial']) assert.ok(hrefs.some((x) => x === `/admin/ajustes/${h}`), h)
+  for (const h of ['reglas', 'fijos', 'google', 'festivos', 'bloqueos', 'agentes', 'historial']) assert.ok(hrefs.some((x) => x === `/admin/ajustes/${h}`), h)
   assert.ok(!hrefs.includes('/admin/ajustes/personas'), 'sin permiso para dar acceso no sale')
+  assert.ok(!hrefs.some((h) => h.includes('calendly')), 'Calendly ya no se usa: lo suyo está en Movimientos')
 })
 
 test('Personas con acceso solo sale a quien puede dar acceso', () => {
@@ -35,11 +35,4 @@ test('chips de estado', () => {
   assert.equal(por(v, 'bloqueos').chip.texto, '1 próximo')
   assert.equal(por(v, 'agentes').chip.texto, '1 clave activa')
   assert.equal(por(v, 'google').chip.texto, 'Sin conectar')
-})
-
-test('Calendly avisa si falta apuntar un mes', () => {
-  const l = armarApartados({ ...base, calendly: { sigue: true, hasta: null, falta: 'noviembre de 2026' } })
-  assert.equal(por(l, 'calendly').chip.tono, 'aviso')
-  assert.match(por(l, 'calendly').chip.texto, /Falta apuntar/)
-  assert.equal(por(armarApartados(base), 'calendly').chip.texto, 'Ya no se cobra')
 })

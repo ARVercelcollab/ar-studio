@@ -1,4 +1,4 @@
-// Ajustes › Calendly › Importar reservas de Calendly (el CSV de «Eventos programados → Exportar»).
+// Calendly (/admin/ajustes/calendly#importar) › Importar reservas de Calendly (el CSV de «Eventos programados → Exportar»).
 // Dos pasos: «Revisar el archivo» (no toca nada) y «Importar N reservas».
 import { useRef, useState } from 'react'
 import { Tarjeta, Boton, Tabla, Aviso } from '../ui'

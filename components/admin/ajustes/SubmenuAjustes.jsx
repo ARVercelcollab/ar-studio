@@ -8,7 +8,6 @@ import { usePersonaPanel } from '../Panel'
 export const APARTADOS = [
   { href: '/admin/ajustes/reglas', texto: 'Precios y reglas' },
   { href: '/admin/ajustes/google', texto: 'Google Calendar' },
-  { href: '/admin/ajustes/calendly', texto: 'Calendly' },
   { href: '/admin/ajustes/festivos', texto: 'Festivos' },
   { href: '/admin/ajustes/bloqueos', texto: 'Bloqueos' },
   { href: '/admin/ajustes/personas', texto: 'Personas con acceso', soloGestor: true },
