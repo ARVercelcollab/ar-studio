@@ -19,7 +19,9 @@ export const CASOS = {
   'fianza-paso-ko': 'Tu fianza (Bizum sin completar)',
   'fianza-paso-tarde': 'Tu fianza (fuera de plazo)',
   'listo-bizum': '¡Listo! (Bizum)',
-  'listo-transferencia': '¡Listo! (transferencia)',
+  'listo-transferencia': 'Transferencia en camino',
+  'listo-luego': 'Fianza para luego',
+  'reservar-fianza': 'Reservar sin la fianza',
   'reservar-primera': 'Primera sesión',
   'primera-hecha': 'Primera sesión reservada',
   normal: 'Normal',
@@ -80,20 +82,24 @@ export function datosMuestra(casoPedido, hoy) {
   const otra = laborable(sumarDias(hoy, 11))
   const manana = laborable(sumarDias(hoy, 1))
   const sinHoras = caso === 'sin-horas'
+  // Con la fianza (o el contrato) pendiente aún no ha podido reservar: sin sesiones y con sus horas enteras
+  const nueva = ['fianza', 'fianza-avisada', 'fianza-tarde', 'contrato'].includes(caso)
   const periodo = {
     texto: `${Number(desde.slice(8))} ${MES[Number(desde.slice(5, 7)) - 1]} – ${Number(ultimoDia.slice(8))} ${MES[Number(ultimoDia.slice(5, 7)) - 1]}`,
     desde, hasta: sumarDias(ultimoDia, 1), ultimoDia, horas: 8,
-    usadas: sinHoras ? 8 : 4, reservadas: sinHoras ? 8 : 4, restantes: sinHoras ? 0 : 4, diasParaCaducar: 20,
-    sesionesUsadas: sinHoras ? 2 : 1,
+    usadas: nueva ? 0 : sinHoras ? 8 : 4, reservadas: nueva ? 0 : sinHoras ? 8 : 4, restantes: nueva ? 8 : sinHoras ? 0 : 4, diasParaCaducar: 20,
+    sesionesUsadas: nueva ? 0 : sinHoras ? 2 : 1,
   }
-  const proximas = caso === 'pago-ko'
+  const proximas = nueva
+    ? []
+    : caso === 'pago-ko'
     ? [sesion('AR-7KQ2MP', proxima, '10:00', 4), sesion('AR-2WX9QL', otra, '09:00', 8, { horasPlan: 0, horasExtra: 8, extraTexto: '8 h aparte · 484 € · sin pagar', estado: 'pendiente', puedeCambiar: false, motivoNoCambiar: 'Falta pagar las horas aparte.', textoCancelar: 'Se suelta la hora y no se cobra nada.' })]
     : caso === 'usada'
     ? [sesion('AR-7KQ2MP', manana, '10:00', 4, { cancelarCuentaComoUsada: true, puedeCambiar: false, motivoNoCambiar: 'Faltan menos de 48 horas: para cambiarla, escríbenos.', textoCancelar: 'Faltan menos de 48 horas para la sesión: si la cancelas ahora, sus 4 horas cuentan como usadas y no vuelven a tu plan.' })]
     : sinHoras
       ? [sesion('AR-7KQ2MP', proxima, '10:00', 4), sesion('AR-9TR4WD', otra, '09:30', 8, { horasPlan: 4, horasExtra: 4, extraTexto: '4 h aparte · 242 € · pagadas', puedeCambiar: false, puedeCancelar: false, motivoNoCambiar: 'Tiene horas aparte: escríbenos para cambiarla.' })]
       : [sesion('AR-7KQ2MP', proxima, '10:00', 4)]
-  const pasadas = [
+  const pasadas = nueva ? [] : [
     sesion('AR-3HD8NC', laborable(sumarDias(hoy, -13)), '11:00', 4, { puedeCambiar: false, puedeCancelar: false, motivoNoCambiar: 'Ya ha pasado.' }),
     sesion('AR-5PL2XV', laborable(sumarDias(hoy, -20)), '09:00', 4, { puedeCambiar: false, puedeCancelar: false, motivoNoCambiar: 'Ya ha pasado.' }),
   ]
@@ -104,16 +110,16 @@ export function datosMuestra(casoPedido, hoy) {
   const limite = caso === 'fianza-tarde' ? sumarDias(hoy, -2) : sumarDias(hoy, 5)
   const limiteTexto = `${Number(limite.slice(8))} ${MES[Number(limite.slice(5, 7)) - 1]}`
   const transferencia = { iban: 'ES00 0000 0000 0000 0000 0000', titular: 'Titular de ejemplo', importeTexto: FIANZA, concepto: 'Fianza SUS-MUESTRA' }
-  if (caso === 'fianza' || caso === 'contrato') avisos.push({ tipo: 'fianza', bizum: true, titulo: `Falta la fianza de ${FIANZA}`, texto: `Págala con Bizum o haz la transferencia antes del ${limiteTexto}. Se devuelve al terminar tu suscripción si el estudio y el equipo quedan bien.`, enlace: null, textoEnlace: null, transferencia })
-  if (caso === 'fianza-avisada') avisos.push({ tipo: 'fianza', tono: 'info', avisada: true, titulo: 'Estamos comprobando tu fianza', texto: `Nos dijiste que hiciste la transferencia el ${Number(hoy.slice(8))} ${MES[Number(hoy.slice(5, 7)) - 1]}. En cuanto nos llegue, la marcamos como recibida: no tienes que hacer nada más.`, enlace: null, textoEnlace: null, transferencia: null })
-  if (caso === 'fianza-tarde') avisos.push({ tipo: 'fianza', tono: 'mal', bizum: true, fuera: true, titulo: `Falta la fianza de ${FIANZA}`, texto: `El plazo acabó el ${limiteTexto}. Págala con Bizum o haz la transferencia cuanto antes.`, enlace: null, textoEnlace: null, transferencia })
+  if (caso === 'fianza' || caso === 'contrato') avisos.push({ tipo: 'fianza', bizum: true, titulo: `Falta la fianza de ${FIANZA}`, texto: `Págala con Bizum o haz la transferencia antes del ${limiteTexto}. Cuando la tengamos podrás reservar. Se devuelve al terminar tu suscripción si el estudio y el equipo quedan bien.`, enlace: null, textoEnlace: null, transferencia })
+  if (caso === 'fianza-avisada') avisos.push({ tipo: 'fianza', tono: 'info', avisada: true, titulo: 'Estamos comprobando tu fianza', texto: `Nos dijiste que hiciste la transferencia el ${Number(hoy.slice(8))} ${MES[Number(hoy.slice(5, 7)) - 1]}. En cuanto nos llegue te avisamos por correo y ya podrás reservar.`, enlace: null, textoEnlace: null, transferencia: null })
+  if (caso === 'fianza-tarde') avisos.push({ tipo: 'fianza', tono: 'mal', bizum: true, fuera: true, titulo: `Falta la fianza de ${FIANZA}`, texto: `El plazo acabó el ${limiteTexto}. Págala con Bizum o haz la transferencia cuanto antes: cuando la tengamos podrás reservar.`, enlace: null, textoEnlace: null, transferencia })
   const suscripcion = {
-    codigo: 'SUS-MUESTRA', planNombre: 'Creator', estado: 'activa', fechaInicio: sumarDias(desde, -61), ultimoDia: null,
+    codigo: 'SUS-MUESTRA', planNombre: 'Creator', estado: 'activa', fechaInicio: nueva ? desde : sumarDias(desde, -61), ultimoDia: null,
     estadoTexto: 'Activa',
     condiciones: CONDICIONES,
     franjaDesde: CREATOR.franja[0], franjaHasta: CREATOR.franja[1], duraciones: CREATOR.duracionesH, antelacionH: PLAN_COMUN.antelacionH, avisoCancelacionH: PLAN_COMUN.avisoCancelacionH, maxSesiones: CREATOR.maxSesiones,
-    puedeReservar: !sinHoras && caso !== 'impago',
-    motivoNoReservar: sinHoras ? 'Ya has reservado todas las horas de este mes. Desde el día de tu próxima cuota tendrás horas nuevas.' : caso === 'impago' ? 'Tienes sin pagar la cuota del 11 nov (199 €): cuando la pagues podrás reservar.' : null,
+    puedeReservar: !sinHoras && !nueva && caso !== 'impago',
+    motivoNoReservar: sinHoras ? 'Ya has reservado todas las horas de este mes. Desde el día de tu próxima cuota tendrás horas nuevas.' : caso === 'impago' ? 'Tienes sin pagar la cuota del 11 nov (199 €): cuando la pagues podrás reservar.' : caso === 'contrato' ? 'Firma tu contrato para empezar a reservar.' : caso === 'fianza-avisada' ? 'Estamos comprobando tu fianza: en cuanto nos llegue te avisamos por correo y ya podrás reservar.' : nueva ? `Para reservar falta tu fianza de ${FIANZA}. La dejas desde el inicio de tu área.` : null,
   }
   const cuota = (n, d, estado, extra = {}) => ({
     id: n, periodoTexto: `${Number(d.slice(8))} ${MES[Number(d.slice(5, 7)) - 1]} – ${Number(sumarDias(d, 29).slice(8))} ${MES[Number(sumarDias(d, 29).slice(5, 7)) - 1]}`,
@@ -124,8 +130,7 @@ export function datosMuestra(casoPedido, hoy) {
   const cuotas = [
     cuota(4, siguiente, 'proxima', { estadoTexto: `Se cobra sola el ${Number(siguiente.slice(8))} ${MES[Number(siguiente.slice(5, 7)) - 1]}` }),
     cuota(3, desde, caso === 'impago' ? 'pendiente' : 'pagada', caso === 'impago' ? { enlacePago: '/miembros/muestra-local?caso=impago' } : {}),
-    cuota(2, sumarDias(desde, -30), 'pagada'),
-    cuota(1, sumarDias(desde, -61), 'pagada'),
+    ...(nueva ? [] : [cuota(2, sumarDias(desde, -30), 'pagada'), cuota(1, sumarDias(desde, -61), 'pagada')]),
   ]
   return {
     nombre: 'Lucía',
@@ -137,7 +142,7 @@ export function datosMuestra(casoPedido, hoy) {
     avisos,
     cuotas,
     facturasSesiones: sinHoras ? [{ id: 950, numero: 'AR-S-2026-0007', fechaTexto: `${Number(sumarDias(hoy, -2).slice(8))} ${MES[Number(sumarDias(hoy, -2).slice(5, 7)) - 1]}`, importeTexto: '121 €', url: '#factura' }] : [],
-    contrato: caso === 'contrato' ? { estado: 'pendiente', url: null, enlaceFirmar: '/miembros/muestra-local?caso=contrato-firmar' } : { estado: 'firmado', firmadoEn: sumarDias(desde, -61), url: '#contrato', enlaceFirmar: null },
+    contrato: caso === 'contrato' ? { estado: 'pendiente', url: null, enlaceFirmar: '/miembros/muestra-local?caso=contrato-firmar' } : { estado: 'firmado', firmadoEn: nueva ? desde : sumarDias(desde, -61), url: '#contrato', enlaceFirmar: null },
     tarjeta: { ultimos: '4242', caduca: '12/28', cobroAutomatico: true },
   }
 }
@@ -196,7 +201,7 @@ export function primerosPasosMuestra(caso, hoy) {
   if (caso.startsWith('listo-')) {
     return {
       horasTexto: `${CREATOR.horasPeriodo} h`, restantesTexto: `${CREATOR.horasPeriodo} h`, periodoTexto: area.periodo.texto,
-      fianzaBizum: caso === 'listo-bizum', fianzaPendiente: caso === 'listo-transferencia',
+      fianzaBizum: caso === 'listo-bizum', fianzaPendiente: caso !== 'listo-bizum', fianzaAvisada: caso === 'listo-transferencia', fianzaTexto: FIANZA,
     }
   }
   return {}
@@ -218,15 +223,16 @@ export function reservarMuestra(caso, hoy) {
     desde: sumarDias(hoy, 3),
     hasta: sumarDias(hoy, 50),
     periodos: [
-      { numero: 3, texto: area.periodo.texto, ultimoDia: area.periodo.ultimoDia, horas: CREATOR.horasPeriodo, restantes: primera ? CREATOR.horasPeriodo : 4 },
+      { numero: 3, texto: area.periodo.texto, ultimoDia: area.periodo.ultimoDia, horas: CREATOR.horasPeriodo, restantes: primera || caso === 'reservar-fianza' ? CREATOR.horasPeriodo : 4 },
       { numero: 4, texto: 'mes siguiente', ultimoDia: sumarDias(area.periodo.ultimoDia, 30), horas: CREATOR.horasPeriodo, restantes: CREATOR.horasPeriodo },
     ],
     pagoExtraDisponible: !caso.startsWith('cambiar'),
     cambiando: caso === 'cambiar' ? area.proximas[0] : null,
     primera,
     eleccion: primera ? { fecha: dia, hora: '10:00', hecho: caso === 'primera-hecha', restantes: CREATOR.horasPeriodo - 4 } : null,
-    puedeReservar: true,
-    motivoNoReservar: null,
+    puedeReservar: caso !== 'reservar-fianza',
+    motivoNoReservar: caso === 'reservar-fianza' ? `Para reservar falta tu fianza de ${FIANZA}. La dejas desde el inicio de tu área.` : null,
+    dejarFianza: caso === 'reservar-fianza',
   }
 }
 
@@ -260,10 +266,10 @@ export function apiMuestra(caso) {
     // Primeros pasos: no guardan nada; solo dicen a qué caso de la muestra ir después
     datos: () => espera({ ok: true }),
     firmar: () => espera({ ok: true, siguiente: '/miembros/muestra-local?caso=fianza-paso' }),
-    // Bizum: en vez del banco, como si ya hubiera pagado. «Ya la he hecho» y «La haré luego»: «¡Listo!» con la transferencia pendiente
-    fianza: ({ accion, origen }) => espera({
+    // Bizum: en vez del banco, como si ya hubiera pagado. «Ya la he hecho» y «La haré luego»: «¡Listo!» sin poder reservar aún
+    fianza: ({ accion, origen, hecha }) => espera({
       ok: true,
-      siguiente: accion !== 'bizum' ? '/miembros/muestra-local?caso=listo-transferencia' : origen === 'area' ? '/miembros/muestra-local?caso=fianza-bizum' : '/miembros/muestra-local?caso=listo-bizum',
+      siguiente: accion !== 'bizum' ? `/miembros/muestra-local?caso=${hecha ? 'listo-transferencia' : 'listo-luego'}` : origen === 'area' ? '/miembros/muestra-local?caso=fianza-bizum' : '/miembros/muestra-local?caso=listo-bizum',
     }),
     // Hazte miembro: en vez del banco, la vuelta del banco de la muestra
     alta: () => espera({ ok: true, siguiente: '/miembros/muestra-local?caso=alta-pagado' }),

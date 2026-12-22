@@ -75,7 +75,7 @@ export default function ResumenAjustes({ fijos, alMesCent, google, calendly, fes
             </ul>
             <Datos filas={[
               ['Permanencia', `${PLAN_COMUN.permanenciaMeses} meses`],
-              ['Fianza', `${euro(PLAN_COMUN.fianzaCent)} por transferencia, ${FIANZA_PLAZO_DIAS} días desde la firma`],
+              ['Fianza', `${euro(PLAN_COMUN.fianzaCent)} por Bizum o transferencia, ${FIANZA_PLAZO_DIAS} días desde la firma; hasta que llega no puede reservar`],
               ['Cancelar', `Con menos de ${PLAN_COMUN.avisoCancelacionH} horas, la sesión cuenta como usada`],
               ['Si no paga', 'No puede usar el estudio hasta pagar; si al final no paga, pierde la fianza'],
             ]} />

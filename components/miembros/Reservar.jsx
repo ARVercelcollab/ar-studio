@@ -79,7 +79,7 @@ function Hecho({ hecho, cambiando, primera = false, onOtra }) {
 
 export default function Reservar(props) {
   const api = props.api || API_MIEMBROS
-  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar } = deReservar(props)
+  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar, dejarFianza } = deReservar(props)
   const rutas = useRutas()
   const plan = planNombre ? `Plan ${planNombre}` : 'Tu plan'
   const original = cambiando ? partesSesion(cambiando) : null
@@ -259,6 +259,7 @@ export default function Reservar(props) {
         {cabecera}
         <section className="ed-caja mb-caja mb-noreserva">
           <p className="ed-aviso ed-aviso--aviso">{motivoNoReservar || 'Ahora mismo no puedes reservar desde aquí.'}</p>
+          {dejarFianza && <p><Link className="ed-btn ed-btn--p" href={rutas.fianzaInicio || `${rutas.inicio}#fianza`}>Dejar la fianza</Link></p>}
           <p className="ed-texto">Si crees que es un error, escríbenos por <a className="ed-enl-s" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
         </section>
       </>

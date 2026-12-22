@@ -1,7 +1,8 @@
 // Primeros pasos · 3. La fianza.
 // - { accion: 'bizum', origen: 'pasos' | 'area' } → { pago } con el formulario del TPV (solo Bizum).
 // - { hecha: true | false } → «Ya la he hecho» / «La haré luego» (por transferencia): lo apunta y
-//   ya está dentro de su área. No la da por recibida: eso lo marca el estudio cuando llega.
+//   ya está dentro de su área, sin poder reservar todavía. No la da por recibida: eso lo marca
+//   el estudio cuando llega.
 import { rutaMiembro } from '../../../../lib/miembros/api.js'
 import { marcarFianzaVista } from '../../../../lib/miembros/primeros-pasos.js'
 import { empezarFianzaBizum } from '../../../../lib/suscripciones/fianzaBizum.js'
@@ -14,6 +15,6 @@ export default rutaMiembro(async (req, res, { sus }) => {
     const r = await empezarFianzaBizum(sus.id, { origen: b.origen === 'area' ? 'area' : 'pasos' }, urlBase(req))
     return res.status(200).json({ ok: true, pago: r.pago })
   }
-  const r = await marcarFianzaVista(sus, { hecha: b.hecha === true })
+  const r = await marcarFianzaVista(sus, { hecha: b.hecha === true, base: urlBase(req) })
   return res.status(200).json(r)
 }, { calendario: false })

@@ -177,8 +177,10 @@ test('sus datos se guardan sin firmar, se firma desde el área y la fianza «Ya 
   const area = await AREA.datosArea(s.email)
   const aviso = area.avisos.find((a) => a.tipo === 'fianza')
   assert.equal(aviso.tono, 'info')
-  assert.match(aviso.texto, /Nos dijiste que la hiciste el .+\. La estamos comprobando\./)
-  assert.equal(area.suscripcion.puedeReservar, true) // la transferencia pendiente no bloquea reservar
+  assert.match(aviso.texto, /Nos dijiste que la hiciste el .+\. La estamos comprobando: .+ podrás reservar\./)
+  // Hasta que el estudio la marque recibida no puede reservar
+  assert.equal(area.suscripcion.puedeReservar, false)
+  assert.match(area.suscripcion.motivoNoReservar, /Estamos comprobando tu fianza/)
   const ev = await query(`SELECT 1 FROM eventos WHERE suscripcion_id = $1 AND tipo = 'fianza_avisada'`, [s.id])
   assert.equal(ev.rows.length, 1)
 })
@@ -220,7 +222,9 @@ test('fianza con Bizum: solo Bizum en el TPV, al pagar queda recibida como en el
   assert.equal((await query('SELECT count(*)::int AS n FROM facturas')).rows[0].n, facturasAntes)
   // Ya está dentro y el aviso de la fianza desaparece
   assert.equal((await PP.leerPrimerosPasos(s)).dentro, true)
-  assert.equal((await AREA.datosArea(s.email)).avisos.some((a) => a.tipo === 'fianza'), false)
+  const enSuArea = await AREA.datosArea(s.email)
+  assert.equal(enSuArea.avisos.some((a) => a.tipo === 'fianza'), false)
+  assert.equal(enSuArea.suscripcion.puedeReservar, true) // con Bizum, ya puede reservar
 
   // El aviso repetido del banco no cuenta dos veces
   const otraVez = await pagar(otro.pago.campos)
@@ -283,5 +287,7 @@ test('«La haré luego»: ya está dentro, sin decir que la hizo; la bienvenida 
   assert.equal(aviso.tono, 'aviso')
   assert.equal(aviso.bizum, true) // con el TPV simulado se ofrece Bizum desde su Inicio
   assert.match(aviso.texto, /Págala con Bizum o haz la transferencia antes del/)
+  assert.equal(area.suscripcion.puedeReservar, false)
+  assert.match(area.suscripcion.motivoNoReservar, /falta tu fianza de 100 €/)
   assert.ok(area.contrato.firmadoEn)
 })
