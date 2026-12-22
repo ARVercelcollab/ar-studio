@@ -135,7 +135,7 @@ export function avisoDeVuelta(q = {}) {
   if (uno(q.pago) === 'revision') return { tono: 'aviso', texto: 'Hemos recibido el pago, pero tenemos que revisar tu sesión. Te escribimos enseguida.' }
   if (uno(q.pago) === 'espera') return { tono: 'info', texto: 'Estamos esperando la confirmación del banco. En unos minutos la verás aquí; si no, escríbenos.' }
   // La fianza con Bizum (vuelta del banco)
-  if (uno(q.fianza) === 'bizum') return { tono: 'bien', texto: 'Fianza recibida con Bizum. Gracias: no tienes que hacer nada más.' }
+  if (uno(q.fianza) === 'bizum') return { tono: 'bien', texto: 'Fianza recibida con Bizum. Ya puedes reservar tu sesión.' }
   if (uno(q.fianza) === 'espera') return { tono: 'info', texto: 'Estamos esperando la confirmación del banco para tu fianza. En unos minutos la verás aquí.' }
   if (uno(q.fianza) === 'ko') return { tono: 'mal', texto: 'El pago de la fianza con Bizum no se ha completado y no se ha cobrado nada. Puedes intentarlo otra vez o hacer la transferencia.' }
   if (uno(q.pago) === 'ko') return { tono: 'mal', texto: 'El pago no se ha completado y la sesión aún no está reservada. Te guardamos la hora unos minutos: en «Próximas sesiones» puedes pagarla o soltarla. Si el banco te ha cobrado, escríbenos.' }

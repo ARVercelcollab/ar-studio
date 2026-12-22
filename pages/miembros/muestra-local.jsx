@@ -29,9 +29,10 @@ const RUTAS_MUESTRA = {
   fianza: M('fianza-paso'),
   listo: M('listo-transferencia'),
   primera: M('reservar-primera'),
+  fianzaInicio: `${M('fianza')}#fianza`,
 }
 
-const RESERVAR = ['reservar', 'reservar-extra', 'cambiar', 'reservar-primera', 'primera-hecha']
+const RESERVAR = ['reservar', 'reservar-extra', 'cambiar', 'reservar-primera', 'primera-hecha', 'reservar-fianza']
 const VUELTAS = { 'pago-ko': { pago: 'ko' }, 'fianza-bizum': { fianza: 'bizum' } }
 
 export default function MuestraMiembros({ caso, datos, limpia }) {
@@ -77,7 +78,7 @@ export async function getServerSideProps(ctx) {
   let datos
   if (RESERVAR.includes(caso)) datos = reservarMuestra(caso, hoy)
   else if (caso === 'alta-pagado') datos = { planNombre: 'Creator', importeTexto: '199 €' }
-  else if (caso.startsWith('bienvenida-') || ['datos', 'contrato-firmar', 'listo-bizum', 'listo-transferencia'].includes(caso) || caso.startsWith('fianza-paso')) {
+  else if (caso.startsWith('bienvenida-') || ['datos', 'contrato-firmar', 'listo-bizum', 'listo-transferencia', 'listo-luego'].includes(caso) || caso.startsWith('fianza-paso')) {
     datos = primerosPasosMuestra(caso, hoy)
     // El contrato de la muestra: el modelo del Creator, el mismo texto que se firma de verdad
     if (caso === 'contrato-firmar') {

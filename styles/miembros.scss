@@ -458,12 +458,12 @@
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: ed.$marron-2;
+    color: ed.$tinta;
 
     b {
       font: 600 28px/1 ed.$letra-t;
       letter-spacing: 0;
-      color: ed.$marron;
+      color: ed.$tinta;
     }
   }
 
@@ -846,6 +846,10 @@
 
   .mb-noreserva {
     max-width: 720px;
+
+    .ed-btn {
+      margin-top: 16px;
+    }
 
     .ed-texto {
       margin-top: 14px;
@@ -1721,11 +1725,13 @@
   }
   // ------------------------------------------------------------------ Reservar (ajustes 2.5)
 
-  &.mb .ed-horas > button {
+  &.mb .ed-horas > button:not(.is-sel) {
     border-color: #cfcfcf;
 
-    &:hover:not(.is-sel) {
-      border-color: ed.$tinta;
+    @media (hover: hover) {
+      &:hover {
+        border-color: ed.$tinta;
+      }
     }
   }
 
@@ -2038,7 +2044,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.8) 100%);
     }
 
     > * {
@@ -2325,7 +2331,15 @@
 
   // La fianza
   .mb-fianza--datos {
-    padding: 16px 18px;
+    padding: 8px 18px;
+
+    .ed-fianza__datos {
+      margin: 0;
+
+      > div:last-child {
+        border-bottom: 0;
+      }
+    }
   }
 
   // «¡Lista!»

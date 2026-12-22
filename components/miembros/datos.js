@@ -59,5 +59,6 @@ export function deReservar(d = {}) {
     cambiando: d.cambiando || null,
     puedeReservar: (d.puedeReservar ?? sus.puedeReservar) !== false,
     motivoNoReservar: d.motivoNoReservar ?? sus.motivoNoReservar ?? null,
+    dejarFianza: Boolean(d.dejarFianza),
   }
 }

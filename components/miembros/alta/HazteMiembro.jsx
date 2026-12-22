@@ -139,7 +139,7 @@ export default function HazteMiembro({ planInicial = null, cobroAuto = true, api
           <p className="ed-nota mb-alta2__condiciones">
             {p ? `${formatoEuros(p.cuotaCent)} al mes (IVA incluido). ` : ''}Permanencia de {PLAN_COMUN.permanenciaMeses} meses.{' '}
             {cobroAuto ? 'Pagas con tarjeta y cada mes se cobra sola en esa tarjeta hasta que te des de baja.' : 'Los meses siguientes te llega un enlace de pago por correo.'}{' '}
-            La fianza de {fianza} (sin IVA) la dejas en tu área por Bizum o transferencia.{' '}
+            La fianza de {fianza} (sin IVA) la dejas en tu área, por Bizum o transferencia, antes de reservar tu primera sesión.{' '}
             Al pagar aceptas las <Link className="ed-enl-s" href="/condiciones" target="_blank">condiciones</Link> y la <Link className="ed-enl-s" href="/privacidad" target="_blank">privacidad</Link>.
           </p>
         </aside>

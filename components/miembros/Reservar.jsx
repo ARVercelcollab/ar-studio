@@ -8,6 +8,7 @@ import { useRouter } from 'next/router'
 import { pedirJson, irAlTpv } from '../../lib/reservas/navegador'
 import { fechaMadrid, diaSemana, nombreMes } from '../../lib/reservas/tiempo'
 import { h, euros, horaFin, fechaLarga, fechaCorta, capital, partesSesion, diaCorto, WHATSAPP } from './formato'
+import Horas from '../reservas/Horas'
 import Marco, { useRutas } from './Marco'
 import { Icono } from './Iconos'
 import { deReservar } from './datos'
@@ -79,7 +80,7 @@ function Hecho({ hecho, cambiando, primera = false, onOtra }) {
 
 export default function Reservar(props) {
   const api = props.api || API_MIEMBROS
-  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar } = deReservar(props)
+  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar, dejarFianza } = deReservar(props)
   const rutas = useRutas()
   const plan = planNombre ? `Plan ${planNombre}` : 'Tu plan'
   const original = cambiando ? partesSesion(cambiando) : null
@@ -259,6 +260,7 @@ export default function Reservar(props) {
         {cabecera}
         <section className="ed-caja mb-caja mb-noreserva">
           <p className="ed-aviso ed-aviso--aviso">{motivoNoReservar || 'Ahora mismo no puedes reservar desde aquí.'}</p>
+          {dejarFianza && <p><Link className="ed-btn ed-btn--p" href={rutas.fianzaInicio || `${rutas.inicio}#fianza`}>Dejar la fianza</Link></p>}
           <p className="ed-texto">Si crees que es un error, escríbenos por <a className="ed-enl-s" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
         </section>
       </>
@@ -320,17 +322,16 @@ export default function Reservar(props) {
 
             <div ref={refDia} className={`mb-elegir__paso${fecha ? '' : ' is-cerrado'}`} aria-labelledby="mb-paso-3" role="group">
               <p id="mb-paso-3" className="ed-rot"><span className="mb-elegir__num">{nPaso(3)}</span> Elige la hora</p>
-              <p className="mb-elegir__dia">{fecha ? `${capital(fechaLarga(fecha)).replace(/ de \d{4}$/, '')}${horas ? ` · ${h(horas)}` : ''}` : 'Primero, elige un día.'}</p>
+              <p className="mb-elegir__dia" aria-live="polite">
+                {fecha ? `${capital(fechaLarga(fecha)).replace(/ de \d{4}$/, '')}${hora && horas ? `, de ${hora} a ${horaFin(hora, horas)}` : horas ? ` · ${h(horas)}` : ''}` : 'Primero, elige un día.'}
+                {fecha && !hora && libres?.length > 0 && <span>. Toca tu hora de entrada.</span>}
+              </p>
               {fecha && (libres === null ? (
                 <p className="mb-cargando"><span className="ed-giro" aria-hidden="true" />Cargando horas…</p>
               ) : libres.length === 0 ? (
                 <p className="mb-cargando">Ese día ya no queda hueco de {h(horas)}.</p>
               ) : (
-                <div className="ed-horas" role="group" aria-label="Hora de empezar">
-                  {libres.map((x) => (
-                    <button key={x} type="button" className={hora === x ? 'is-sel' : undefined} aria-pressed={hora === x} onClick={() => elegirHora(x)}>{x}</button>
-                  ))}
-                </div>
+                <Horas libres={libres} hora={hora} horas={horas} onElegir={elegirHora} />
               ))}
               <p className="ed-nota">Entre una reserva y otra dejamos 30 minutos para preparar el estudio.</p>
             </div>

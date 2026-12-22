@@ -149,7 +149,7 @@ export default function ParaTi({ avisos = [], cuotas = [], api = null }) {
           </ul>
         </section>
       )}
-      {fianzas.map((a, i) => <FianzaAviso key={`fianza${i}`} aviso={a} api={api} id={!caja && i === 0 ? 'para-ti' : undefined} />)}
+      {fianzas.map((a, i) => <FianzaAviso key={`fianza${i}`} aviso={a} api={api} id={i === 0 ? 'fianza' : undefined} />)}
     </>
   )
 }

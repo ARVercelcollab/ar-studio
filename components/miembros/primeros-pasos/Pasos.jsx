@@ -270,7 +270,7 @@ export function PasoFianza({ importeCent, importeTexto, limite = null, fuera = f
           {bizum && (
             <section className="mb-pp__caja mb-pp__bizum" aria-labelledby="mb-pp-bizum">
               <h2 id="mb-pp-bizum" className="mb-pp__cajat">Con Bizum <span>al momento</span></h2>
-              <p className="mb-pp__texto">Pagas <b>{importeTexto}</b> con Bizum desde tu móvil, en la página segura del banco. En cuanto se paga, la damos por recibida.</p>
+              <p className="mb-pp__texto">Pagas <b>{importeTexto}</b> con Bizum desde tu móvil, en la página segura del banco. En cuanto se paga, ya puedes reservar.</p>
               <button type="button" className="ed-btn ed-btn--p ed-btn--grande ed-btn--ancho mb-pp__seguir" onClick={pagarBizum} disabled={Boolean(enviando) || estado === 'espera'} aria-busy={enviando === 'bizum'}>
                 {enviando === 'bizum' ? 'Abriendo Bizum…' : `Pagar ${importeTexto} con Bizum`}
               </button>
@@ -278,7 +278,7 @@ export function PasoFianza({ importeCent, importeTexto, limite = null, fuera = f
           )}
           <section className="mb-pp__caja mb-pp__transferencia" aria-labelledby="mb-pp-transf">
             <h2 id="mb-pp-transf" className="mb-pp__cajat">{bizum ? 'O por transferencia' : 'Por transferencia'} <span>{plazo}</span></h2>
-            <p className="mb-pp__texto">Haz una transferencia de <b>{importeTexto}</b> {plazo}. Cuando nos llegue, la marcamos como recibida.</p>
+            <p className="mb-pp__texto">Haz una transferencia de <b>{importeTexto}</b> {plazo}. Cuando nos llegue te avisamos por correo y ya puedes reservar.</p>
             {iban ? (
               <FianzaTransferencia importeCent={importeCent} iban={iban} titular={titular} codigo={codigo} limite={limite} soloDatos />
             ) : (
@@ -298,7 +298,7 @@ export function PasoFianza({ importeCent, importeTexto, limite = null, fuera = f
           <p>Es el depósito de garantía de tu contrato: <b>{importeTexto}</b>, una sola vez.</p>
           <p>No es una cuota: no lleva IVA ni factura.</p>
           <p>Te la devolvemos al terminar tu suscripción si el estudio y el equipo quedan bien.</p>
-          <p>Ya puedes reservar: la transferencia pendiente no te lo impide.</p>
+          <p>Hace falta para <b>reservar tu primera sesión</b>.{bizum ? ' Con Bizum es al momento; por transferencia, cuando nos llegue.' : ' Te avisamos por correo en cuanto nos llegue.'}</p>
         </aside>
       </div>
     </MarcoPasos>
@@ -307,8 +307,11 @@ export function PasoFianza({ importeCent, importeTexto, limite = null, fuera = f
 
 // ---------- ¡Listo! ----------
 
-export function Listo({ horasTexto, restantesTexto, periodoTexto, fianzaBizum = false, fianzaPendiente = false }) {
+// Con la fianza por llegar aún no puede reservar: se le dice qué falta en vez de la primera sesión.
+// fianzaAvisada: dijo «Ya la he hecho» (si no, la dejó para luego).
+export function Listo({ horasTexto, restantesTexto, periodoTexto, fianzaBizum = false, fianzaPendiente = false, fianzaAvisada = false, fianzaTexto = '' }) {
   const rutas = useRutas()
+  if (fianzaPendiente) return <ListoSinFianza {...{ horasTexto, restantesTexto, periodoTexto, fianzaAvisada, fianzaTexto }} />
   return (
     <MarcoPasos paso={4}>
       <div className="ed-fin mb-pp__fin">
@@ -340,7 +343,46 @@ export function Listo({ horasTexto, restantesTexto, periodoTexto, fianzaBizum = 
           <Link className="ed-btn ed-btn--p ed-btn--grande" href={rutas.primera}>Reservar mi primera sesión</Link>
           <Link className="ed-btn ed-btn--s ed-btn--grande" href={rutas.inicio}>Ir a mi área</Link>
         </div>
-        {fianzaPendiente && <p className="ed-nota mb-pp__nota">Tu fianza la marcamos como recibida cuando nos llegue la transferencia. Lo verás en tu área.</p>}
+      </div>
+    </MarcoPasos>
+  )
+}
+
+function ListoSinFianza({ horasTexto, restantesTexto, periodoTexto, fianzaAvisada, fianzaTexto }) {
+  const rutas = useRutas()
+  const aFianza = rutas.fianzaInicio || `${rutas.inicio}#fianza`
+  // Si la dejó para luego, el paso de la fianza sigue sin hacer
+  return (
+    <MarcoPasos paso={fianzaAvisada ? 4 : 3}>
+      <div className="ed-fin mb-pp__fin">
+        <div className="ed-fin__check" aria-hidden="true"><Icono n={fianzaAvisada ? 'reloj' : 'pagos'} /></div>
+        <p className="mb-pp__ante">Tu contrato, firmado</p>
+        <h1 className="mb-pp__titulo">{fianzaAvisada ? <>Ya casi <b>está</b></> : <>Falta tu <b>fianza</b></>}</h1>
+        <p className="mb-pp__fintexto">
+          {fianzaAvisada
+            ? 'Estamos esperando tu transferencia. En cuanto nos llegue te avisamos por correo y ya puedes reservar tu primera sesión.'
+            : `Para reservar tu primera sesión, deja la fianza${fianzaTexto ? ` de ${fianzaTexto}` : ''}. La tienes en el inicio de tu área.`}
+        </p>
+        <div className="mb-pp__siguientes">
+          <Link href={aFianza}>
+            <span className="mb-pp__ante">{fianzaAvisada ? 'En camino' : 'Ahora'}</span>
+            <strong>{fianzaAvisada ? 'Tu fianza' : 'Deja tu fianza'}{fianzaTexto ? <span className="mb-pp__cifra">{fianzaTexto}</span> : null}</strong>
+            <small>{fianzaAvisada ? 'Te escribimos cuando la recibamos' : 'Es lo único que falta para reservar'}</small>
+          </Link>
+          <Link href={rutas.inicio}>
+            <span className="mb-pp__ante">{periodoTexto || 'Este mes'}</span>
+            <strong>Tus horas de este mes <span className="mb-pp__cifra">{restantesTexto || horasTexto}</span></strong>
+            <small>Las que no uses no pasan al mes siguiente</small>
+          </Link>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            <span className="mb-pp__ante">Cuando quieras</span>
+            <strong>Escríbenos por WhatsApp</strong>
+            <small>Para cualquier duda del estudio o de tu plan</small>
+          </a>
+        </div>
+        <div className="mb-pp__botones">
+          <Link className="ed-btn ed-btn--p ed-btn--grande" href={fianzaAvisada ? rutas.inicio : aFianza}>{fianzaAvisada ? 'Ir a mi área' : 'Dejar la fianza'}</Link>
+        </div>
       </div>
     </MarcoPasos>
   )

@@ -8,7 +8,7 @@ import { facturarAlCobrar } from '../../../../lib/facturas/envio.js'
 import { urlBase } from '../../../../lib/http.js'
 import { textoDuracion } from '../../../../lib/reservas/config.js'
 import { registrarEvento } from '../../../../lib/reservas/servicio.js'
-import { cambiarCobroAutomatico } from '../../../../lib/suscripciones/alta.js'
+import { cambiarCobroAutomatico, avisarFianzaRecibida } from '../../../../lib/suscripciones/alta.js'
 import { enviarAcceso, cerrarSesiones } from '../../../../lib/miembros/acceso.js'
 
 const numero = (v) => (v === '' || v === null || v === undefined ? null : Number(String(v).replace(',', '.')))
@@ -83,9 +83,13 @@ export default rutaAdmin(async (req, res) => {
     case 'cobro_externo_cancelado':
       await SUS.marcarCobroExternoCancelado(id)
       return res.status(200).json({ ok: true, mensaje: 'Apuntado: el cobro automático está cancelado.' })
-    case 'fianza':
-      await SUS.resolverFianza(id, { accion: b.fianza, importeCent: centimos(b.euros), metodo: b.metodo, fecha: b.fecha, nota: b.nota })
-      return res.status(200).json({ ok: true, mensaje: 'Fianza actualizada.' })
+    case 'fianza': {
+      const { sus: antes } = await SUS.fichaSuscripcion(id)
+      const sus = await SUS.resolverFianza(id, { accion: b.fianza, importeCent: centimos(b.euros), metodo: b.metodo, fecha: b.fecha, nota: b.nota })
+      // Estaba pendiente y ha llegado: ya puede reservar, y se le avisa
+      const avisado = b.fianza === 'cobrada' && antes.fianzaEstado === 'pendiente' && (await avisarFianzaRecibida(sus, urlBase(req)))
+      return res.status(200).json({ ok: true, mensaje: avisado ? 'Fianza recibida. Le hemos avisado por correo de que ya puede reservar.' : 'Fianza actualizada.' })
+    }
     case 'enviar_acceso':
       // Enlace para entrar en su área de miembro (studioar.es/miembros)
       return res.status(200).json(await enviarAcceso(id, urlBase(req)))

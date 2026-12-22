@@ -2653,16 +2653,25 @@ $ra-hueco: 26px;
     font-size: 13.5px;
     font-weight: 600;
     color: $ra-tinta;
+
+    span {
+      font-weight: 500;
+    }
   }
 
   .ra-horas {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
 
-    > button {
+    > button,
+    > span {
       height: 42px;
       border-color: $ra-borde-suave;
       font-size: 13.5px;
+    }
+
+    > .is-sel {
+      border-color: $ra-marron;
     }
   }
 

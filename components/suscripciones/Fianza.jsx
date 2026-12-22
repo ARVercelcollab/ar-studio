@@ -50,7 +50,7 @@ export default function FianzaTransferencia({ importeCent, iban, titular, codigo
       <p className="ed-cifra-xl" aria-hidden="true">{formatoEuros(importeCent)}</p>
       <p className="mb-fianza__texto">
         {limite ? <>Tienes hasta el <strong>{textoFechaCorta(limite)}</strong> ({FIANZA_PLAZO_DIAS} días desde la firma del contrato). </> : <>Tienes {FIANZA_PLAZO_DIAS} días desde que firmes el contrato. </>}
-        Es el depósito de garantía que pide el contrato. No lleva IVA y se devuelve al terminar la suscripción si el estudio y el equipo quedan bien.
+        En cuanto la recibamos podrás reservar tu primera sesión. Es el depósito de garantía que pide el contrato. No lleva IVA y se devuelve al terminar la suscripción si el estudio y el equipo quedan bien.
       </p>
       {iban ? (
         <dl className="ed-fianza__datos">
