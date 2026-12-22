@@ -599,7 +599,8 @@ test('contrato sin firmar, cuota sin pagar y fianza: avisos en su área', async 
   assert.equal(area.suscripcion.puedeReservar, false)
   assert.match(area.suscripcion.motivoNoReservar, /Firma tu contrato/)
   assert.equal(area.contrato.estado, 'pendiente')
-  assert.match(area.contrato.enlaceFirmar, /^\/contrato\/tok-contrato-/)
+  // A sus primeros pasos en el área (ya no al enlace del correo)
+  assert.equal(area.contrato.enlaceFirmar, '/miembros')
   const fianza = area.avisos.find((a) => a.tipo === 'fianza')
   assert.equal(fianza.transferencia.iban, 'ES00 0000 0000 0000 0000 0000')
   assert.equal(fianza.transferencia.concepto, `Fianza ${sus.codigo}`)
@@ -622,6 +623,43 @@ test('contrato sin firmar, cuota sin pagar y fianza: avisos en su área', async 
   assert.ok(area.cuotas[0].enlacePago)
   const suya = await ACC.suscripcionVisible(deuda.email)
   await assert.rejects(M.reservarMiembro(suya, { fecha: await laborable(5), desde: '14:00', horas: 4 }, BASE), (e) => e.codigo === 'bloqueo')
+})
+
+test('la fianza va antes de la primera sesión: sin ella no reserva; al llegar (o sin fianza), sí', async () => {
+  const sus = await miembro({ fianza: { estado: 'pendiente' } })
+  const pedir = { fecha: await laborable(5), desde: '14:00', horas: 4 }
+  let r = await AREA.datosReservar(sus.email)
+  assert.equal(r.puedeReservar, false)
+  assert.match(r.motivoNoReservar, /falta tu fianza de 100 €/)
+  assert.equal(r.dejarFianza, true)
+  // Con un código que no es de una sesión suya tampoco se salta
+  assert.equal((await AREA.datosReservar(sus.email, { codigo: 'AR-NOEXISTE' })).puedeReservar, false)
+  await assert.rejects(M.reservarMiembro(sus, pedir, BASE), (e) => e.codigo === 'bloqueo' && /fianza/.test(e.message))
+  const comp = await M.comprobarMiembro(sus, pedir)
+  assert.equal(comp.ok, false)
+  assert.deepEqual(comp.errores.map((e) => e.codigo), ['bloqueo'])
+
+  // Desde el panel sale el aviso y se puede seguir igualmente; esa sesión luego se puede mover
+  const panel = await SUS.comprobarSesion(sus.id, pedir)
+  assert.ok(panel.avisos.some((a) => a.codigo === 'fianza'))
+  await assert.rejects(SUS.crearSesionPlan(sus.id, pedir), (e) => /fianza/.test(JSON.stringify([e.message, e.datos, e.avisos])))
+  const { reserva } = await SUS.crearSesionPlan(sus.id, { ...pedir, avisosAceptados: panel.avisos.map((a) => a.codigo) })
+  r = await AREA.datosReservar(sus.email, { codigo: reserva.codigo })
+  assert.equal(r.puedeReservar, true)
+  assert.equal((await AREA.datosArea(sus.email)).proximas[0].puedeCambiar, true)
+  assert.equal((await M.cambiarMiembro(sus, { codigo: reserva.codigo, fecha: await laborable(6), desde: '14:00', horas: 4 }, BASE)).estado, 'confirmada')
+
+  // Llega la fianza: ya puede
+  await SUS.resolverFianza(sus.id, { accion: 'cobrada', metodo: 'transferencia', fecha: HOY })
+  r = await AREA.datosReservar(sus.email)
+  assert.equal(r.puedeReservar, true)
+  assert.equal(r.dejarFianza, false)
+  assert.equal((await M.reservarMiembro(sus, { fecha: await laborable(8), desde: '14:00', horas: 4 }, BASE)).estado, 'confirmada')
+
+  // «No deja fianza» en el panel: tampoco le para
+  const otra = await miembro({ fianza: { estado: 'pendiente' } })
+  await SUS.resolverFianza(otra.id, { accion: 'sin_fianza' })
+  assert.equal((await AREA.datosReservar(otra.email)).puedeReservar, true)
 })
 
 test('datos para reservar: duraciones, días y periodos', async () => {

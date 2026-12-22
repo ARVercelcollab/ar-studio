@@ -1,10 +1,10 @@
-// Ajustes › Calendly: lo cobrado por Calendly (Stripe) en un mes, copiado del informe de Stripe
+// Lo cobrado por Calendly (Stripe) en un mes, copiado del informe de Stripe. No sale en Ajustes: se
+// llega desde Finanzas › Movimientos (cada mes de Calendly abre su ficha aquí)
 import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
-import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
 import ImportarCalendly from '../../../components/admin/ajustes/ImportarCalendly'
-import { Tarjeta, Boton } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Formulario, AccionesForm, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar } from '../../../components/admin/ui'
 import { useAccion, Mensaje } from '../../../components/admin/Finanzas'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { calendlyDelMes, ajustesFinanzas } from '../../../lib/finanzas/servicio'
@@ -29,54 +29,52 @@ function FormularioCalendly({ k }) {
   return (
     <Panel titulo="Calendly" sub={`Lo cobrado por Calendly (Stripe) en ${textoMes(k.mes)}. Aparece en Movimientos.`} clase="adm-ajustes"
       acciones={<Boton variante="secundario" href={`/admin/movimientos?p=${k.mes}`}>Ver en Movimientos</Boton>}>
-      <SubmenuAjustes />
-      <Tarjeta className="adm-fin-form adm-ajustes__calendly">
-        <label className="adm-fin-mes">Mes
-          <select value={k.mes} onChange={(e) => router.push(`/admin/ajustes/calendly?mes=${e.target.value}`)}>{k.meses.map((m) => <option key={m} value={m}>{textoMes(m)}</option>)}</select>
-        </label>
-        <label className="adm-check" style={{ margin: '12px 0' }}>
-          <input type="checkbox" checked={f.nada} onChange={(e) => setF((x) => ({ ...x, nada: e.target.checked, ...(e.target.checked ? { cobrado: '', devuelto: '' } : {}) }))} /> Ese mes no hubo cobros de Calendly (las comisiones de Stripe se apuntan igual)
-        </label>
-        <div className="adm-form">
-          <label className="adm-ancho">Reservas de Calendly cobradas ese mes (con IVA)
-            <input className="adm-fin-importe" inputMode="decimal" disabled={f.nada} value={f.cobrado} onChange={(e) => poner('cobrado', e.target.value)} placeholder="0,00" />
-            <small>Del informe del mes en la cuenta de Stripe del estudio, solo los cobros de reservas de Calendly (lo bruto, no lo que llegó al banco).</small>
-          </label>
-          <div className="adm-avisos adm-ancho">
+      <Tarjeta className="adm-ajustes__calendly">
+        <Formulario como="div">
+        <GrupoCampos titulo="Qué mes">
+          <CampoForm etiqueta="Mes">
+            <select value={k.mes} onChange={(e) => router.push(`/admin/ajustes/calendly?mes=${e.target.value}`)}>{k.meses.map((m) => <option key={m} value={m}>{textoMes(m)}</option>)}</select>
+          </CampoForm>
+          <Casilla ancho checked={f.nada} onChange={(e) => setF((x) => ({ ...x, nada: e.target.checked, ...(e.target.checked ? { cobrado: '', devuelto: '' } : {}) }))}>Ese mes no hubo cobros de Calendly (las comisiones de Stripe se apuntan igual)</Casilla>
+        </GrupoCampos>
+        <GrupoCampos titulo="Lo del informe de Stripe">
+          <CampoForm ancho etiqueta="Reservas de Calendly cobradas ese mes (con IVA)" ayuda="Del informe del mes en la cuenta de Stripe del estudio, solo los cobros de reservas de Calendly (lo bruto, no lo que llegó al banco).">
+            <input className="ui-form__importe" inputMode="decimal" disabled={f.nada} value={f.cobrado} onChange={(e) => poner('cobrado', e.target.value)} placeholder="0,00" />
+          </CampoForm>
+          <div className="ui-form__avisos ui-form__ancho">
             <strong>Lo que el panel ya sabe de Stripe en {nombre} (no lo sumes)</strong>
-            <div>Cuotas de suscripción cobradas por Stripe: {pistas.cuotas.n} · {euros(pistas.cuotas.cent, { decimales: true })}</div>
-            <div>Horas aparte cobradas por Stripe: {pistas.horasAparte.n}{pistas.horasAparte.n ? ` · ${euros(pistas.horasAparte.cent, { decimales: true })}` : ''}</div>
-            <div>Fianzas cobradas por Stripe: {pistas.fianzas.n}{pistas.fianzas.n ? ` · ${euros(pistas.fianzas.cent, { decimales: true })}` : ''}</div>
-            <div><b>Total que ya está en el panel: {euros(pistas.totalPanelCent, { decimales: true })}</b></div>
+            <div>Cuotas de suscripción cobradas por Stripe: {pistas.cuotas.n} · <span className="ui-imp">{euros(pistas.cuotas.cent, { decimales: true })}</span></div>
+            <div>Horas aparte cobradas por Stripe: {pistas.horasAparte.n}{pistas.horasAparte.n ? <> · <span className="ui-imp">{euros(pistas.horasAparte.cent, { decimales: true })}</span></> : ''}</div>
+            <div>Fianzas cobradas por Stripe: {pistas.fianzas.n}{pistas.fianzas.n ? <> · <span className="ui-imp">{euros(pistas.fianzas.cent, { decimales: true })}</span></> : ''}</div>
+            <div><b>Total que ya está en el panel: <span className="ui-imp">{euros(pistas.totalPanelCent, { decimales: true })}</span></b></div>
             {pistas.reservasAgenda > 0 && <div>Reservas de Calendly pasadas a la agenda con cobro en {nombre}: {pistas.reservasAgenda}</div>}
           </div>
-          <details className="adm-ancho">
+          <details className="ui-form__ancho ui-form__desplegable">
             <summary>¿Solo tienes el total del informe? (opcional)</summary>
-            <label>Total cobrado en Stripe ese mes
+            <CampoForm etiqueta="Total cobrado en Stripe ese mes">
               <input inputMode="decimal" value={total} disabled={f.nada} onChange={(e) => {
                 setTotal(e.target.value)
                 const tt = leerImporte(e.target.value)
                 if (tt && tt - pistas.totalPanelCent >= 0) poner('cobrado', aTexto(tt - pistas.totalPanelCent) || '0')
               }} />
-            </label>
-            {resto !== null && resto < 0 && <p className="adm-notas">El total es menor que lo que ya está en el panel: revisa el mes del informe.</p>}
+            </CampoForm>
+            {resto !== null && resto < 0 && <NotaForm aviso>El total es menor que lo que ya está en el panel: revisa el mes del informe.</NotaForm>}
           </details>
-          <label>Devuelto ese mes (de reservas de Calendly)
+          <CampoForm etiqueta="Devuelto ese mes (de reservas de Calendly)" ayuda={<>Sin las devoluciones de cuotas o de fianzas, que ya se apuntan en su ficha. Cuotas devueltas por Stripe este mes: {pistas.cuotasDevueltas.n}.</>}>
             <input inputMode="decimal" disabled={f.nada} value={f.devuelto} onChange={(e) => poner('devuelto', e.target.value)} placeholder="0,00" />
-            <small>Sin las devoluciones de cuotas o de fianzas, que ya se apuntan en su ficha. Cuotas devueltas por Stripe este mes: {pistas.cuotasDevueltas.n}.</small>
-          </label>
-          <label>Comisiones de Stripe ese mes (todas)
+          </CampoForm>
+          <CampoForm etiqueta="Comisiones de Stripe ese mes (todas)" ayuda="Van solas a los gastos, en «Comisiones del banco y de cobro».">
             <input inputMode="decimal" value={f.comision} onChange={(e) => poner('comision', e.target.value)} placeholder="0,00" />
-            <small>Van solas a los gastos, en «Comisiones del banco y de cobro».</small>
-          </label>
-          <label className="adm-ancho">Enlace al informe (opcional)<input value={f.enlace} placeholder="https://dashboard.stripe.com/…" onChange={(e) => poner('enlace', e.target.value)} /></label>
-          <label className="adm-ancho">Nota<input value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></label>
-        </div>
+          </CampoForm>
+          <CampoForm ancho etiqueta="Enlace al informe (opcional)"><input value={f.enlace} placeholder="https://dashboard.stripe.com/…" onChange={(e) => poner('enlace', e.target.value)} /></CampoForm>
+          <CampoForm ancho etiqueta="Nota"><input value={f.nota} onChange={(e) => poner('nota', e.target.value)} /></CampoForm>
+        </GrupoCampos>
         <Mensaje estado={estado} />
-        <div className="adm-acciones adm-fin-botones">
+        <AccionesForm llenas>
           <Boton disabled={estado.enviando} onClick={() => ejecutar('/api/admin/finanzas/calendly', { mes: k.mes, cobrado: f.nada ? '0' : f.cobrado, devuelto: f.nada ? '0' : f.devuelto, comision: f.comision, enlace: f.enlace, nota: f.nota, version: k.fila?.version })}>Guardar</Boton>
-          {k.fila && <Boton variante="peligro" disabled={estado.enviando} onClick={() => { if (window.confirm(`¿Borrar lo apuntado de Calendly en ${nombre}? También se borra su comisión.`)) ejecutar('/api/admin/finanzas/calendly', { accion: 'borrar', mes: k.mes }) }}>Borrar este mes</Boton>}
-        </div>
+          {k.fila && <Boton variante="peligro" disabled={estado.enviando} onClick={async () => { if (await confirmar(`¿Borrar lo apuntado de Calendly en ${nombre}? También se borra su comisión.`, { boton: 'Borrar este mes', peligro: true })) ejecutar('/api/admin/finanzas/calendly', { accion: 'borrar', mes: k.mes }) }}>Borrar este mes</Boton>}
+        </AccionesForm>
+        </Formulario>
       </Tarjeta>
       <ImportarCalendly />
     </Panel>

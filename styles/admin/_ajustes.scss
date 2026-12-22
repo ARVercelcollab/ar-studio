@@ -4,12 +4,29 @@
 
 // ---------- Saltos y submenú (chips) ----------
 
-.adm .adm-ajustes__saltos,
 .adm .adm-ajustes__submenu {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
+
+  // En el móvil, una sola fila que se desliza (antes ocupaba cuatro)
+  @media (max-width: $movil-max) {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > * {
+      flex: none;
+      min-height: 38px;
+    }
+  }
 }
 
 .adm .adm-ajustes__chip,
@@ -279,7 +296,9 @@
       border-bottom: 0;
     }
 
-    td {
+    td,
+    td:first-child,
+    td:last-child {
       padding: 0;
       border: 0;
     }
@@ -297,6 +316,40 @@
     td:not(:first-child):not(.der) {
       color: var(--texto-3);
       font-size: 0.8438rem;
+    }
+  }
+}
+
+// Personas: varios botones por fila. En el móvil van debajo, y en tableta, uno sobre otro
+.adm .adm-ajustes__tabla--personas {
+  @media (max-width: $movil-max) {
+    tr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    td.t-oculto {
+      display: none;
+    }
+
+    td.der {
+      grid-column: 1;
+      grid-row: auto;
+      width: auto;
+      margin-top: 4px;
+      white-space: normal;
+    }
+
+    .adm-ajustes__pies {
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: $ancho-min) {
+    .adm-ajustes__pies {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
     }
   }
 }
@@ -547,4 +600,89 @@
   font-family: var(--fuente-mono);
   font-size: 0.8125rem;
   word-break: break-all;
+}
+
+// ---------- Índice de Ajustes (tarjetas) y página de Precios y reglas ----------
+
+.adm .adm-ajustes__indice {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: $grande-min) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.adm .adm-ajustes__apartado {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  color: var(--tinta);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--marron);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--marron);
+    outline-offset: 2px;
+  }
+}
+
+.adm .adm-ajustes__apartado-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--beige-3);
+  color: var(--marron);
+
+  .ui-icono {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.adm .adm-ajustes__apartado-texto {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+
+  b {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  small {
+    margin-bottom: 6px;
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+}
+
+
+.adm .adm-ajustes__pila--dos {
+  align-items: start;
+
+  @media (min-width: $grande-min) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
 }

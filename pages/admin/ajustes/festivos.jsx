@@ -3,7 +3,7 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import Panel from '../../../components/admin/Panel'
 import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
-import { Tarjeta, Boton, Vacio, Aviso } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Vacio, Aviso, Formulario, AccionesForm, GrupoCampos, CampoForm, MensajeForm } from '../../../components/admin/ui'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { listarFestivos } from '../../../lib/reservas/servicio'
 import { fechaMadrid, textoFecha } from '../../../lib/reservas/tiempo'
@@ -35,14 +35,14 @@ export default function Festivos({ festivos }) {
       <div className="adm-ajustes__pila">
         <Aviso tono="info">La lista inicial de València se sacó de prensa local en noviembre de 2026: compruébala con el calendario laboral oficial.</Aviso>
         <Tarjeta titulo="Añadir un festivo">
-          <form onSubmit={(e) => { e.preventDefault(); enviar({ accion: 'guardar', ...f }) }}>
-            <div className="adm-form">
-              <label>Día<input type="date" required value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></label>
-              <label>Nombre<input value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} placeholder="San José" /></label>
-            </div>
-            {error && <p className="adm-mensaje is-error" role="alert">{error}</p>}
-            <div className="adm-ajustes__botones"><Boton type="submit" icono="mas" disabled={enviando}>Añadir festivo</Boton></div>
-          </form>
+          <Formulario onSubmit={(e) => { e.preventDefault(); enviar({ accion: 'guardar', ...f }) }}>
+            <GrupoCampos>
+              <CampoForm etiqueta="Día"><input type="date" required value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Nombre"><input value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} placeholder="San José" /></CampoForm>
+            </GrupoCampos>
+            <MensajeForm error>{error}</MensajeForm>
+            <AccionesForm><Boton type="submit" icono="mas" disabled={enviando}>Añadir festivo</Boton></AccionesForm>
+          </Formulario>
         </Tarjeta>
         <Tarjeta titulo="Próximos festivos" tabla={festivos.length > 0}>
           {festivos.length === 0 ? <Vacio compacto texto="No hay festivos apuntados desde hoy." /> : (

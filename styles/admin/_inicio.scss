@@ -18,6 +18,10 @@
   }
 
   // La frase del mes
+  .ini-lectura strong {
+    white-space: nowrap;
+  }
+
   .ini-lectura {
     margin: 14px 0 0;
     padding: 13px 18px;
@@ -59,7 +63,8 @@
     }
   }
 
-  @media (min-width: $grande-min) {
+  // Las tres en fila solo si caben de verdad; en un portátil, los movimientos van debajo a lo ancho
+  @media (min-width: 1400px) {
     .ini-tres--3 {
       grid-template-columns: 1.25fr 1fr 1fr;
     }
@@ -67,7 +72,9 @@
     .ini-tres--3 > :last-child {
       grid-column: auto;
     }
+  }
 
+  @media (min-width: $grande-min) {
     .ini-dos {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -88,6 +95,20 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+  }
+
+  // Con poco sitio, el nombre ocupa dos líneas en vez de cortarse
+  @media (max-width: 1399px) {
+    .ini-hoy__quien strong {
+      white-space: normal;
+    }
+  }
+
+  // En tableta, llamar y escribir están dentro de la reserva: aquí manda el nombre
+  @media (min-width: $ancho-min) and (max-width: #{$grande-min - 1px}) {
+    .ini-hoy__lista .ui-contacto {
+      display: none;
     }
   }
 

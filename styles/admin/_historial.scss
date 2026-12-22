@@ -1,0 +1,57 @@
+// Panel · Ajustes › Historial (quién hizo qué). Bajo .adm; usa las variables de _tokens.scss.
+@use 'tokens' as *;
+
+.adm .adm-historial__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm .adm-historial__botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm .adm-historial__cuando {
+  white-space: nowrap;
+
+  span {
+    margin-left: 8px;
+    color: var(--texto-3);
+  }
+}
+
+.adm .adm-historial__quien {
+  font-weight: 600;
+}
+
+.adm .adm-historial__sub {
+  margin-left: 6px;
+  color: var(--texto-3);
+  font-size: 0.8125rem;
+}
+
+.adm .adm-historial__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--marron);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.adm .adm-historial__paginas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--texto-2);
+  font-size: 0.8438rem;
+}

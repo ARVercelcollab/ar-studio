@@ -44,7 +44,9 @@ export default function Cifra({ nombre, valor, sufijo, delta, estado, mini, href
   return <div className={cl}>{cuerpo}</div>
 }
 
-// Fila de totales (Movimientos 44 · Entra 6.815 € · Sale 1.044 € · Diferencia +5.770 €)
+// Totales de una lista, en una sola caja partida (Movimientos 44 · Entra 6.815 € · Sale 1.044 € ·
+// Diferencia +5.770 €), como en la gestión de AR Academy: las cajas con filete son para las cifras
+// principales (<Cifra>). En el móvil van de dos en dos. nota: una línea pequeña bajo la cifra.
 //   <Totales items={[{ nombre: 'Entra', valor: '6.815,38 €', tono: 'bien', importe: true }, …]} />
 export function Totales({ items, className = '' }) {
   return (
@@ -53,6 +55,7 @@ export function Totales({ items, className = '' }) {
         <div key={it.nombre}>
           <span>{it.nombre}</span>
           <b className={[it.tono === 'bien' ? 'ui-bien' : it.tono === 'mal' ? 'ui-mal' : '', it.importe ? 'ui-imp' : ''].filter(Boolean).join(' ')}>{it.valor}</b>
+          {it.nota && <small>{it.nota}</small>}
         </div>
       ))}
     </div>

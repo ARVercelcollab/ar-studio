@@ -1,0 +1,536 @@
+// Panel del estudio · formularios y diálogo (components/admin/ui/Formulario.jsx y Dialogo.jsx),
+// como los de la gestión de AR Academy con los marrones del estudio. Los campos (input, select,
+// textarea) toman su borde, su altura y su foco de la regla común de styles/admin.scss.
+@use 'tokens' as *;
+
+.adm {
+  // ---------- Formulario ----------
+
+  // Grupos en columna: cada uno con su título y sus campos
+  .ui-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .ui-form__grupo {
+    min-width: 0;
+  }
+
+  // Entre un grupo con título y el anterior, una raya fina
+  .ui-form > .ui-form__grupo + .ui-form__grupo:has(> .ui-form__titulo) {
+    padding-top: 16px;
+    border-top: 1px solid var(--linea-2);
+  }
+
+  .ui-form__titulo {
+    margin: 0 0 10px;
+    color: var(--tinta);
+    font: 600 14px/1.3 var(--fuente);
+    letter-spacing: -0.01em;
+  }
+
+  .ui-form__grupo > .ui-form__nota {
+    margin: -4px 0 10px;
+  }
+
+  // Rejilla de campos: una columna en el móvil y dos en ordenador, 12 px entre filas y 14 entre columnas
+  .ui-form__campos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px 14px;
+    align-items: start;
+  }
+
+  @media (min-width: $ancho-min) {
+    .ui-form__campos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    // Lo que va solo en su fila (una nota junto a un campo) se alinea abajo, con el control
+    .ui-form__campos > .ui-form__nota:not(.ui-form__ancho) {
+      align-self: end;
+      padding-bottom: 8px;
+    }
+  }
+
+  // En el móvil, los huecos que solo cuadran las dos columnas no ocupan fila
+  @media (max-width: $movil-max) {
+    .ui-form__campos > div:empty {
+      display: none;
+    }
+  }
+
+  .ui-form__ancho {
+    grid-column: 1 / -1;
+  }
+
+  // Campo: etiqueta, control y, debajo, la ayuda o el error
+  .ui-form__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ui-form__etiqueta {
+    color: var(--texto-2);
+    font: 600 12.5px/1.35 var(--fuente);
+  }
+
+  .ui-form__obligatorio {
+    color: var(--mal);
+  }
+
+  .ui-form__ayuda {
+    color: var(--texto-3);
+    font: 400 11.5px/1.4 var(--fuente);
+  }
+
+  .ui-form__error {
+    color: var(--mal);
+    font: 500 11.5px/1.4 var(--fuente);
+  }
+
+  .ui-form__campo.is-error {
+    input,
+    select,
+    textarea {
+      border-color: var(--mal);
+    }
+  }
+
+  // Dentro de un campo de grupo (conmutador, radios), lo de debajo va en columna
+  div.ui-form__campo {
+    align-items: flex-start;
+
+    > .ui-form__campo,
+    > .ui-form__nota {
+      align-self: stretch;
+    }
+  }
+
+  // Importe grande (lo primero que se escribe en un gasto o un ingreso)
+  .ui-form__importe.ui-form__importe {
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Casilla o radio con su texto
+  .ui-form__casilla {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    color: var(--texto);
+    font: 400 13.5px/1.4 var(--fuente);
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      accent-color: var(--marron);
+    }
+
+    input:disabled + span {
+      color: var(--texto-3);
+    }
+  }
+
+  @media (min-width: $ancho-min) {
+    // Junto a un campo, la casilla se alinea con el control
+    .ui-form__campos > .ui-form__casilla:not(.ui-form__ancho) {
+      align-self: end;
+      padding-bottom: 8px;
+    }
+  }
+
+  // Radios en columna («¿Cómo es la factura?»)
+  .ui-form__radios {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-self: stretch;
+  }
+
+  // Opciones de un toque en botones grandes (categorías del gasto, tipo de ingreso)
+  .ui-form__opciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+
+    button {
+      min-height: 40px;
+      padding: 9px 10px;
+      border: 1px solid var(--linea);
+      border-radius: var(--radio-s);
+      background: var(--superficie);
+      box-shadow: var(--sombra-s);
+      color: var(--tinta);
+      font: 500 13px/1.25 var(--fuente);
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--marron);
+      }
+
+      &[aria-pressed='true'] {
+        background: var(--marron);
+        border-color: var(--marron);
+        color: #fff;
+      }
+    }
+  }
+
+  .ui-form__opciones--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 601px) {
+    .ui-form__opciones {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ui-form__opciones--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  // Subtítulo de un bloque de opciones («Gastos variables», «Material»)
+  .ui-form__subtitulo {
+    margin: 0 0 6px;
+    color: var(--texto-3);
+    font: 500 11.5px/1.3 var(--fuente);
+  }
+
+  .ui-form__bloque + .ui-form__bloque {
+    margin-top: 12px;
+  }
+
+  // Horas libres para elegir de un toque
+  .ui-form__huecos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto-2);
+    font-size: 12.5px;
+
+    button {
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--linea);
+      border-radius: var(--radio-s);
+      background: var(--superficie);
+      color: var(--tinta);
+      font: 500 12.5px/1.2 var(--fuente);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--marron);
+      }
+
+      &[aria-pressed='true'] {
+        background: var(--marron);
+        border-color: var(--marron);
+        color: #fff;
+      }
+    }
+  }
+
+  // Nota gris entre campos; en ámbar, lo que conviene mirar
+  .ui-form__nota {
+    margin: 0;
+    color: var(--texto-3);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .ui-form__nota--aviso {
+    color: var(--aviso);
+  }
+
+  // Enlace dentro de una nota o de un mensaje
+  .ui-form__enlace {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--marron);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &[disabled] {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  // Caja ámbar con varias líneas (avisos que se pueden aceptar, lo que el panel ya sabe)
+  .ui-form__avisos {
+    padding: 10px 12px;
+    border: 1px solid var(--aviso-linea);
+    border-radius: var(--radio-s);
+    background: var(--aviso-fondo);
+    color: var(--texto);
+    font-size: 13px;
+    line-height: 1.5;
+
+    strong {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+  }
+
+  // Botones pequeños junto a un campo («Hoy», «Ayer», «Guardar»): abajo, a la altura del control
+  .ui-form__atajos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  @media (min-width: $ancho-min) {
+    .ui-form__campos > .ui-form__atajos {
+      align-self: end;
+      padding-bottom: 1px;
+    }
+  }
+
+  // Vista previa de una sesión (línea de horas, huecos, errores y avisos), una cosa debajo de otra
+  .ui-form__previa {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // Un grupo aparte dentro de una tarjeta («Añadir categoría» bajo la tabla)
+  .ui-form__aparte {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--linea-2);
+  }
+
+  // Tras la tarjeta de un formulario, la de sus otras acciones («Borrar gasto»)
+  .ui-form.ui-tarjeta + .ui-tarjeta {
+    margin-top: 14px;
+  }
+
+  // Resultado al guardar
+  .ui-form__mensaje {
+    margin: 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--bien);
+    border-radius: var(--radio-s);
+    background: var(--bien-fondo);
+    color: var(--texto);
+    font-size: 13px;
+    line-height: 1.45;
+
+    &.is-error {
+      border-color: var(--mal);
+      background: var(--mal-fondo);
+    }
+  }
+
+  // Fuera de un .ui-form (sueltos en una tarjeta), el mensaje y los botones llevan su aire
+  :not(.ui-form) > .ui-form__mensaje {
+    margin: 10px 0;
+  }
+
+  .ui-form__mensaje:only-child {
+    margin: 0;
+  }
+
+  :not(.ui-form) > .ui-form__acciones,
+  :not(.ui-form) > .ui-form__grupo + .ui-form__grupo {
+    margin-top: 12px;
+  }
+
+  // Botones del pie
+  .ui-form__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .ui-form__acciones--llenas .ui-boton {
+      width: 100%;
+    }
+  }
+
+  // Desplegable dentro de un formulario («Factura, IVA y proveedor · cambiar»)
+  .ui-form__desplegable > summary {
+    margin: 0 0 10px;
+    color: var(--texto-2);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .ui-form__desplegable:not([open]) > summary {
+    margin-bottom: 0;
+  }
+
+  // Tabla sencilla que se edita en el sitio (Movimientos › Categorías)
+  .ui-form__tabla-caja {
+    overflow-x: auto;
+  }
+
+  .ui-form__tabla {
+    width: 100%;
+    font-size: 13px;
+
+    th {
+      padding: 0 8px 8px 0;
+      color: var(--texto-3);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    td {
+      padding: 8px 8px 8px 0;
+      border-top: 1px solid var(--linea-2);
+      vertical-align: top;
+    }
+
+    tr.is-apagado td {
+      color: var(--texto-3);
+    }
+  }
+
+  // ---------- Diálogo ----------
+
+  .ui-dialogo {
+    width: min(540px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: 12px;
+    background: var(--superficie);
+    box-shadow: var(--sombra-capa);
+    color: var(--texto);
+    font-family: var(--fuente);
+    font-size: 13.5px;
+    text-align: left;
+    white-space: normal;
+    overflow: auto;
+
+    &::backdrop {
+      background: rgba(17, 18, 20, 0.4);
+    }
+
+    &[open] {
+      animation: ui-dialogo-entra 0.14s ease-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-dialogo[open] {
+      animation: none;
+    }
+  }
+
+  .ui-dialogo__cab {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 12px;
+
+    h2 {
+      margin: 0;
+      color: var(--tinta);
+      font: 600 16px/1.35 var(--fuente);
+      letter-spacing: -0.01em;
+    }
+
+    .ui-boton-icono {
+      position: relative;
+      flex: none;
+      margin: -4px -6px 0 0;
+
+      // La X se ve de 32 px, pero se pulsa en 44 × 44 px
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
+    }
+  }
+
+  .ui-dialogo__texto {
+    margin: 4px 0 0;
+    color: var(--texto-2);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .ui-dialogo__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 20px 18px;
+  }
+
+  .ui-dialogo__pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--linea);
+    background: var(--superficie-2);
+  }
+
+  // En el móvil, botones cómodos para el dedo y el que acepta, arriba
+  @media (max-width: $movil-max) {
+    .ui-dialogo__pie {
+      flex-direction: column-reverse;
+
+      .ui-boton {
+        width: 100%;
+        min-height: 44px;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+@keyframes ui-dialogo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// En Añadir, los formularios de gasto y de ingreso ya van dentro de una tarjeta: sin caja propia
+.adm .adm-anadir__legado > .ui-form.ui-tarjeta {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}

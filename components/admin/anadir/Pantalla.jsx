@@ -2,7 +2,7 @@
 import { useRouter } from 'next/router'
 import { useEffect, useMemo, useState } from 'react'
 import Panel from '../Panel'
-import { Conmutador, Icono, Aviso } from '../ui'
+import { Conmutador, Icono, Aviso, conImportes } from '../ui'
 import { FormularioGasto, FormularioIngreso } from '../Finanzas'
 import Chat from './Chat'
 import FormReserva from './FormReserva'
@@ -116,7 +116,7 @@ export default function PantallaAnadir({ hoy, miembros, datosGasto, reservasIngr
                 {anadidos.map((a) => (
                   <li key={`${a.cuando}-${a.texto}`}>
                     <Icono nombre="ok" />
-                    <span>{a.enlace ? <a href={a.enlace}>{a.texto}</a> : a.texto}<small>{cuando(a.cuando)}</small></span>
+                    <span>{a.enlace ? <a href={a.enlace}>{conImportes(a.texto)}</a> : conImportes(a.texto)}<small>{cuando(a.cuando)}</small></span>
                   </li>
                 ))}
               </ul>

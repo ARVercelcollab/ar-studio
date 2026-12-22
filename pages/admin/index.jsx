@@ -126,7 +126,7 @@ function Frase({ d }) {
     <p className="ini-lectura">
       En {mes}{enCurso ? ', de momento,' : ''} han entrado <strong>{e(ingresos.actual)}</strong> y han salido <strong>{e(gastos.actual)}</strong> en gastos.{' '}
       {bv >= 0 ? (
-        <>Quedan <strong className={oculto ? '' : 'ui-bien'}>{e(bv)}</strong> de beneficio{margen !== null && !oculto ? ` (de cada 100 € que entran, se quedan ${margen} €)` : ''}.</>
+        <>Quedan <strong className={oculto ? '' : 'ui-bien'}>{e(bv)}</strong> de beneficio{margen !== null && !oculto ? ` (de cada 100 € que entran, se quedan ${margen}\u00a0€)` : ''}.</>
       ) : (
         <>Se ha gastado <strong className={oculto ? '' : 'ui-mal'}>{e(-bv)} más</strong> de lo que ha entrado.</>
       )}
@@ -155,7 +155,7 @@ function Ultimos({ lista }) {
             const cuerpo = (
               <>
                 <strong>{m.concepto}</strong>
-                <span className="ui-filas__sub"><i className="ui-punto" style={{ background: PUNTO[m.fuente] || 'var(--g-gris)' }} aria-hidden="true" />{m.categoria}{m.quien ? ` · ${m.quien}` : ''}{m.fijo ? ' · fijo' : ''}</span>
+                <span className="ui-filas__sub"><i className="ui-punto" style={{ background: PUNTO[m.fuente] || 'var(--g-gris)' }} aria-hidden="true" />{m.quien ? `${m.quien} · ` : ''}{m.categoria}{m.fijo ? ' · fijo' : ''}</span>
               </>
             )
             return (

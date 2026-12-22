@@ -1,9 +1,9 @@
 // Ficha del miembro · las tres tarjetas de arriba: horas de este mes, cobro mensual, y contrato y fianza.
 import { useState } from 'react'
 import Link from 'next/link'
-import { Tarjeta, Boton, Etiqueta, Datos } from '../../ui'
+import { Tarjeta, Boton, Etiqueta, Datos, GrupoCampos, CampoForm, confirmar } from '../../ui'
 import { consecuenciasBaja, proximoCobro, finCaducidad } from '../../../../lib/suscripciones/reglas'
-import { textoFechaCorta } from '../../../../lib/reservas/tiempo'
+import { textoFechaCorta, fechaMadrid } from '../../../../lib/reservas/tiempo'
 import { useAccion, Mensaje, Desplegable, METODOS, METODOS_A_MANO, h, fecha, fechaHoraCorta, caducidad, euros } from './comun'
 import { Horas } from '../ListaMiembros'
 
@@ -23,7 +23,7 @@ export function HorasMes({ estado, resumenActual: r, resumenSiguiente, condicion
       <p className="mb-grande">{h(r.usadas)} <small>de {h(r.horas)}</small></p>
       <Horas usadas={r.usadas} total={r.horas} />
       <p className="mb-pequeno">
-        {detalle || 'Aún no ha reservado nada este mes.'}
+        {detalle ? `${detalle}.` : 'Aún no ha reservado nada este mes.'}
         {r.restantes > 0 && r.diasParaCaducar >= 0 && <> Le quedan <b>{h(r.restantes)}</b>: lo que no use se pierde el {textoFechaCorta(r.ultimoDia)}{r.diasParaCaducar <= 7 ? ` (en ${r.diasParaCaducar} ${r.diasParaCaducar === 1 ? 'día' : 'días'})` : ''}.</>}
       </p>
       {resumenSiguiente && (
@@ -65,7 +65,7 @@ export function CobroMensual({ sus, cuotas, cobros, cobroDisponible, hoy }) {
       <div className="mb-botones">
         {sus.cobroAuto && (
           <Boton variante="secundario" tam="peq" disabled={estado.enviando}
-            onClick={() => { if (window.confirm('¿Dejar de cobrar solo? Las cuotas siguientes habrá que marcarlas a mano (o mandar el enlace de pago).')) ejecutar(url, { accion: 'cobro_auto', activar: false }) }}>Dejar de cobrar</Boton>
+            onClick={async () => { if (await confirmar('¿Dejar de cobrar solo? Las cuotas siguientes habrá que marcarlas a mano (o mandar el enlace de pago).', { boton: 'Dejar de cobrar' })) ejecutar(url, { accion: 'cobro_auto', activar: false }) }}>Dejar de cobrar</Boton>
         )}
         {!sus.cobroAuto && sus.tarjeta && cobroDisponible && (
           <Boton variante="secundario" tam="peq" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'cobro_auto', activar: true })}>Volver a cobrar solo</Boton>
@@ -155,8 +155,9 @@ function Fianza({ sus, hoy }) {
     resumen = (
       <>
         <Etiqueta tono={fueraDePlazo ? 'mal' : 'aviso'} punto>{fueraDePlazo ? 'Fuera de plazo' : 'Pendiente'}</Etiqueta>{' '}
-        <span className="ui-imp">{euros(sus.fianzaCent)}</span> por transferencia.
+        <span className="ui-imp">{euros(sus.fianzaCent)}</span> por transferencia o Bizum.
         {sus.fianzaLimite ? ` Plazo de 7 días: ${fueraDePlazo ? 'acabó' : 'hasta'} el ${fecha(sus.fianzaLimite)}.` : sus.contratoEstado === 'pendiente' ? ' El plazo de 7 días empieza al firmar el contrato.' : ''}
+        {sus.fianzaAvisadaEn ? ` Dice que hizo la transferencia el ${fecha(fechaMadrid(sus.fianzaAvisadaEn))}.` : ''}
       </>
     )
   } else if (sus.fianzaEstado === 'cobrada') resumen = <><Etiqueta tono="bien" punto>Recibida</Etiqueta> <span className="ui-imp">{euros(sus.fianzaCent)}</span>{sus.fianzaMetodo ? ` por ${(METODOS[sus.fianzaMetodo] || sus.fianzaMetodo).toLowerCase()}` : ''}{sus.fianzaCobradaEn ? ` el ${fecha(sus.fianzaCobradaEn)}` : ''}.</>
@@ -169,11 +170,11 @@ function Fianza({ sus, hoy }) {
       <p className="mb-pequeno">{resumen}{sus.fianzaNota ? ` ${sus.fianzaNota}` : ''}</p>
       {['pendiente', 'sin_fianza'].includes(sus.fianzaEstado) && (
         <Desplegable titulo="Marcar como recibida">
-          <div className="adm-form">
-            <label>Importe (€)<input inputMode="decimal" value={f.euros} onChange={poner('euros')} /></label>
-            <label>Cómo<select value={f.metodo} onChange={poner('metodo')}>{METODOS_A_MANO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
-            <label>Cuándo<input type="date" max={hoy} value={f.fecha} onChange={poner('fecha')} /></label>
-          </div>
+          <GrupoCampos>
+            <CampoForm etiqueta="Importe (€)"><input inputMode="decimal" value={f.euros} onChange={poner('euros')} /></CampoForm>
+            <CampoForm etiqueta="Cómo"><select value={f.metodo} onChange={poner('metodo')}>{METODOS_A_MANO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></CampoForm>
+            <CampoForm etiqueta="Cuándo"><input type="date" max={hoy} value={f.fecha} onChange={poner('fecha')} /></CampoForm>
+          </GrupoCampos>
           <div className="mb-botones">
             <Boton tam="peq" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'fianza', fianza: 'cobrada', ...f })}>Guardar</Boton>
             {sus.fianzaEstado === 'pendiente' && <Boton variante="secundario" tam="peq" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'fianza', fianza: 'sin_fianza', nota: f.nota })}>No deja fianza</Boton>}
@@ -183,11 +184,11 @@ function Fianza({ sus, hoy }) {
       {sus.fianzaEstado === 'cobrada' && sus.ultimoDia && (
         <>
           {recomendacion && <p className="mb-pequeno">{recomendacion === 'devolver' ? 'Según las condiciones, se le devuelve (si el estudio y el equipo están bien).' : 'No cumple la permanencia: según las condiciones, la pierde.'}</p>}
-          <div className="adm-form">
-            <label>Se devuelve (€)<input inputMode="decimal" value={f.euros} onChange={poner('euros')} /></label>
-            <label>Fecha<input type="date" max={hoy} value={f.fecha} onChange={poner('fecha')} /></label>
-            <label className="adm-ancho">Nota{recomendacion === 'retener' ? ' (obligatoria si os la quedáis)' : ''}<input value={f.nota} onChange={poner('nota')} placeholder="Si se devuelve solo una parte o os la quedáis, explica por qué" /></label>
-          </div>
+          <GrupoCampos>
+            <CampoForm etiqueta="Se devuelve (€)"><input inputMode="decimal" value={f.euros} onChange={poner('euros')} /></CampoForm>
+            <CampoForm etiqueta="Fecha"><input type="date" max={hoy} value={f.fecha} onChange={poner('fecha')} /></CampoForm>
+            <CampoForm ancho etiqueta={<>Nota{recomendacion === 'retener' ? ' (obligatoria si os la quedáis)' : ''}</>}><input value={f.nota} onChange={poner('nota')} placeholder="Si se devuelve solo una parte o os la quedáis, explica por qué" /></CampoForm>
+          </GrupoCampos>
           <div className="mb-botones">
             <Boton variante={recomendacion === 'retener' ? 'secundario' : 'primario'} tam="peq" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'fianza', fianza: 'devolver', ...f })}>Apuntar devuelta</Boton>
             <Boton variante={recomendacion === 'devolver' ? 'secundario' : 'primario'} tam="peq" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'fianza', fianza: 'retener', nota: f.nota, fecha: f.fecha })}>Os la quedáis</Boton>

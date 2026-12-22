@@ -1,7 +1,7 @@
 // Piezas comunes de Movimientos, Mes a mes e Impuestos: importes, etiqueta de factura, ficha
 // lateral de un movimiento, avisos «Para revisar» y el botón de exportar para la gestoría.
 import { useState } from 'react'
-import { Boton, Ficha, FichaBloque, FichaAcciones, Datos, Etiqueta, Punto, Aviso, Icono } from '../ui'
+import { Boton, Ficha, FichaBloque, FichaAcciones, Datos, Etiqueta, Punto, Aviso, Icono, confirmar } from '../ui'
 import { useAccion } from '../Finanzas'
 import { pedirJson } from '../../../lib/reservas/navegador'
 import { euros } from '../../../lib/finanzas/calculos'
@@ -83,7 +83,7 @@ function ReenviarFactura({ m }) {
   const url = o.tipo === 'reserva' ? `/api/admin/reservas/${o.id}` : o.tipo === 'cuota' ? `/api/admin/cuotas/${o.id}` : null
   if (!url || !m.factura.id || m.tipo !== 'cobro') return null
   async function reenviar() {
-    if (!window.confirm(`¿Volver a mandar la factura ${m.factura.codigo} al cliente?`)) return
+    if (!(await confirmar(`¿Volver a mandar la factura ${m.factura.codigo} al cliente?`, { boton: 'Mandar factura' }))) return
     setEstado({ enviando: true, mensaje: null, error: false })
     try {
       const r = await pedirJson(url, { method: 'POST', body: { accion: 'factura' } })

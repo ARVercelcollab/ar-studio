@@ -60,6 +60,9 @@ html.adm-con-capa {
   .ui-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ui-mono { font-family: var(--fuente-mono); font-size: 0.92em; }
 
+  // Los importes no se parten («184» en una línea y «€» en la siguiente)
+  .ui-imp { white-space: nowrap; }
+
   // «Ocultar importes»: lo marcado con ui-imp se difumina
   &.is-ocultos .ui-imp {
     filter: blur(7px);
@@ -137,9 +140,10 @@ html.adm-con-capa {
   gap: 2px;
   margin-left: auto;
 
+  // 44 × 44 px de área táctil (los iconos se quedan en 20 px)
   .adm-boton-ojo {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     color: var(--beige-3);
 
     .ui-icono {
@@ -161,8 +165,8 @@ html.adm-con-capa {
 .adm-cab-movil__yo {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -249,6 +253,11 @@ html.adm-con-capa {
     > .ui-conmutador {
       flex: 1 1 auto;
       justify-content: space-between;
+    }
+
+    // Los dos lados del conmutador, igual de anchos
+    > .ui-conmutador > * {
+      flex: 1 1 auto;
     }
   }
 }
@@ -486,41 +495,6 @@ html.adm-con-capa {
     text-decoration: none;
   }
 
-  // «Añadir», donde la academia tiene el buscador
-  .adm-lateral__anadir {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 2px 8px;
-    padding: 7px 10px;
-    border: 1px solid var(--linea);
-    border-radius: var(--radio-s);
-    background: var(--superficie);
-    color: var(--texto);
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: border-color 0.15s;
-
-    .ui-icono {
-      width: 15px;
-      height: 15px;
-      color: var(--marron);
-      stroke-width: 2;
-    }
-
-    &:hover {
-      border-color: var(--linea-fuerte);
-      color: var(--tinta);
-    }
-
-    &[aria-current='page'] {
-      border-color: var(--marron);
-      box-shadow: 0 0 0 1px var(--marron);
-      color: var(--marron);
-    }
-  }
-
   .adm-menu__titulo {
     margin: 16px 10px 6px;
     color: var(--texto-3);
@@ -641,7 +615,11 @@ html.adm-con-capa {
   }
 
   .adm-contenido {
-    padding: 30px 38px 60px;
+    padding: 30px 24px 60px;
+
+    @media (min-width: $grande-min) {
+      padding-inline: 38px;
+    }
   }
 
   .adm .adm__cabecera {
@@ -867,7 +845,7 @@ html.adm-con-capa {
 
     > div:first-child {
       min-width: 0;
-      flex: 1 1 200px;
+      flex: 1 1 110px;
     }
   }
 
@@ -1102,20 +1080,29 @@ html.adm-con-capa {
     }
   }
 
-  // Totales de una lista (Movimientos 44 · Entra · Sale · Diferencia): cuatro cifras en caja
+  // Totales de una lista (Movimientos 44 · Entra · Sale · Diferencia): una sola caja partida con
+  // rayas finas, como la gestión de AR Academy (las cajas con filete son para las cifras principales).
+  // Las rayas son el fondo que asoma por el hueco de 1 px: valen para cualquier reparto.
   .ui-totales {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 1px;
     margin-bottom: 14px;
+    background: var(--linea-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
 
     > div {
       min-width: 0;
-      padding: 15px 18px;
+      padding: 14px 16px;
       background: var(--superficie);
-      border: 1px solid var(--linea);
-      border-radius: var(--radio);
-      box-shadow: inset 0 3px 0 var(--marron), var(--sombra);
+    }
+
+    // En el móvil van de dos en dos: si son impares, la última ocupa la fila
+    > div:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
 
     span {
@@ -1127,10 +1114,10 @@ html.adm-con-capa {
 
     b {
       display: block;
-      margin-top: 8px;
+      margin-top: 6px;
       color: var(--tinta);
-      font: 600 22px/1.1 var(--fuente);
-      letter-spacing: -0.02em;
+      font: 600 18px/1.15 var(--fuente);
+      letter-spacing: -0.01em;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
@@ -1139,15 +1126,25 @@ html.adm-con-capa {
 
     b.ui-bien { color: var(--bien); }
     b.ui-mal { color: var(--mal); }
+
+    small {
+      display: block;
+      margin-top: 3px;
+      color: var(--texto-3);
+      font-size: 12px;
+    }
   }
 
   @media (min-width: $ancho-min) {
     .ui-totales {
       grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
-      gap: 14px;
 
-      b {
-        font-size: 26px;
+      > div {
+        padding: 16px 18px;
+      }
+
+      > div:last-child:nth-child(odd) {
+        grid-column: auto;
       }
     }
   }
@@ -1321,9 +1318,15 @@ html.adm-con-capa {
     margin-bottom: 12px;
   }
 
+  @media (min-width: $grande-min) {
+    .ui-filtros.ui-filtros {
+      grid-template-columns: repeat(var(--columnas, 5), minmax(0, 1fr));
+    }
+  }
+
   @media (min-width: $ancho-min) {
     .ui-filtros {
-      grid-template-columns: repeat(var(--columnas, 5), minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -1390,13 +1393,99 @@ html.adm-con-capa {
     color: var(--texto-2);
   }
 
+  // Chip de filtro de un toque con su número («Todas 11 · Sin pagar 2»); el elegido, en marrón
+  .ui-chip--filtro {
+    min-height: 36px;
+    padding: 0 12px;
+    border-color: var(--linea);
+    background: var(--superficie);
+    color: var(--texto-2);
+    font-size: 13px;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--linea-fuerte);
+      color: var(--tinta);
+    }
+
+    &[aria-pressed='true'],
+    &[aria-current='true'] {
+      background: var(--marron);
+      border-color: var(--marron);
+      color: #fff;
+    }
+  }
+
+  .ui-chip__n {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--superficie-3);
+    color: var(--texto-2);
+    font: 600 11px/18px var(--fuente);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-chip--filtro[aria-pressed='true'] .ui-chip__n,
+  .ui-chip--filtro[aria-current='true'] .ui-chip__n {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+  }
+
+  // «Por revisar» y parecidos: en ámbar mientras no esté elegido
+  .ui-chip--aviso:not([aria-pressed='true']):not([aria-current='true']) {
+    border-color: var(--aviso-linea);
+    background: var(--aviso-fondo);
+    color: var(--aviso);
+
+    .ui-chip__n {
+      background: var(--aviso);
+      color: #fff;
+    }
+  }
+
+  // En el móvil, si no caben, se deslizan de lado en vez de ocupar tres filas
+  .ui-chips--filtro {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding-inline: 16px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ui-chip {
+      flex: none;
+    }
+  }
+
+  @media (min-width: $ancho-min) {
+    .ui-chips--filtro {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+
+    .ui-chip--filtro {
+      min-height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+  }
+
   // Tablas
   .ui-tabla-caja {
     background: var(--superficie);
     border: 1px solid var(--linea);
     border-radius: var(--radio);
     box-shadow: var(--sombra);
-    overflow: hidden;
+    // Si alguna vez no cabe, se desliza: nunca se queda una columna cortada
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .ui-tarjeta--tabla .ui-tabla-caja {
@@ -1448,6 +1537,10 @@ html.adm-con-capa {
 
     .der {
       text-align: right;
+
+      .ui-tabla__sub {
+        justify-content: flex-end;
+      }
     }
 
     tbody tr.ui-fila {
@@ -1489,6 +1582,13 @@ html.adm-con-capa {
     color: var(--texto-3);
     font-size: 12.5px;
     line-height: 1.35;
+  }
+
+  // Tableta y ventanas estrechas: fuera las columnas que menos se miran
+  @media (min-width: $ancho-min) and (max-width: #{$grande-min - 1px}) {
+    .t-oculto {
+      display: none;
+    }
   }
 
   @media (max-width: $movil-max) {
@@ -1894,6 +1994,64 @@ html.adm-con-capa {
     margin-top: 10px;
   }
 
+  // Vacío grande, para una pantalla entera sin nada: icono en su cuadro, título, explicación y el
+  // botón del primer paso (como la gestión de AR Academy)
+  .ui-vacio--grande {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 44px 24px;
+    text-align: center;
+    font-size: 13.5px;
+
+    .ui-vacio__icono {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 4px;
+      border-radius: 12px;
+      background: var(--beige-3);
+      color: var(--marron);
+
+      .ui-icono {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    .ui-vacio__titulo {
+      color: var(--tinta);
+      font: 600 16px/1.3 var(--fuente);
+      letter-spacing: -0.01em;
+    }
+
+    .ui-vacio__texto {
+      max-width: 560px;
+      color: var(--texto-2);
+    }
+
+    .ui-vacio__accion {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    &.ui-vacio--bien .ui-vacio__icono {
+      background: var(--bien-fondo);
+      color: var(--bien);
+    }
+  }
+
+  .ui-vacio--tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+  }
+
   .ui-aviso {
     display: flex;
     gap: 10px;
@@ -1965,6 +2123,48 @@ html.adm-con-capa {
   .adm.adm-app .ui-control.ui-control {
     font-size: 16px;
     min-height: 40px;
+  }
+
+  // Y todo lo que se toca, con sitio para el dedo
+  .adm.adm-app {
+    .ui-boton {
+      min-height: 40px;
+    }
+
+    .ui-boton--peq,
+    .ui-boton--texto {
+      min-height: 36px;
+    }
+
+    .ui-boton-icono {
+      width: 38px;
+      height: 38px;
+    }
+
+    .ui-chip:is(a, button) {
+      min-height: 36px;
+    }
+
+    .ui-conmutador {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      a,
+      button {
+        flex-shrink: 0;
+        min-height: 36px;
+      }
+    }
+
+    .ui-selector :is(a, button) {
+      width: 40px;
+      height: 36px;
+    }
   }
 }
 

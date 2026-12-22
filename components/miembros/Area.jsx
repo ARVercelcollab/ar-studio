@@ -7,8 +7,9 @@ import ParaTi from './Avisos'
 import TuPlan from './TuPlan'
 import { Proxima, ProximasSesiones, SesionesPasadas } from './Sesiones'
 import { Icono } from './Iconos'
-import { h, fechaCorta, ESTADOS_PLAN, cuotaDelPlan } from './formato'
+import { h, fechaCorta, capital, ESTADOS_PLAN, cuotaDelPlan } from './formato'
 import { deArea } from './datos'
+import { FOTOS_EN_COLOR } from './decisiones'
 
 // Barra de horas: usadas · reservadas · libres
 function Barra({ horas, usadas, reservadas, restantes }) {
@@ -91,13 +92,16 @@ export default function Area(props) {
   const aviso = props.aviso || null
   const estado = suscripcion.estadoTexto || ESTADOS_PLAN[suscripcion.estado]
   const plan = suscripcion.planNombre ? `Plan ${suscripcion.planNombre}` : 'Tu plan'
-  const ante = [plan, estado, periodo?.texto].filter(Boolean).join(' · ')
+  // Arriba, el plan y el estado; debajo del saludo, el mes y lo que le queda (como la academia)
+  const ante = [plan, estado].filter(Boolean).join(' · ')
+  const linea = periodo?.texto ? [capital(periodo.texto), periodo.restantes != null ? `te quedan ${h(Math.max(0, periodo.restantes))}` : null].filter(Boolean).join(' · ') : null
   const puede = suscripcion.puedeReservar !== false
   return (
-    <Marco activo="inicio" nombre={miembro.nombre} plan={plan} avisos={avisos.length}>
-      <section className="mb-hero" style={{ backgroundImage: 'url(/media/portada/arco-y-planta.jpg)' }}>
+    <Marco activo="inicio" nombre={miembro.nombre} plan={plan} avisos={avisos.length} menuAbierto={props.menuAbierto}>
+      <section className={`mb-hero${FOTOS_EN_COLOR ? '' : ' mb-gris'}`} style={{ backgroundImage: 'url(/media/portada/arco-y-planta.jpg)' }}>
         <p className="ed-ante">{ante}</p>
         <h1 className="ed-t1">Hola, <b>{miembro.nombre || 'miembro'}</b></h1>
+        {linea && <p className="mb-hero__linea">{linea}</p>}
       </section>
 
       <Vuelta aviso={aviso} />
@@ -105,7 +109,7 @@ export default function Area(props) {
       <div className="ed-rejilla ed-rejilla--21 mb-inicio">
         <div className="ed-pila">
           {proximas[0] && <Proxima s={proximas[0]} />}
-          <ParaTi avisos={avisos} cuotas={cuotas} />
+          <ParaTi avisos={avisos} cuotas={cuotas} api={props.api || null} />
           <ProximasSesiones sesiones={proximas} puedeReservar={puede} />
           <SesionesPasadas sesiones={pasadas} />
         </div>
@@ -130,6 +134,10 @@ export function avisoDeVuelta(q = {}) {
   }
   if (uno(q.pago) === 'revision') return { tono: 'aviso', texto: 'Hemos recibido el pago, pero tenemos que revisar tu sesión. Te escribimos enseguida.' }
   if (uno(q.pago) === 'espera') return { tono: 'info', texto: 'Estamos esperando la confirmación del banco. En unos minutos la verás aquí; si no, escríbenos.' }
+  // La fianza con Bizum (vuelta del banco)
+  if (uno(q.fianza) === 'bizum') return { tono: 'bien', texto: 'Fianza recibida con Bizum. Ya puedes reservar tu sesión.' }
+  if (uno(q.fianza) === 'espera') return { tono: 'info', texto: 'Estamos esperando la confirmación del banco para tu fianza. En unos minutos la verás aquí.' }
+  if (uno(q.fianza) === 'ko') return { tono: 'mal', texto: 'El pago de la fianza con Bizum no se ha completado y no se ha cobrado nada. Puedes intentarlo otra vez o hacer la transferencia.' }
   if (uno(q.pago) === 'ko') return { tono: 'mal', texto: 'El pago no se ha completado y la sesión aún no está reservada. Te guardamos la hora unos minutos: en «Próximas sesiones» puedes pagarla o soltarla. Si el banco te ha cobrado, escríbenos.' }
   return null
 }

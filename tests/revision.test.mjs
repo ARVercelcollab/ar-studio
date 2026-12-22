@@ -42,6 +42,7 @@ import * as S from '../lib/reservas/servicio.js'
 import * as F from '../lib/facturas/servicio.js'
 import * as A from '../lib/suscripciones/alta.js'
 import * as SUS from '../lib/suscripciones/servicio.js'
+import * as PP from '../lib/miembros/primeros-pasos.js'
 import { tareasPendientes, cuotaImpagada } from '../lib/suscripciones/reglas.js'
 import { LOGO_PNG_BASE64 } from '../lib/facturas/logo.js'
 import { contratoSecciones, condicionesModelo, CONTRATO_VERSION } from '../lib/suscripciones/contrato.js'
@@ -52,6 +53,7 @@ import { abrirSesion } from '../lib/admin/auth.js'
 import { fechaMadrid, sumarDias, diaSemana } from '../lib/reservas/tiempo.js'
 import rutaNueva from '../pages/api/admin/reservas/nueva.js'
 import rutaReserva from '../pages/api/admin/reservas/[id].js'
+import rutaSuscripcion from '../pages/api/admin/suscripciones/[id].js'
 import rutaFacturaCliente from '../pages/api/reservas/[token]/factura.js'
 
 after(() => cerrarDb())
@@ -371,7 +373,7 @@ test('impago: el contrato dice que se pierde la fianza y «Para hacer» pide dec
   assert.match(t, /Impago: mientras una cuota esté sin pagar/)
   assert.match(t, /no puede usar el estudio ni reservar sesiones/)
   assert.match(t, /pierde el depósito de garantía/)
-  assert.equal(CONTRATO_VERSION, '2026-11-20.2')
+  assert.equal(CONTRATO_VERSION, '2026-12-22.1')
   const tareas = tareasPendientes({
     fichas: [{ sus: { id: 1, nombre: 'Ana', cobroAuto: true, fechaInicio: '2026-01-01', mesPrueba: false }, cuotas: [{ estado: 'pendiente', cobroEstado: 'agotado', desde: '2026-02-01', importeCent: 19900 }] }],
     hoy: '2026-02-10',
@@ -432,6 +434,23 @@ test('fianza: 7 días desde la firma; se ve el plazo y fuera de plazo sale en «
   assert.match(firmado.html, /Tienes hasta el/)
   const t = JSON.stringify(contratoSecciones({ c: { ...condicionesModelo('creator'), cobroAuto: true }, estudio: { nombre: null, nif: null }, iban: null }))
   assert.match(t, /en los 7 días siguientes a la firma de este contrato/)
+  assert.match(t, /podrá reservar su primera sesión cuando EL ESTUDIO haya recibido el depósito/)
+  // El correo del contrato no dice que ya puede reservar; el de la fianza recibida, sí
+  assert.match(firmado.html, /En cuanto la recibamos podrás reservar tu primera sesión/)
+  assert.doesNotMatch(firmado.html, /Ya puedes reservar/)
+  assert.equal(await A.avisarFianzaRecibida(sus, BASE), false) // pendiente: no se avisa
+  const antes = buzon.length
+  await PP.marcarFianzaVista(sus, { hecha: true, base: BASE })
+  assert.match(buzon.at(-1).subject, /^Fianza por comprobar/)
+  assert.match(buzon.at(-1).html, /hasta entonces no puede reservar/)
+  // El estudio la marca cobrada en el panel: se le avisa, una vez
+  const marcar = () => llamar(rutaSuscripcion, { query: { id: String(sus.id) }, body: { accion: 'fianza', fianza: 'cobrada', metodo: 'transferencia', fecha: fechaMadrid(ahora) } })
+  const marcada = await marcar()
+  assert.equal(marcada.statusCode, 200)
+  assert.match(marcada.cuerpo.mensaje, /Le hemos avisado por correo de que ya puede reservar/)
+  await marcar()
+  assert.equal(buzon.length, antes + 2)
+  assert.match(buzon.at(-1).subject, /ya puedes reservar/)
   // Dentro del plazo, tarea normal; pasado, urgente
   const dentro = tareasPendientes({ fichas: [{ sus, cuotas: [] }], hoy: sus.fianzaLimite }).find((x) => x.tipo === 'fianza_cobrar')
   assert.equal(dentro.urgente, false)

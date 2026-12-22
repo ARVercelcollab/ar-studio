@@ -78,6 +78,17 @@
     }
   }
 
+  // En tableta sobra la barrita: queda el «0 de 8 h» y el nombre tiene sitio
+  @media (min-width: $ancho-min) and (max-width: #{$grande-min - 1px}) {
+    .mb-tabla .mb-horas__pista {
+      display: none;
+    }
+  }
+
+  .mb-tabla .der .ui-tabla__sub {
+    white-space: nowrap;
+  }
+
   .mb-horas__texto {
     color: var(--texto);
     font-size: 0.875rem;
@@ -110,7 +121,7 @@
   // ---------- Para hacer ----------
 
   .mb-parahacer {
-    margin: 16px 0 4px;
+    margin: 16px 0;
   }
 
   .mb-parahacer__lista {
@@ -189,6 +200,7 @@
       margin: 0 -16px;
       padding: 0 16px 6px;
       overflow-x: auto;
+      scroll-padding-inline: 16px;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
     }

@@ -89,8 +89,8 @@ export default function VistaClientes({ clientes, ficha, hoy, anio, inicial }) {
         <Tarjeta><Vacio icono="buscar" texto="Nadie con estos filtros." /></Tarjeta>
       ) : (
         <Tabla lista titulo="Clientes" className="rsv-tabla-clientes" columnas={[
-          { texto: 'Cliente' }, { texto: 'Reservas', der: true }, { texto: 'Horas', der: true }, { texto: 'Pagado', der: true },
-          { texto: 'Última vez' }, { texto: 'Suele hacer' }, { texto: <span className="ui-solo-lector">Contacto</span>, clave: 'contacto' },
+          { texto: 'Cliente' }, { texto: 'Reservas', der: true }, { texto: 'Horas', der: true, clase: 't-oculto' }, { texto: 'Pagado', der: true },
+          { texto: 'Última vez' }, { texto: 'Suele hacer', clase: 't-oculto' }, { texto: <span className="ui-solo-lector">Contacto</span>, clave: 'contacto', clase: 't-oculto' },
         ]}>
           {lista.map((c) => {
             const cuenta = f.periodo === 'anio' ? c.anio : c.total
@@ -102,7 +102,7 @@ export default function VistaClientes({ clientes, ficha, hoy, anio, inicial }) {
                       <button type="button" className="rsv-enlace-fila" onClick={() => abrir(c.clave)}>{c.nombre} {c.apellidos}</button>
                       {' '}<EtiquetasCliente c={c} />
                     </>}
-                    sub={<>{c.email && <span className="rsv-solo-ancho">{c.email} ·</span>}{c.telefono || (!c.email ? '—' : '')}</>}
+                    sub={<>{c.email && <span className={c.telefono ? 'rsv-solo-ancho' : undefined}>{c.email}{c.telefono ? ' ·' : ''}</span>}{c.telefono || (!c.email ? '—' : '')}</>}
                   />
                 </td>
                 <td className="der m-fila rsv-c-reservas">
@@ -111,11 +111,11 @@ export default function VistaClientes({ clientes, ficha, hoy, anio, inicial }) {
                     sub={f.periodo === 'anio' ? `${c.total} en total` : cuenta ? `${c.anio} este año` : c.miembro ? 'acaba de empezar' : ''}
                   />
                 </td>
-                <td className="der m-oculto ui-num">{horasTexto(c.horas)}</td>
+                <td className="der m-oculto t-oculto ui-num">{horasTexto(c.horas)}</td>
                 <td className="der m-derecha"><span className="ui-imp ui-num">{euros(c.pagadoCent, { decimales: false })}</span></td>
-                <td className="m-fila"><UltimaVez c={c} hoy={hoy} /></td>
-                <td className="m-oculto"><span className="rsv-peq ui-t2">{c.actividad || '—'}</span></td>
-                <td className="m-fila rsv-celda-contacto"><Contacto telefono={c.telefono} nombre={c.nombre} /></td>
+                <td className="m-fila rsv-c-ultima"><UltimaVez c={c} hoy={hoy} /></td>
+                <td className="m-oculto t-oculto"><span className="rsv-peq ui-t2">{c.actividad || '—'}</span></td>
+                <td className="m-fila t-oculto rsv-celda-contacto"><Contacto telefono={c.telefono} nombre={c.nombre} /></td>
               </tr>
             )
           })}

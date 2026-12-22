@@ -1,0 +1,237 @@
+// Panel del estudio · lo del marco que es como el de la gestión de AR Academy (components/marco y
+// .lat__buscar / .yo de su maqueta): la caja «Buscar» del menú, la persona del pie con su menú, y en
+// el móvil la campana de la barra de arriba y los números de la hoja «Más». El resto del armazón
+// (menú, barras, hoja) sigue en _ui.scss.
+@use 'tokens' as *;
+
+// ---------- Móvil: barra de arriba ----------
+
+.adm-cab-movil__iconos {
+  .adm-boton-ojo {
+    position: relative;
+
+    &[aria-current='page'] {
+      background: rgba(241, 235, 229, 0.18);
+      color: #fff;
+    }
+  }
+}
+
+// Hay algo por revisar: punto rojo en la campana (como el de las pestañas de abajo)
+.adm-cab-movil__punto {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5532a;
+  box-shadow: 0 0 0 2px var(--marron);
+}
+
+// ---------- Móvil: hojas («Más» y la cuenta) ----------
+
+.adm-hoja__n {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--marron);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 21px;
+  text-align: center;
+}
+
+.adm-hoja a[aria-current='page'] .adm-hoja__n {
+  background: #fff;
+  color: var(--marron);
+}
+
+.adm-hoja button[aria-pressed='true'] .ui-icono {
+  color: var(--marron);
+}
+
+// «Salir», apartado del resto para no pulsarlo sin querer
+.adm-hoja .adm-hoja__salir {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--linea-2);
+}
+
+// ---------- Ordenador: menú lateral ----------
+
+@media (min-width: $ancho-min) {
+  // «Buscar» con su atajo, arriba del menú, como en la academia
+  .adm-lateral__buscar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 2px 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-s);
+    background: var(--superficie);
+    color: var(--texto-3);
+    font-size: 13px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+
+    .ui-icono {
+      width: 15px;
+      height: 15px;
+    }
+
+    kbd {
+      margin-left: auto;
+      padding: 0 5px;
+      border: 1px solid var(--linea);
+      border-radius: 4px;
+      color: var(--texto-3);
+      font: 500 10.5px/1.6 var(--fuente);
+      white-space: nowrap;
+    }
+
+    &:hover {
+      border-color: var(--linea-fuerte);
+      color: var(--texto-2);
+    }
+
+    &[aria-current='page'] {
+      border-color: var(--marron);
+      box-shadow: 0 0 0 1px var(--marron);
+      color: var(--marron);
+    }
+  }
+
+  // La persona: un botón que abre su menú hacia arriba
+  .adm-yo {
+    position: relative;
+    margin-top: 6px;
+  }
+
+  .adm-yo__boton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--superficie);
+    color: var(--texto);
+    font-family: var(--fuente);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background: var(--superficie-2);
+      border-color: var(--linea-fuerte);
+    }
+
+    > .ui-icono {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-left: auto;
+      color: var(--texto-3);
+      transition: transform 0.15s;
+    }
+
+    &[aria-expanded='true'] > .ui-icono {
+      transform: rotate(180deg);
+    }
+  }
+
+  .adm-yo__texto {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+
+    b,
+    small {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    b {
+      color: var(--tinta);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    small {
+      color: var(--texto-3);
+      font-size: 11.5px;
+    }
+  }
+
+  .adm-yo__menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 70vh;
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--superficie);
+    box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .adm-yo__titulo {
+    padding: 6px 8px 4px;
+    overflow: hidden;
+    color: var(--texto-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .adm-yo__opcion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: var(--radio-s);
+    background: none;
+    color: var(--tinta);
+    font: 500 13px/1.4 var(--fuente);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    .ui-icono {
+      width: 16px;
+      height: 16px;
+      color: var(--texto-3);
+    }
+
+    &:hover {
+      background: var(--lateral-hover);
+    }
+
+    &[aria-checked='true'] .ui-icono {
+      color: var(--marron);
+    }
+  }
+}

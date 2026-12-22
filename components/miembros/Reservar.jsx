@@ -58,19 +58,20 @@ function Lista({ items, tono }) {
   )
 }
 
-function Hecho({ hecho, cambiando, onOtra }) {
+// primera: la primera sesión, desde «¡Listo!» de los primeros pasos
+function Hecho({ hecho, cambiando, primera = false, onOtra }) {
   const rutas = useRutas()
   return (
     <section className="ed-fin mb-hecho" aria-live="polite">
       <p className="ed-fin__check" aria-hidden="true"><Icono n="ok" /></p>
       <p className="ed-ante">{capital(fechaLarga(hecho.fecha))} · de {hecho.desde} a {hecho.hasta}</p>
-      <h1 className="ed-t1">{cambiando ? <>Sesión <b>cambiada</b></> : <>Sesión <b>reservada</b></>}</h1>
+      <h1 className="ed-t1">{cambiando ? <>Sesión <b>cambiada</b></> : primera ? <>Tu primera sesión, <b>reservada</b></> : <>Sesión <b>reservada</b></>}</h1>
       {hecho.restantes != null && (Number(hecho.restantes) > 0
         ? <p className="mb-hecho__txt">Te quedan <strong>{h(hecho.restantes)}</strong> de tu plan este mes.</p>
         : <p className="mb-hecho__txt">Con esta, ya tienes reservadas todas las horas de tu plan de este mes.</p>)}
       <p className="ed-nota">Te hemos mandado la confirmación por correo{hecho.codigo ? ` (${hecho.codigo})` : ''}.</p>
       <div className="mb-hecho__acciones">
-        <Link className="ed-btn ed-btn--p ed-btn--sin ed-btn--grande" href={rutas.inicio}>Volver a mi área</Link>
+        <Link className="ed-btn ed-btn--p ed-btn--sin ed-btn--grande" href={rutas.inicio}>{primera ? 'Ir a mi área' : 'Volver a mi área'}</Link>
         {!cambiando && <button type="button" className="ed-btn ed-btn--s ed-btn--grande" onClick={onOtra}>Reservar otra</button>}
       </div>
     </section>
@@ -79,23 +80,25 @@ function Hecho({ hecho, cambiando, onOtra }) {
 
 export default function Reservar(props) {
   const api = props.api || API_MIEMBROS
-  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar } = deReservar(props)
+  const { planNombre, duraciones, horasIniciales, primerDia, ultimoDia, periodos, cambiando, franjaDesde, franjaHasta, antelacionH, puedeReservar, motivoNoReservar, dejarFianza } = deReservar(props)
   const rutas = useRutas()
   const plan = planNombre ? `Plan ${planNombre}` : 'Tu plan'
   const original = cambiando ? partesSesion(cambiando) : null
   const [horas, setHoras] = useState(horasIniciales)
-  const [mes, setMes] = useState(() => (primerDia || fechaMadrid(new Date())).slice(0, 7))
+  // eleccion (solo la muestra): día y hora ya elegidos y, con hecho, la pantalla del final
+  const eleccion = props.eleccion || null
+  const [mes, setMes] = useState(() => (eleccion?.fecha || primerDia || fechaMadrid(new Date())).slice(0, 7))
   const [dias, setDias] = useState({})
   const [cargandoDias, setCargandoDias] = useState(false)
-  const [fecha, setFecha] = useState(null)
+  const [fecha, setFecha] = useState(eleccion?.fecha || null)
   const [libres, setLibres] = useState(null)
-  const [hora, setHora] = useState(null)
+  const [hora, setHora] = useState(eleccion?.hora || null)
   const [revision, setRevision] = useState(null)
   const [revisando, setRevisando] = useState(false)
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const enviandoRef = useRef(false)
-  const [hecho, setHecho] = useState(null)
+  const [hecho, setHecho] = useState(() => (eleccion?.hecho ? { fecha: eleccion.fecha, desde: eleccion.hora, hasta: horaFin(eleccion.hora, horasIniciales), codigo: 'AR-MUESTRA', restantes: eleccion.restantes ?? null } : null))
   const [ronda, setRonda] = useState(0) // sube al empezar otra reserva: vuelve a pedir los días
   const refDia = useRef(null)
   const refResumen = useRef(null)
@@ -103,6 +106,10 @@ export default function Reservar(props) {
   const router = useRouter()
 
   const puede = puedeReservar
+  // Su primera sesión (viene de «¡Listo!»): al final, «Ir a mi área»
+  const primera = Boolean(props.primera || router.query?.primera === '1')
+  // El botón dice lo que reserva, como en la academia: «Reservar el lun 28 dic de 10:00 a 14:00»
+  const cuando = fecha && hora && horas ? `${diaCorto(fecha)} de ${hora} a ${horaFin(hora, horas)}` : null
 
   // Días posibles del mes visible
   useEffect(() => {
@@ -229,7 +236,7 @@ export default function Reservar(props) {
   }
 
   const marco = (hijos) => <Marco activo="reservar" nombre={props.nombre} plan={plan}>{hijos}</Marco>
-  if (hecho) return marco(<Hecho hecho={hecho} cambiando={Boolean(cambiando)} onOtra={otra} />)
+  if (hecho) return marco(<Hecho hecho={hecho} cambiando={Boolean(cambiando)} primera={primera} onOtra={otra} />)
 
   // Lo de arriba: lo que le queda del mes (o la sesión que cambia) y su franja
   const actual = periodos[0] || null
@@ -253,6 +260,7 @@ export default function Reservar(props) {
         {cabecera}
         <section className="ed-caja mb-caja mb-noreserva">
           <p className="ed-aviso ed-aviso--aviso">{motivoNoReservar || 'Ahora mismo no puedes reservar desde aquí.'}</p>
+          {dejarFianza && <p><Link className="ed-btn ed-btn--p" href={rutas.fianzaInicio || `${rutas.inicio}#fianza`}>Dejar la fianza</Link></p>}
           <p className="ed-texto">Si crees que es un error, escríbenos por <a className="ed-enl-s" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
         </section>
       </>
@@ -355,7 +363,7 @@ export default function Reservar(props) {
               </p>
             )}
             <button type="button" className={`ed-btn ed-btn--p ed-btn--grande ed-btn--ancho mb-resumen__boton${extra > 0 && !cambiando ? '' : ' ed-btn--sin'}`} disabled={!listo || enviando} aria-busy={enviando} onClick={confirmar}>
-              {enviando ? (extra > 0 && !cambiando ? 'Abriendo el pago…' : 'Guardando…') : cambiando ? 'Cambiar a esta hora' : extra > 0 ? `Pagar ${precioExtra || ''} y reservar`.replace('  ', ' ') : 'Reservar'}
+              {enviando ? (extra > 0 && !cambiando ? 'Abriendo el pago…' : 'Guardando…') : cambiando ? (cuando ? `Cambiar al ${cuando}` : 'Cambiar a esta hora') : extra > 0 ? `Pagar ${precioExtra || ''} y reservar`.replace('  ', ' ') : cuando ? `Reservar el ${cuando}` : 'Reservar'}
             </button>
             {!hora && <p className="ed-nota mb-resumen__nota">Elige día y hora.</p>}
           </section>

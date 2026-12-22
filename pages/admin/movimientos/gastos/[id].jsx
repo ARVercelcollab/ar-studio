@@ -1,7 +1,7 @@
 // Cambiar un gasto (o el mes de un gasto fijo)
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Boton } from '../../../../components/admin/ui'
+import { Boton, Tarjeta, Aviso, AccionesForm, confirmar } from '../../../../components/admin/ui'
 import Panel from '../../../../components/admin/Panel'
 import { FormularioGasto, useAccion, Mensaje } from '../../../../components/admin/Finanzas'
 import { redirigirSiNoAdmin } from '../../../../lib/admin/auth'
@@ -25,35 +25,35 @@ export default function FichaGasto({ ficha, datos, hoy }) {
   const titulo = g.fijoId ? `${g.concepto} · ${textoMes(g.mes.slice(0, 7))} (gasto fijo)` : 'Cambiar gasto'
   return (
     <Panel titulo={titulo} acciones={<Boton variante="secundario" href={volver} icono="izq">Movimientos</Boton>}>
-      {ficha.trimestrePasado && <div className="adm-avisos">Es de un trimestre ya pasado: si la gestoría ya lo presentó, avisadla del cambio.</div>}
+      {ficha.trimestrePasado && <Aviso tono="aviso">Es de un trimestre ya pasado: si la gestoría ya lo presentó, avisadla del cambio.</Aviso>}
       {ficha.esComisionCalendly ? (
-        <div className="adm-caja">
-          <p>Son las comisiones de Stripe de {textoMes(g.calendlyMes.slice(0, 7))} ({euros(g.totalCent, { decimales: true })}): se cambian en Ajustes → <Link href={`/admin/ajustes/calendly?mes=${g.calendlyMes.slice(0, 7)}`} className="adm-enlace">Calendly</Link>.</p>
-        </div>
+        <Tarjeta>
+          <p>Son las comisiones de Stripe de {textoMes(g.calendlyMes.slice(0, 7))} (<span className="ui-imp">{euros(g.totalCent, { decimales: true })}</span>): se cambian en <Link href={`/admin/ajustes/calendly?mes=${g.calendlyMes.slice(0, 7)}`} className="ui-form__enlace">lo de Calendly de ese mes</Link>.</p>
+        </Tarjeta>
       ) : g.estado === 'anulado' ? (
-        <div className="adm-caja">
+        <Tarjeta>
           <p>Este mes no se paga.</p>
           <Mensaje estado={estado} />
-          <p style={{ marginTop: 10 }}><button type="button" className="adm-boton" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'recuperar_mes', version: g.version })}>Volver a contarlo</button></p>
-        </div>
+          <AccionesForm><Boton disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'recuperar_mes', version: g.version })}>Volver a contarlo</Boton></AccionesForm>
+        </Tarjeta>
       ) : (
         <>
           <FormularioGasto key={`${g.id}-${g.version}`} datos={datos} hoy={hoy} inicial={inicial} gasto={g} fijo={ficha.fijo} volver={volver} />
-          <div className="adm-caja">
+          <Tarjeta titulo={g.fijoId ? 'Solo este mes' : 'Borrar'} nota={g.fijoId ? 'El gasto fijo sigue igual los demás meses.' : 'Deja de contar en las cuentas. No se puede deshacer.'}>
             <Mensaje estado={estado} />
-            <div className="adm-acciones">
+            <AccionesForm>
               {g.fijoId ? (
                 <>
-                  <button type="button" className="adm-boton adm-boton--claro" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'anular_mes', version: g.version })}>Este mes no se paga</button>
-                  {g.editado && <button type="button" className="adm-boton adm-boton--claro" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'como_el_fijo', version: g.version })}>Volver al importe del gasto fijo</button>}
+                  <Boton variante="secundario" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'anular_mes', version: g.version })}>Este mes no se paga</Boton>
+                  {g.editado && <Boton variante="secundario" disabled={estado.enviando} onClick={() => ejecutar(url, { accion: 'como_el_fijo', version: g.version })}>Volver al importe del gasto fijo</Boton>}
                 </>
               ) : (
-                <button type="button" className="adm-boton adm-boton--peligro" disabled={estado.enviando} onClick={() => {
-                  if (window.confirm('¿Borrar este gasto?')) ejecutar(url, { accion: 'borrar', version: g.version }, { despues: () => router.push(`${volver}&ok=borrado`) })
-                }}>Borrar gasto</button>
+                <Boton variante="peligro" disabled={estado.enviando} onClick={async () => {
+                  if (await confirmar('¿Borrar este gasto?', { boton: 'Borrar gasto', peligro: true })) ejecutar(url, { accion: 'borrar', version: g.version }, { despues: () => router.push(`${volver}&ok=borrado`) })
+                }}>Borrar gasto</Boton>
               )}
-            </div>
-          </div>
+            </AccionesForm>
+          </Tarjeta>
         </>
       )}
     </Panel>

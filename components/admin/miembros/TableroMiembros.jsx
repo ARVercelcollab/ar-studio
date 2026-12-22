@@ -2,6 +2,7 @@
 // → baja), como el tablero de la plataforma. El estado sale de los datos, así que no se arrastra:
 // cada tarjeta abre la ficha. Si alguien no ha pagado la cuota, esa columna va primero y en rojo.
 import Link from 'next/link'
+import { conImportes } from '../ui'
 import { COLUMNAS, columnaDe, detalleTablero, alMes } from './estado'
 import { textoDuracion } from '../../../lib/reservas/config'
 
@@ -46,7 +47,7 @@ export default function TableroMiembros({ filas, hoy }) {
                         <span className="mb-tarjeta__barra" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
                       </>
                     )}
-                    <span className="mb-tarjeta__detalle">{detalleTablero(f, c, hoy)}</span>
+                    <span className="mb-tarjeta__detalle">{conImportes(detalleTablero(f, c, hoy))}</span>
                   </Link>
                 )
               })}

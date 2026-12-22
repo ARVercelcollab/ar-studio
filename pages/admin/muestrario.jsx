@@ -7,6 +7,8 @@ import {
   Tarjeta, Rejilla, Seccion, Cifra, Totales, Boton, BotonIcono, EnlaceFlecha, Conmutador, SelectorFlechas,
   Buscador, BarraFiltros, Campo, Chips, Chip, Tabla, Celda, Ficha, FichaBloque, FichaAcciones, Datos,
   Etiqueta, Punto, Contacto, Vacio, Aviso, NOMBRES_ICONOS, Icono,
+  Formulario, GrupoCampos, CampoForm, Casilla, OpcionesForm, HuecosForm, NotaForm, MensajeForm, AccionesForm,
+  Dialogo, confirmar, ChipsFiltro,
 } from '../../components/admin/ui'
 import { redirigirSiNoAdmin } from '../../lib/admin/auth'
 
@@ -20,6 +22,11 @@ export default function Muestrario() {
   const [vista, setVista] = useState('lista')
   const [q, setQ] = useState('')
   const [ficha, setFicha] = useState(null)
+  const [estado, setEstado] = useState('todas')
+  const [tipo, setTipo] = useState('variable')
+  const [hueco, setHueco] = useState('10:00')
+  const [dialogo, setDialogo] = useState(false)
+  const [respuesta, setRespuesta] = useState('')
   return (
     <Panel titulo="Muestrario" sub="Las piezas del panel nuevo, con datos inventados." acciones={<><Boton variante="secundario" icono="bajar">Exportar CSV</Boton><Boton icono="mas">Añadir</Boton></>}>
       <Aviso tono="info" titulo="Solo para el equipo.">Esta pantalla no sale en el menú: enseña cómo se ven las piezas.</Aviso>
@@ -60,6 +67,12 @@ export default function Muestrario() {
           <Campo etiqueta="Tipo"><select className="ui-control" defaultValue=""><option value="">Todo</option></select></Campo>
           <Campo etiqueta="Factura"><select className="ui-control" defaultValue=""><option value="">Con y sin factura</option></select></Campo>
         </BarraFiltros>
+        <ChipsFiltro
+          etiqueta="Estado"
+          valor={estado}
+          onCambio={setEstado}
+          opciones={[{ valor: 'todas', texto: 'Todas', n: 44 }, { valor: 'pagadas', texto: 'Pagadas', n: 38 }, { valor: 'pendientes', texto: 'Por cobrar', n: 4, aviso: true }, { valor: 'canceladas', texto: 'Canceladas', n: 2 }, { valor: 'sin', texto: 'Sin factura', n: 0 }]}
+        />
         <Chips><Chip onQuitar={() => {}}>Noviembre 2026</Chip><Chip>Sin quitar</Chip></Chips>
         <Totales items={[{ nombre: 'Movimientos', valor: '44' }, { nombre: 'Entra', valor: '6.815,38 €', tono: 'bien', importe: true }, { nombre: 'Sale', valor: '1.044,48 €', importe: true }, { nombre: 'Diferencia', valor: '+5.770,90 €', tono: 'bien', importe: true }]} />
         <Tabla lista titulo="Movimientos de ejemplo" columnas={[{ texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Categoría' }, { texto: 'Factura' }, { texto: 'Importe', der: true }]}>
@@ -97,6 +110,57 @@ export default function Muestrario() {
         </div>
         <Tarjeta tabla titulo="Tarjeta con tabla" nota="Sin márgenes dentro"><Vacio texto="No hay nada en esta vista." accion={<Boton variante="secundario" tam="peq">Quitar filtros</Boton>} /></Tarjeta>
       </Seccion>
+
+      <Seccion titulo="Formulario">
+        <Formulario tarjeta onSubmit={(e) => e.preventDefault()}>
+          <GrupoCampos titulo="¿Qué es?" nota="Cada grupo lleva su título; los campos van siempre en el mismo orden: nombre, control, ayuda y error.">
+            <OpcionesForm className="ui-form__ancho" columnas={3} etiqueta="Tipo de gasto" valor={tipo} onCambio={setTipo} opciones={[{ valor: 'variable', texto: 'Del día a día' }, { valor: 'material', texto: 'Material' }, { valor: 'fijo', texto: 'Fijo' }]} />
+            <CampoForm etiqueta="Concepto"><input required defaultValue="Fondo de papel" /></CampoForm>
+            <CampoForm etiqueta="Proveedor" ayuda="Opcional: sirve para encontrarlo luego."><input placeholder="Proveedor de ejemplo" /></CampoForm>
+          </GrupoCampos>
+          <GrupoCampos titulo="¿Cuánto y cuándo?">
+            <CampoForm etiqueta="Importe (con IVA, €)" error="Escribe un importe mayor que cero."><input className="ui-form__importe" inputMode="decimal" required defaultValue="0,00" /></CampoForm>
+            <CampoForm etiqueta="Fecha"><input type="date" defaultValue="2026-11-20" /></CampoForm>
+            <HuecosForm texto="Huecos libres:" huecos={['09:30', '10:00', '12:30', '16:00']} valor={hueco} onElegir={setHueco} />
+            <Casilla ancho defaultChecked>Avisar por correo</Casilla>
+            <CampoForm ancho etiqueta="Nota"><textarea defaultValue="" /></CampoForm>
+            <NotaForm ancho>Una nota suelta explica algo del grupo entero.</NotaForm>
+            <NotaForm ancho aviso>Así se ve cuando avisa de algo.</NotaForm>
+          </GrupoCampos>
+          <MensajeForm>Guardado.</MensajeForm>
+          <MensajeForm error>Y así un error al guardar.</MensajeForm>
+          <AccionesForm>
+            <Boton type="submit">Guardar gasto</Boton>
+            <Boton variante="secundario">Guardar y añadir otro</Boton>
+          </AccionesForm>
+        </Formulario>
+      </Seccion>
+
+      <Seccion titulo="Diálogo y vacío grande">
+        <Tarjeta>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            <Boton variante="peligro" onClick={async () => setRespuesta((await confirmar('¿Cancelar esta reserva? La hora queda libre.', { boton: 'Cancelar reserva', cancelar: 'Volver', peligro: true })) ? 'Has confirmado.' : 'Has vuelto atrás.')}>Preguntar antes de cancelar</Boton>
+            <Boton variante="secundario" onClick={() => setDialogo(true)}>Abrir un diálogo con contenido</Boton>
+            <span className="ui-t3" role="status">{respuesta}</span>
+          </div>
+        </Tarjeta>
+        <div style={{ marginTop: 14 }}>
+          <Vacio grande tarjeta icono="cal" titulo="No hay reservas este mes" texto="Cuando alguien reserve, o la apuntes tú, aparecerá aquí." accion={<Boton icono="mas">Añadir reserva</Boton>} />
+        </div>
+      </Seccion>
+
+      <Dialogo
+        abierto={dialogo}
+        titulo="Mover la reserva"
+        descripcion="Elige la hora nueva. El cliente recibe un correo con el cambio."
+        onCerrar={() => setDialogo(false)}
+        pie={<><Boton variante="secundario" onClick={() => setDialogo(false)}>Cancelar</Boton><Boton onClick={() => setDialogo(false)}>Mover</Boton></>}
+      >
+        <GrupoCampos>
+          <CampoForm etiqueta="Día"><input type="date" defaultValue="2026-11-24" data-foco /></CampoForm>
+          <CampoForm etiqueta="Hora"><input type="time" step="1800" defaultValue="10:00" /></CampoForm>
+        </GrupoCampos>
+      </Dialogo>
 
       <Ficha abierta={!!ficha} titulo={ficha?.concepto} sub={ficha ? `${ficha.fecha} · ${ficha.quien}` : ''} onCerrar={() => setFicha(null)}>
         <FichaBloque titulo="Datos">

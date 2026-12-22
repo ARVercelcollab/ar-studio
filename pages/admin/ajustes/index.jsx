@@ -1,26 +1,19 @@
-// Ajustes: una sola pantalla con todo lo que se configura (como en el prototipo). Precios, reglas y
-// planes son de solo lectura (se cambian en lib/reservas/config.js); gastos fijos, Google Calendar,
-// Calendly, festivos y bloqueos tienen su apartado para cambiarlos.
-import ResumenAjustes, { euro } from '../../../components/admin/ajustes/Resumen'
+// Ajustes: índice de tarjetas (icono, frase y estado) que llevan a cada apartado. Los precios, reglas y
+// planes (solo lectura, se cambian en lib/reservas/config.js) están en /admin/ajustes/reglas.
+// Lo cobrado por Calendly (hasta noviembre de 2026) no sale aquí: está en Finanzas › Movimientos y desde
+// ahí se abre /admin/ajustes/calendly.
+import ResumenAjustes from '../../../components/admin/ajustes/Resumen'
+import { armarApartados } from '../../../components/admin/ajustes/apartados'
 import { redirigirSiNoAdmin, personaDeLaPeticion } from '../../../lib/admin/auth'
 import { listarPersonas } from '../../../lib/admin/cuentas'
-import { query } from '../../../lib/db/index'
-import { fechaMadrid, horaMadrid, textoFecha } from '../../../lib/reservas/tiempo'
+import { listarClaves } from '../../../lib/agentes/claves'
+import { fechaMadrid } from '../../../lib/reservas/tiempo'
+import { DURACIONES, PLANES } from '../../../lib/reservas/config'
 import { listarFestivos, listarBloqueos } from '../../../lib/reservas/servicio'
-import { listarGastosFijos, ajustesFinanzas, cobraCalendly } from '../../../lib/finanzas/servicio'
-import { textoMes, mesDe, sumarMesesMes } from '../../../lib/finanzas/calculos'
-import { METODOS_GASTO, CADA_MESES } from '../../../lib/finanzas/config'
+import { listarGastosFijos } from '../../../lib/finanzas/servicio'
 import { estadoGoogle } from '../../../lib/google/calendario'
 
-const METODO = Object.fromEntries(METODOS_GASTO)
-
 export default ResumenAjustes
-
-function textoFijo(f) {
-  const cada = f.cadaMeses === 1 ? '' : ` · ${(CADA_MESES.find(([n]) => n === f.cadaMeses)?.[1] || `cada ${f.cadaMeses} meses`).toLowerCase()}`
-  const iva = ['nif', 'ticket'].includes(f.tipoFactura) ? (f.ivaPct ? ` · IVA ${f.ivaPct} %` : '') : ' · sin IVA'
-  return `El día ${f.dia}${f.metodoPago ? ` · ${METODO[f.metodoPago] || f.metodoPago}` : ''}${iva}${cada}`
-}
 
 export async function getServerSideProps(ctx) {
   const redir = await redirigirSiNoAdmin(ctx)
@@ -28,46 +21,27 @@ export async function getServerSideProps(ctx) {
   ctx.res.setHeader('Cache-Control', 'no-store')
   const ahora = new Date()
   const hoy = fechaMadrid(ahora)
-  const [fijos, google, festivos, bloqueos, aj, cal] = await Promise.all([
+  const yo = await personaDeLaPeticion(ctx.req)
+  const [fijos, google, festivos, bloqueos, claves, personas] = await Promise.all([
     listarGastosFijos({ hoy }),
     estadoGoogle(),
     listarFestivos(),
     listarBloqueos({ desde: ahora }),
-    ajustesFinanzas(undefined, { hoy }),
-    query('SELECT mes::text AS mes, cobrado_cent, devuelto_cent FROM calendly_meses ORDER BY mes DESC LIMIT 5'),
+    listarClaves(yo),
+    yo?.puedeDarAcceso ? listarPersonas() : Promise.resolve([]),
   ])
-  const yo = await personaDeLaPeticion(ctx.req)
-  const ESTADO = { activa: 'activa', invitada: 'invitación enviada', sin_acceso: 'sin acceso' }
-  const personas = yo?.puedeDarAcceso ? await listarPersonas() : []
-  const acceso = yo?.puedeDarAcceso
-    ? { compartida: Boolean(yo.compartida), n: personas.length, lista: personas.filter((p) => p.activa).slice(0, 6).map((p) => ({ nombre: p.nombre, email: p.email, estado: ESTADO[p.estado] })) }
-    : null
-  const mesHoy = mesDe(hoy)
-  const anterior = sumarMesesMes(mesHoy, -1)
-  const apuntados = new Set(cal.rows.map((r) => r.mes.slice(0, 7)))
-  const textoHora = (d) => `${textoFecha(fechaMadrid(d))}, ${horaMadrid(d)}`
-  return {
-    props: JSON.parse(JSON.stringify({
-      fijos: fijos.activos.map((f) => ({
-        id: f.id,
-        concepto: f.concepto,
-        texto: textoFijo(f),
-        importe: f.importeActualCent ? `${euro(f.importeActualCent)}${f.importeEs === 'base' ? ' + IVA' : ''}` : 'Según factura',
-      })),
-      alMesCent: fijos.alMes.conIvaCent,
-      google: {
-        configurado: google.configurado, conectado: google.conectado, revocado: Boolean(google.revocado), cuenta: google.cuenta || null,
-        calendarioNombre: google.calendarioNombre || null, pendientes: google.pendientes || 0, errores: google.errores || 0,
-      },
-      calendly: {
-        sigue: cobraCalendly(aj, mesHoy),
-        hasta: aj.calendlyHasta && !['sigue', 'nunca'].includes(aj.calendlyHasta) ? textoMes(aj.calendlyHasta) : null,
-        falta: anterior >= aj.desde && cobraCalendly(aj, anterior) && !apuntados.has(anterior) ? textoMes(anterior) : null,
-        meses: cal.rows.map((r) => ({ mes: r.mes, texto: textoMes(r.mes.slice(0, 7)), cobradoCent: r.cobrado_cent, devueltoCent: r.devuelto_cent })),
-      },
-      festivos: festivos.filter((x) => x.fecha >= hoy).slice(0, 5).map((x) => ({ fecha: x.fecha, nombre: x.nombre, texto: textoFecha(x.fecha) })),
-      bloqueos: bloqueos.slice(0, 4).map((b) => ({ id: b.id, desde: textoHora(b.inicio), hasta: textoHora(b.fin), motivo: b.motivo || '' })),
-      acceso,
-    })),
-  }
+  const apartados = armarApartados({
+    nDuraciones: DURACIONES.length,
+    nPlanes: Object.keys(PLANES).length,
+    nFijos: fijos.activos.length,
+    google: {
+      configurado: google.configurado, conectado: google.conectado, revocado: Boolean(google.revocado),
+      pendientes: google.pendientes || 0, errores: google.errores || 0,
+    },
+    nFestivos: festivos.filter((x) => x.fecha >= hoy).length,
+    nBloqueos: bloqueos.length,
+    acceso: yo?.puedeDarAcceso ? { compartida: Boolean(yo.compartida), activas: personas.filter((p) => p.activa).length } : null,
+    nClaves: claves.filter((k) => !k.revocadaEn).length,
+  })
+  return { props: { apartados } }
 }

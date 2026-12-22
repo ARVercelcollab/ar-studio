@@ -20,7 +20,7 @@ function Respuesta({ m, contexto, mes, onElegir, onGuardar, onCorregir }) {
           En {mes.texto}, de momento, han entrado <b className="ui-num ui-imp">{euros(mes.ingresosCent)}</b> y han salido{' '}
           <b className="ui-num ui-imp">{euros(mes.gastosCent)}</b> en gastos. Beneficio:{' '}
           <b className={`ui-num ui-imp ${mes.beneficioCent < 0 ? 'ui-mal' : 'ui-bien'}`}>{euros(mes.beneficioCent)}</b>
-          {mes.deCada100 != null && mes.ingresosCent > 0 ? ` (de cada 100 € que entran, se quedan ${mes.deCada100} €)` : ''}. Sin IVA, con lo apuntado hasta hoy.
+          {mes.deCada100 != null && mes.ingresosCent > 0 ? <> (de cada 100 € que entran, se quedan <span className="ui-imp">{mes.deCada100} €</span>)</> : ''}. Sin IVA, con lo apuntado hasta hoy.
         </p>
         <p className="adm-anadir__mas"><Link href="/admin">Ver el Inicio</Link> · <Link href="/admin/movimientos">Ver los movimientos</Link></p>
       </>

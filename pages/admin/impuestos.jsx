@@ -3,7 +3,7 @@
 // que presente la gestoría.
 import { useState } from 'react'
 import Panel from '../../components/admin/Panel'
-import { SelectorFlechas, Tarjeta, Aviso, Conmutador, Tabla, Celda, Vacio, Punto, colorPanel } from '../../components/admin/ui'
+import { SelectorFlechas, Tarjeta, Aviso, Conmutador, Tabla, Celda, Vacio, Punto, colorPanel, conImportes } from '../../components/admin/ui'
 import { EtiquetaFactura, FichaMovimiento, ExportarCsv, Importe, fechaCorta, eur, eurRedondo } from '../../components/admin/movimientos/comun'
 import { redirigirSiNoAdmin } from '../../lib/admin/auth'
 import { ocultoEnCookie } from '../../components/admin/ui/Importes'
@@ -31,7 +31,7 @@ function AvisosIva({ iva, hoy }) {
   return (
     <Tarjeta titulo="Para tener en cuenta" className="imp-avisos">
       <ul className="imp-avisos__lista">
-        {lineas.map((l) => <li key={l} className="is-aviso">{l}</li>)}
+        {lineas.map((l) => <li key={l} className="is-aviso">{conImportes(l)}</li>)}
         {otros.map((l) => <li key={l}><span className="ui-imp">{l}</span></li>)}
       </ul>
       {otros.some((l) => l.includes('modelo')) && <p className="ui-t3">Las retenciones se ingresan en los mismos plazos que el IVA (lo hace la gestoría).</p>}
@@ -139,7 +139,7 @@ export default function Impuestos({ i, oculto }) {
           }>
             {lista.length ? (
               <Tabla lista titulo={`Facturas del ${i.texto}: ${pestana}`} className="imp-tabla" columnas={[
-                { texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Factura' }, { texto: 'Sin IVA', der: true }, { texto: 'IVA', der: true }, { texto: 'Cuota de IVA', der: true }, { texto: 'Total', der: true },
+                { texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Factura' }, { texto: 'Sin IVA', der: true, clase: 't-oculto' }, { texto: 'IVA', der: true, clase: 't-oculto' }, { texto: 'Cuota de IVA', der: true }, { texto: 'Total', der: true },
               ]}>
                 {lista.map((m) => {
                   const signo = m.tipo === 'devolucion' ? -1 : 1
@@ -152,8 +152,8 @@ export default function Impuestos({ i, oculto }) {
                         </button>
                       </td>
                       <td className="m-fila"><EtiquetaFactura factura={m.factura} /></td>
-                      <td className="der m-oculto"><span className="ui-imp ui-num">{eur(signo * m.baseCent)}</span></td>
-                      <td className="der m-oculto ui-num">{m.ivaPct !== null ? `${m.ivaPct} %` : '—'}</td>
+                      <td className="der m-oculto t-oculto"><span className="ui-imp ui-num">{eur(signo * m.baseCent)}</span></td>
+                      <td className="der m-oculto t-oculto ui-num">{m.ivaPct !== null ? `${m.ivaPct} %` : '—'}</td>
                       <td className="der m-oculto"><span className="ui-imp ui-num">{eur(signo * m.ivaCent)}</span></td>
                       <td className="der m-derecha"><span className="ui-imp ui-num mov-importe">{eur(signo * m.totalCent)}</span></td>
                     </tr>

@@ -2,7 +2,7 @@
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import Panel from '../../../components/admin/Panel'
-import { Tarjeta, Boton, Etiqueta, Vacio } from '../../../components/admin/ui'
+import { Tarjeta, Boton, Etiqueta, Vacio, GrupoCampos, CampoForm, NotaForm, MensajeForm, confirmar, AccionesForm } from '../../../components/admin/ui'
 import { SelectorMes, FormularioFijo, useAccion, Mensaje } from '../../../components/admin/Finanzas'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { listarGastosFijos, listarCategorias } from '../../../lib/finanzas/servicio'
@@ -13,12 +13,17 @@ import { fechaMadrid } from '../../../lib/reservas/tiempo'
 // 'nov 2026'
 const corto = (m) => `${textoMes(m.slice(0, 7), { corto: true }).split(' ')[0]} ${m.slice(0, 4)}`
 
+// Importe en el texto, difuminable con «Ocultar importes»
+const imp = (cent) => <span className="ui-imp">{euros(cent, { decimales: true })}</span>
+
 function textoImporte(f) {
   const d = f.desglose
   if (!d) return '—'
   const cada = CADA_MESES.find(([n]) => n === f.cadaMeses)?.[1].toLowerCase() || ''
-  const cuanto = f.importeEs === 'base' ? `${euros(f.importeActualCent, { decimales: true })} + IVA${d.retencionCent ? ` (pagas ${euros(d.totalCent, { decimales: true })})` : ''}` : euros(f.importeActualCent, { decimales: true })
-  return f.cadaMeses === 1 ? `${cuanto} al mes · día ${f.dia}` : `${cuanto} ${cada === 'una vez al año' ? 'una vez al año' : cada} · día ${f.dia}`
+  const cuanto = f.importeEs === 'base'
+    ? <>{imp(f.importeActualCent)} + IVA{d.retencionCent ? <> (pagas {imp(d.totalCent)})</> : ''}</>
+    : imp(f.importeActualCent)
+  return f.cadaMeses === 1 ? <>{cuanto} al mes · día {f.dia}</> : <>{cuanto} {cada === 'una vez al año' ? 'una vez al año' : cada} · día {f.dia}</>
 }
 
 function Fijo({ f, hoy, categorias, onAviso }) {
@@ -47,7 +52,7 @@ function Fijo({ f, hoy, categorias, onAviso }) {
         <strong>{f.concepto}</strong> <Etiqueta>{f.categoria}</Etiqueta>
         <small>{textoImporte(f)} · desde {corto(f.desdeMes)}{f.hastaMes ? ` · último mes: ${corto(f.hastaMes)}` : ''}</small>
         {f.tramosFuturos.map((t) => (
-          <small key={t.desdeMes}>Desde {corto(t.desdeMes)}: {euros(t.importeCent, { decimales: true })} · <button type="button" className="adm-ajustes__enlace-texto" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'quitar_cambio', desdeMes: t.desdeMes.slice(0, 7) })}>Quitar este cambio</button></small>
+          <small key={t.desdeMes}>Desde {corto(t.desdeMes)}: {imp(t.importeCent)} · <button type="button" className="adm-ajustes__enlace-texto" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'quitar_cambio', desdeMes: t.desdeMes.slice(0, 7) })}>Quitar este cambio</button></small>
         ))}
       </div>
       <div className="adm-ajustes__fijo-botones">
@@ -64,37 +69,36 @@ function Fijo({ f, hoy, categorias, onAviso }) {
       {abierto && (
         <div className="adm-ajustes__fijo-form">
           {abierto === 'importe' && (
-            <div className="adm-form">
-              <label>{f.importeEs === 'base' ? 'Nuevo importe (sin IVA)' : 'Nuevo importe (lo que pagas)'}<input inputMode="decimal" value={importe} onChange={(e) => setImporte(e.target.value)} /></label>
-              <label>A partir de<SelectorMes valor={desdeMes} onCambio={setDesdeMes} desde={f.desdeMes.slice(0, 7)} hasta={tope} /></label>
-              <p className="adm-ancho adm-nota">Se cambiarán también los meses ya apuntados desde ese mes, menos los que cambiasteis a mano.</p>
-              <p className="adm-ancho"><Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'importe', importe, desdeMes })}>Cambiar importe</Boton></p>
-            </div>
+            <GrupoCampos>
+              <CampoForm etiqueta={f.importeEs === 'base' ? 'Nuevo importe (sin IVA)' : 'Nuevo importe (lo que pagas)'}><input inputMode="decimal" value={importe} onChange={(e) => setImporte(e.target.value)} /></CampoForm>
+              <CampoForm etiqueta="A partir de" ayuda="Se cambiarán también los meses ya apuntados desde ese mes, menos los que cambiasteis a mano."><SelectorMes valor={desdeMes} onCambio={setDesdeMes} desde={f.desdeMes.slice(0, 7)} hasta={tope} /></CampoForm>
+              <AccionesForm className="ui-form__ancho"><Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'importe', importe, desdeMes })}>Cambiar importe</Boton></AccionesForm>
+            </GrupoCampos>
           )}
           {abierto === 'editar' && (
-            <div className="adm-form">
-              <label>Qué es<input value={ed.concepto} onChange={(e) => setEd({ ...ed, concepto: e.target.value })} /></label>
-              <label>Categoría<select value={ed.categoriaId} onChange={(e) => setEd({ ...ed, categoriaId: Number(e.target.value) })}>{categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
-              <label>Día del cargo<input type="number" min="1" max="31" value={ed.dia} onChange={(e) => setEd({ ...ed, dia: e.target.value })} /></label>
-              <label>Proveedor<input value={ed.proveedor} onChange={(e) => setEd({ ...ed, proveedor: e.target.value })} /></label>
-              <label>Cómo es la factura<select value={ed.tipoFactura} onChange={(e) => setEd({ ...ed, tipoFactura: e.target.value })}>{TIPOS_FACTURA.map(([id]) => <option key={id} value={id}>{TIPOS_FACTURA_CORTO[id]}</option>)}</select></label>
-              {['nif', 'ticket'].includes(ed.tipoFactura) ? <label>IVA<select value={ed.ivaPct} onChange={(e) => setEd({ ...ed, ivaPct: Number(e.target.value) })}>{[21, 10, 4].map((p) => <option key={p} value={p}>{p} %</option>)}</select></label> : <div />}
-              <label>Retención<select value={ed.retencionPct} onChange={(e) => setEd({ ...ed, retencionPct: Number(e.target.value) })}>{RETENCIONES.map(([p, t]) => <option key={p} value={p}>{t}</option>)}</select></label>
-              <label>Cómo se paga<select value={ed.metodoPago} onChange={(e) => setEd({ ...ed, metodoPago: e.target.value })}><option value="">Sin indicar</option>{METODOS_GASTO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
-              <label className="adm-ancho">Nota<input value={ed.nota} onChange={(e) => setEd({ ...ed, nota: e.target.value })} /></label>
-              <p className="adm-ancho adm-nota">Los cambios valen desde este mes; los meses pasados no se tocan.</p>
-              <div className="adm-ancho adm-acciones">
+            <GrupoCampos>
+              <CampoForm etiqueta="Qué es"><input value={ed.concepto} onChange={(e) => setEd({ ...ed, concepto: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Categoría"><select value={ed.categoriaId} onChange={(e) => setEd({ ...ed, categoriaId: Number(e.target.value) })}>{categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></CampoForm>
+              <CampoForm etiqueta="Día del cargo"><input type="number" min="1" max="31" value={ed.dia} onChange={(e) => setEd({ ...ed, dia: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Proveedor"><input value={ed.proveedor} onChange={(e) => setEd({ ...ed, proveedor: e.target.value })} /></CampoForm>
+              <CampoForm etiqueta="Cómo es la factura"><select value={ed.tipoFactura} onChange={(e) => setEd({ ...ed, tipoFactura: e.target.value })}>{TIPOS_FACTURA.map(([id]) => <option key={id} value={id}>{TIPOS_FACTURA_CORTO[id]}</option>)}</select></CampoForm>
+              {['nif', 'ticket'].includes(ed.tipoFactura) ? <CampoForm etiqueta="IVA"><select value={ed.ivaPct} onChange={(e) => setEd({ ...ed, ivaPct: Number(e.target.value) })}>{[21, 10, 4].map((p) => <option key={p} value={p}>{p} %</option>)}</select></CampoForm> : <div />}
+              <CampoForm etiqueta="Retención"><select value={ed.retencionPct} onChange={(e) => setEd({ ...ed, retencionPct: Number(e.target.value) })}>{RETENCIONES.map(([p, t]) => <option key={p} value={p}>{t}</option>)}</select></CampoForm>
+              <CampoForm etiqueta="Cómo se paga"><select value={ed.metodoPago} onChange={(e) => setEd({ ...ed, metodoPago: e.target.value })}><option value="">Sin indicar</option>{METODOS_GASTO.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></CampoForm>
+              <CampoForm ancho etiqueta="Nota"><input value={ed.nota} onChange={(e) => setEd({ ...ed, nota: e.target.value })} /></CampoForm>
+              <NotaForm ancho>Los cambios valen desde este mes; los meses pasados no se tocan.</NotaForm>
+              <AccionesForm className="ui-form__ancho">
                 <Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ ...base, ...ed, accion: 'editar' })}>Guardar</Boton>
-                <button type="button" className="adm-ajustes__enlace-texto adm-ajustes__peligro" disabled={estado.enviando} onClick={() => { if (window.confirm(f.mesesApuntados === 1 ? 'Se borrará con su mes apuntado.' : f.mesesApuntados ? `Se borrará con sus ${f.mesesApuntados} meses apuntados.` : 'Se borrará este gasto fijo.')) hacer({ ...base, accion: 'borrar' }, { despues: (r) => onAviso(r?.mensaje || 'Gasto fijo borrado.') }) }}>Borrar (creado por error)</button>
-              </div>
-            </div>
+                <button type="button" className="adm-ajustes__enlace-texto adm-ajustes__peligro" disabled={estado.enviando} onClick={async () => { if (await confirmar(f.mesesApuntados === 1 ? 'Se borrará con su mes apuntado.' : f.mesesApuntados ? `Se borrará con sus ${f.mesesApuntados} meses apuntados.` : 'Se borrará este gasto fijo.', { titulo: '¿Borrar este gasto fijo?', boton: 'Borrar', peligro: true })) hacer({ ...base, accion: 'borrar' }, { despues: (r) => onAviso(r?.mensaje || 'Gasto fijo borrado.') }) }}>Borrar (creado por error)</button>
+              </AccionesForm>
+            </GrupoCampos>
           )}
           {abierto === 'terminar' && (
-            <div className="adm-form">
-              <label>Último mes que se paga<SelectorMes valor={ultimo} onCambio={setUltimo} desde={f.desdeMes.slice(0, 7)} hasta={sumarMesesMes(mesHoy, 12)} /></label>
-              <p className="adm-nota" style={{ alignSelf: 'end' }}>Los meses de después se quitan, salvo los que cambiasteis a mano.</p>
-              <p className="adm-ancho"><Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'terminar', ultimoMes: ultimo })}>Terminar</Boton></p>
-            </div>
+            <GrupoCampos>
+              <CampoForm etiqueta="Último mes que se paga" ayuda="Los meses de después se quitan, salvo los que cambiasteis a mano."><SelectorMes valor={ultimo} onCambio={setUltimo} desde={f.desdeMes.slice(0, 7)} hasta={sumarMesesMes(mesHoy, 12)} /></CampoForm>
+              <div />
+              <AccionesForm className="ui-form__ancho"><Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ ...base, accion: 'terminar', ultimoMes: ultimo })}>Terminar</Boton></AccionesForm>
+            </GrupoCampos>
           )}
         </div>
       )}
@@ -114,10 +118,10 @@ export default function GastosFijos({ d, categorias, hoy }) {
       acciones={<Boton icono={nuevo ? 'x' : 'mas'} variante={nuevo ? 'secundario' : 'primario'} aria-expanded={nuevo} onClick={() => setNuevo((v) => !v)}>{nuevo ? 'Cerrar' : 'Nuevo gasto fijo'}</Boton>}>
       <div className="adm-ajustes__pila">
         <Tarjeta>
-          <p className="adm-ajustes__cifra">Fijos al mes: <b className="ui-num ui-imp">{euros(d.alMes.conIvaCent)}</b> con IVA <span className="ui-t3">({euros(d.alMes.costeCent)} sin IVA)</span></p>
+          <p className="adm-ajustes__cifra">Fijos al mes: <b className="ui-num ui-imp">{euros(d.alMes.conIvaCent)}</b> con IVA <span className="ui-t3">(<span className="ui-imp">{euros(d.alMes.costeCent)}</span> sin IVA)</span></p>
           <p className="adm-ajustes__texto">Aquí decidís cuáles hay y cuánto son. Si un mes cambia (la luz, el agua), cambiadlo en ese mes desde Movimientos. Los que se pagan cada 2, 3, 6 o 12 meses van repartidos por mes.</p>
         </Tarjeta>
-        {aviso && <p className="adm-mensaje" role="status">{aviso}</p>}
+        <MensajeForm>{aviso}</MensajeForm>
         {nuevo && (
           <Tarjeta titulo="Nuevo gasto fijo">
             <FormularioFijo categorias={categorias} hoy={hoy} onHecho={(r) => { setNuevo(false); avisar(r?.mensaje || null) }} />

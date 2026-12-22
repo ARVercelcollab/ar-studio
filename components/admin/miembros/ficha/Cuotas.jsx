@@ -1,7 +1,7 @@
 // Ficha del miembro · cuotas: una por periodo, con su estado, el cobro automático, la factura y
 // las acciones (cobrar ahora, marcar pagada, enlace de pago, recordatorio, factura, editar…).
 import { useEffect, useState } from 'react'
-import { Tarjeta, Boton, Etiqueta } from '../../ui'
+import { Tarjeta, Boton, Etiqueta, GrupoCampos, CampoForm, Casilla, NotaForm, confirmar } from '../../ui'
 import { METODOS_CUOTA } from '../../../../lib/reservas/config'
 import { TEXTOS_CHIP_CUOTA } from '../../../../lib/suscripciones/reglas'
 import { useAccion, Mensaje, METODOS, h, fecha, fechaHoraCorta, euros } from './comun'
@@ -85,11 +85,11 @@ function FilaCuota({ c, sus, emisorListo, facturasAuto, hoy, cobroDisponible }) 
       <div className="mb-cuota__acciones">
         {cobrable && sus.cobroAuto && cobroDisponible && !['cobrando', 'revisar'].includes(c.cobroEstado) && c.desde <= hoy && (
           <Boton tam="peq" disabled={estado.enviando}
-            onClick={() => { if (window.confirm(`¿Cobrar ahora ${euros(c.importeCent)} en la tarjeta ${sus.tarjeta?.ultimos ? `···· ${sus.tarjeta.ultimos}` : 'guardada'}?`)) hacer({ accion: 'cobrar_ahora' }) }}>Cobrar ahora</Boton>
+            onClick={async () => { if (await confirmar(`¿Cobrar ahora ${euros(c.importeCent)} en la tarjeta ${sus.tarjeta?.ultimos ? `···· ${sus.tarjeta.ultimos}` : 'guardada'}?`, { boton: 'Cobrar ahora' })) hacer({ accion: 'cobrar_ahora' }) }}>Cobrar ahora</Boton>
         )}
         {cobrable && c.cobroEstado === 'revisar' && (
           <Boton variante="secundario" tam="peq" disabled={estado.enviando}
-            onClick={() => { if (window.confirm('¿Has comprobado en el portal del TPV que este cobro NO se hizo? Si se cobró, usa «Marcar pagada».')) hacer({ accion: 'no_cobrado' }) }}>No se cobró</Boton>
+            onClick={async () => { if (await confirmar('¿Has comprobado en el portal del TPV que este cobro NO se hizo? Si se cobró, usa «Marcar pagada».', { boton: 'No se cobró' })) hacer({ accion: 'no_cobrado' }) }}>No se cobró</Boton>
         )}
         {cobrable && <Boton variante={sus.cobroAuto && cobroDisponible ? 'secundario' : 'primario'} tam="peq" aria-expanded={abierto === 'pagar'} onClick={() => alternar('pagar')}>Marcar pagada</Boton>}
         {cobrable && c.recordatorio && <Boton variante="secundario" tam="peq" icono="wa" href={c.recordatorio} externo>Recordar por WhatsApp</Boton>}
@@ -111,20 +111,20 @@ function FilaCuota({ c, sus, emisorListo, facturasAuto, hoy, cobroDisponible }) 
         <div className="mb-cuota__form">
           {abierto === 'pagar' && (
             <>
-              <div className="adm-form">
-                <label>Cómo ha pagado
+              <GrupoCampos>
+                <CampoForm etiqueta="Cómo ha pagado">
                   <select value={pago.metodo} onChange={(e) => setPago({ ...pago, metodo: e.target.value, emitirFactura: e.target.value === 'stripe' ? false : pago.emitirFactura })}>
                     {METODOS_CUOTA.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
                   </select>
-                </label>
-                <label>Cuándo<input type="date" max={hoy} value={pago.fecha} onChange={(e) => setPago({ ...pago, fecha: e.target.value })} /></label>
-                <label className="adm-ancho">Referencia o enlace (opcional)<input value={pago.referencia} onChange={(e) => setPago({ ...pago, referencia: e.target.value })} placeholder="Concepto, n.º de cobro, o el enlace al recibo de Stripe" /></label>
+                </CampoForm>
+                <CampoForm etiqueta="Cuándo"><input type="date" max={hoy} value={pago.fecha} onChange={(e) => setPago({ ...pago, fecha: e.target.value })} /></CampoForm>
+                <CampoForm ancho etiqueta="Referencia o enlace (opcional)"><input value={pago.referencia} onChange={(e) => setPago({ ...pago, referencia: e.target.value })} placeholder="Concepto, n.º de cobro, o el enlace al recibo de Stripe" /></CampoForm>
                 {c.importeCent === 0 ? null : emisorListo ? (
-                  <label className="adm-check adm-ancho"><input type="checkbox" checked={pago.emitirFactura} onChange={(e) => setPago({ ...pago, emitirFactura: e.target.checked })} /> Emitir y enviarle la {sus.factura ? 'factura con sus datos' : 'factura simplificada (no ha dado sus datos de facturación)'}{pago.metodo === 'stripe' ? ' (si Stripe ya se la manda, déjalo sin marcar)' : ''}</label>
+                  <Casilla ancho checked={pago.emitirFactura} onChange={(e) => setPago({ ...pago, emitirFactura: e.target.checked })}>Emitir y enviarle la {sus.factura ? 'factura con sus datos' : 'factura simplificada (no ha dado sus datos de facturación)'}{pago.metodo === 'stripe' ? ' (si Stripe ya se la manda, déjalo sin marcar)' : ''}</Casilla>
                 ) : (
-                  <p className="adm-ancho adm-nota">Para emitir facturas faltan los datos de quien factura en Vercel.</p>
+                  <NotaForm ancho>Para emitir facturas faltan los datos de quien factura en Vercel.</NotaForm>
                 )}
-              </div>
+              </GrupoCampos>
               <div className="mb-botones">
                 <Boton disabled={estado.enviando} onClick={() => hacer({ accion: 'pagada', ...pago, ...referenciaOEnlace(pago.referencia) })}>Guardar pago</Boton>
                 <Boton variante="texto" onClick={() => setAbierto(null)}>Cancelar</Boton>
@@ -133,14 +133,14 @@ function FilaCuota({ c, sus, emisorListo, facturasAuto, hoy, cobroDisponible }) 
           )}
           {abierto === 'factura' && (
             <>
-              <p className="adm-nota">
+              <NotaForm>
                 {c.factura ? `Con nombre, NIF y dirección se hace la factura completa, que sustituye a la simplificada ${c.factura.codigo}.` : 'Con nombre, NIF y dirección sale la factura completa. Si lo dejas vacío, sale la simplificada.'}
-              </p>
-              <div className="adm-form">
-                <label className="adm-ancho">Nombre o razón social<input value={datosFactura.nombre} onChange={(e) => setDatosFactura({ ...datosFactura, nombre: e.target.value })} /></label>
-                <label>NIF o CIF<input value={datosFactura.nif} onChange={(e) => setDatosFactura({ ...datosFactura, nif: e.target.value })} /></label>
-                <label>Dirección<input value={datosFactura.direccion} onChange={(e) => setDatosFactura({ ...datosFactura, direccion: e.target.value })} /></label>
-              </div>
+              </NotaForm>
+              <GrupoCampos>
+                <CampoForm ancho etiqueta="Nombre o razón social"><input value={datosFactura.nombre} onChange={(e) => setDatosFactura({ ...datosFactura, nombre: e.target.value })} /></CampoForm>
+                <CampoForm etiqueta="NIF o CIF"><input value={datosFactura.nif} onChange={(e) => setDatosFactura({ ...datosFactura, nif: e.target.value })} /></CampoForm>
+                <CampoForm etiqueta="Dirección"><input value={datosFactura.direccion} onChange={(e) => setDatosFactura({ ...datosFactura, direccion: e.target.value })} /></CampoForm>
+              </GrupoCampos>
               <div className="mb-botones">
                 <Boton disabled={estado.enviando} onClick={() => hacer({ accion: 'factura', ...datosFactura })}>Emitir y enviar factura</Boton>
                 <Boton variante="texto" onClick={() => setAbierto(null)}>Cancelar</Boton>
@@ -151,33 +151,33 @@ function FilaCuota({ c, sus, emisorListo, facturasAuto, hoy, cobroDisponible }) 
             <>
               {pendiente && (
                 <>
-                  <div className="adm-form">
-                    <label>Importe (€)<input inputMode="decimal" value={edicion.importe} onChange={(e) => setEdicion({ ...edicion, importe: e.target.value })} /></label>
-                    <label>Horas del periodo<input inputMode="decimal" value={edicion.horas} onChange={(e) => setEdicion({ ...edicion, horas: e.target.value })} /></label>
-                    <label className="adm-ancho">Nota (por qué)<input value={edicion.nota} onChange={(e) => setEdicion({ ...edicion, nota: e.target.value })} placeholder="Ej.: descuento por…, horas de regalo…" /></label>
-                    <label className="adm-check adm-ancho"><input type="checkbox" checked={pausa} onChange={(e) => setPausa(e.target.checked)} /> Sin horas ese mes (pausa), si la anulas</label>
-                  </div>
+                  <GrupoCampos>
+                    <CampoForm etiqueta="Importe (€)"><input inputMode="decimal" value={edicion.importe} onChange={(e) => setEdicion({ ...edicion, importe: e.target.value })} /></CampoForm>
+                    <CampoForm etiqueta="Horas del periodo"><input inputMode="decimal" value={edicion.horas} onChange={(e) => setEdicion({ ...edicion, horas: e.target.value })} /></CampoForm>
+                    <CampoForm ancho etiqueta="Nota (por qué)"><input value={edicion.nota} onChange={(e) => setEdicion({ ...edicion, nota: e.target.value })} placeholder="Ej.: descuento por…, horas de regalo…" /></CampoForm>
+                    <Casilla ancho checked={pausa} onChange={(e) => setPausa(e.target.checked)}>Sin horas ese mes (pausa), si la anulas</Casilla>
+                  </GrupoCampos>
                   <div className="mb-botones">
                     <Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ accion: 'editar', ...edicion })}>Guardar cambios</Boton>
-                    <Boton variante="peligro" tam="peq" disabled={estado.enviando} onClick={() => { if (window.confirm(pausa ? '¿Anular la cuota y quitarle las horas de ese periodo?' : '¿Anular la cuota? Mantiene sus horas de ese periodo.')) hacer({ accion: 'anular', pausa, nota: edicion.nota }) }}>Anular cuota</Boton>
+                    <Boton variante="peligro" tam="peq" disabled={estado.enviando} onClick={async () => { if (await confirmar(pausa ? '¿Anular la cuota y quitarle las horas de ese periodo?' : '¿Anular la cuota? Mantiene sus horas de ese periodo.', { boton: 'Anular cuota', peligro: true })) hacer({ accion: 'anular', pausa, nota: edicion.nota }) }}>Anular cuota</Boton>
                   </div>
                 </>
               )}
               {c.estado === 'pagada' && (
                 <>
-                  <div className="adm-form">
-                    <label className="adm-ancho">Horas del periodo<input inputMode="decimal" value={edicion.horas} onChange={(e) => setEdicion({ ...edicion, horas: e.target.value })} /></label>
-                    <label>Nota<input value={edicion.nota} onChange={(e) => setEdicion({ ...edicion, nota: e.target.value })} /></label>
-                    <label>Devuelta el (si se devuelve)<input type="date" min={c.pagadaEn || undefined} max={hoy} value={devueltaEl} onChange={(e) => setDevueltaEl(e.target.value)} /></label>
-                  </div>
+                  <GrupoCampos>
+                    <CampoForm ancho etiqueta="Horas del periodo"><input inputMode="decimal" value={edicion.horas} onChange={(e) => setEdicion({ ...edicion, horas: e.target.value })} /></CampoForm>
+                    <CampoForm etiqueta="Nota"><input value={edicion.nota} onChange={(e) => setEdicion({ ...edicion, nota: e.target.value })} /></CampoForm>
+                    <CampoForm etiqueta="Devuelta el (si se devuelve)"><input type="date" min={c.pagadaEn || undefined} max={hoy} value={devueltaEl} onChange={(e) => setDevueltaEl(e.target.value)} /></CampoForm>
+                  </GrupoCampos>
                   <div className="mb-botones">
                     <Boton tam="peq" disabled={estado.enviando} onClick={() => hacer({ accion: 'editar', horas: edicion.horas, nota: edicion.nota })}>Guardar horas</Boton>
-                    {!c.factura && <Boton variante="secundario" tam="peq" disabled={estado.enviando} onClick={() => { if (window.confirm('¿Deshacer el pago? Vuelve a quedar pendiente.')) hacer({ accion: 'desmarcar' }) }}>Deshacer el pago</Boton>}
-                    <Boton variante="peligro" tam="peq" disabled={estado.enviando} onClick={() => { if (window.confirm('¿Apuntar que se le ha devuelto esta cuota? (la devolución se hace aparte, en el banco o en Stripe)')) hacer({ accion: 'devolver', nota: edicion.nota, fecha: devueltaEl || hoy }) }}>Se le ha devuelto</Boton>
+                    {!c.factura && <Boton variante="secundario" tam="peq" disabled={estado.enviando} onClick={async () => { if (await confirmar('¿Deshacer el pago? Vuelve a quedar pendiente.', { boton: 'Deshacer el pago' })) hacer({ accion: 'desmarcar' }) }}>Deshacer el pago</Boton>}
+                    <Boton variante="peligro" tam="peq" disabled={estado.enviando} onClick={async () => { if (await confirmar('¿Apuntar que se le ha devuelto esta cuota? (la devolución se hace aparte, en el banco o en Stripe)', { boton: 'Se le ha devuelto', peligro: true })) hacer({ accion: 'devolver', nota: edicion.nota, fecha: devueltaEl || hoy }) }}>Se le ha devuelto</Boton>
                   </div>
                 </>
               )}
-              {!pendiente && c.estado !== 'pagada' && <p className="adm-nota">Esta cuota está {c.estado}. No hay nada más que hacer con ella.</p>}
+              {!pendiente && c.estado !== 'pagada' && <NotaForm>Esta cuota está {c.estado}. No hay nada más que hacer con ella.</NotaForm>}
             </>
           )}
         </div>

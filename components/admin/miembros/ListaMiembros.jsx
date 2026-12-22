@@ -33,7 +33,7 @@ export default function ListaMiembros({ filas, hoy }) {
       titulo="Miembros"
       className="mb-tabla"
       columnas={[
-        { texto: 'Miembro' }, { texto: 'Horas del mes' }, { texto: 'Cuota' }, { texto: 'Cobro' },
+        { texto: 'Miembro' }, { texto: 'Horas del mes' }, { texto: 'Cuota' }, { texto: 'Cobro', clase: 't-oculto' },
         { texto: 'Contrato' }, { texto: 'Fianza' }, { texto: 'Al mes', der: true },
       ]}
     >
@@ -69,7 +69,7 @@ export default function ListaMiembros({ filas, hoy }) {
                 </span>
               )}
             </td>
-            <td className="m-fila">
+            <td className="m-fila t-oculto">
               <span className="mb-cobro">
                 {cobro.tarjeta && <><Icono nombre="tarjeta" />{cobro.tarjeta}</>}
                 {!cobro.tarjeta && cobro.texto}
