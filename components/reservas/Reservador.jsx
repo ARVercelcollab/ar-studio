@@ -10,10 +10,12 @@ import {
   DURACIONES, ACTIVIDADES, FONDOS, EQUIPO_DISPONIBLE, TEXTO_FONDOS, TEXTO_EQUIPO, REGLAS, ESTUDIO, FONDO_METROS, FONDO_METRO_CENT,
   formatoEuros, fondoCent, metrosDeFondo,
 } from '../../lib/reservas/config'
+import Horas from './Horas'
 import Icono from './Icono'
 import BarraArriba from './BarraArriba'
 import Titular from './Titular'
 import { fechaMadrid, sumarDias, diaSemana, nombreMes, textoFecha, textoDia, textoDiaCorto } from '../../lib/reservas/tiempo'
+import { horaDeSalida } from '../../lib/reservas/franja'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
 import { validarReserva } from '../../lib/reservas/validacion'
 import { datosDePagina, medir } from '../../lib/medicion'
@@ -393,7 +395,10 @@ export default function Reservador() {
                     <h3 className="ra-parte__t"><Num n={3} estado={estadoHora} />Elige la hora</h3>
                     {horas && (
                       <>
-                        <p className="ra-horas__dia">{fecha ? textoDia(fecha) : 'Horas libres'}</p>
+                        <p className="ra-horas__dia" aria-live="polite">
+                          {fecha ? textoDia(fecha) : 'Horas libres'}
+                          {fecha && libres?.length > 0 && <span>{hora ? `, de ${hora} a ${horaDeSalida(hora, horas)}` : '. Toca tu hora de entrada.'}</span>}
+                        </p>
                         {!fecha ? (
                           <p className="ra-vacio">Elige antes un día con hueco en el calendario.</p>
                         ) : libres === null ? (
@@ -401,11 +406,7 @@ export default function Reservador() {
                         ) : libres.length === 0 ? (
                           <p className="ra-vacio">Ese día ya no queda hueco de {horas} horas.</p>
                         ) : (
-                          <div className="ed-horas ra-horas">
-                            {libres.map((h) => (
-                              <button key={h} type="button" className={hora === h ? 'is-sel' : ''} onClick={() => elegirHora(h)} aria-pressed={hora === h}>{h}</button>
-                            ))}
-                          </div>
+                          <Horas className="ra-horas" libres={libres} hora={hora} horas={horas} onElegir={elegirHora} />
                         )}
                         <p className="ra-nota ra-nota--sin">Solo salen las horas libres. Entre una reserva y otra dejamos {REGLAS.margenEntreReservasMin} minutos para preparar el estudio.</p>
                       </>
