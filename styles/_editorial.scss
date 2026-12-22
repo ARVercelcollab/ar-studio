@@ -71,7 +71,7 @@
 //                 <div>texto</div> + botón (con un <div> dentro se pone en fila)
 //               .ed-fianza                caja beige con los datos de una transferencia (__datos, __copiar)
 //   Reservar    .ed-cal                   calendario (__mes, __semana, __dias; días .is-libre, .is-sel)
-//               .ed-horas                 rejilla de horas (botones .is-sel)
+//               .ed-horas                 rejilla de horas (.is-sel: la franja, de .is-entrada a .is-salida)
 //   Varios      .ed-giro                  rueda de «cargando»
 //
 // En el móvil (≤ 760 px, $movil) las rejillas van a una columna, el título baja a 34 px y los
@@ -1524,14 +1524,26 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
       font-variant-numeric: tabular-nums;
     }
 
-    > button:hover:not(.is-sel) {
-      border-color: $tinta;
+    // Solo con ratón: en el móvil el borde se quedaba puesto en la última hora tocada
+    @media (hover: hover) {
+      > button:hover:not(.is-sel) {
+        border-color: $tinta;
+      }
     }
 
-    .is-sel {
+    > .is-sel {
+      align-content: center;
       background: $marron;
       border-color: $marron;
       color: #fff;
+    }
+
+    // «Entrada» y «Salida», debajo de la primera y la última hora de la franja
+    small {
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
     }
   }
 
