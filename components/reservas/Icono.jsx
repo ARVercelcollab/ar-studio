@@ -1,4 +1,5 @@
-// Iconos de línea de las páginas de reserva (los mismos que las maquetas aprobadas del 03-12-2026)
+// Iconos de línea de las páginas de reserva (los mismos que las maquetas aprobadas del 03-12-2026).
+// Llevan la clase ed-ic de _editorial.scss: trazo de 1,7 en el color del texto.
 const TRAZOS = {
   ok: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   wifi: (
@@ -61,7 +62,7 @@ const TRAZOS = {
 
 export default function Icono({ n, className = '' }) {
   return (
-    <svg className={`rsv-ic${className ? ` ${className}` : ''}`} viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={`ed-ic${className ? ` ${className}` : ''}`} viewBox="0 0 24 24" aria-hidden="true">
       {TRAZOS[n]}
     </svg>
   )

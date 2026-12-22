@@ -24,7 +24,7 @@ web. Calendly está apagado; su historial se importó al panel (ver *Importar de
 Reglas copiadas de Calendly (se cambian en `lib/reservas/config.js`):
 
 - Entre semana de 09:00 a 22:00; sábados, domingos y festivos igual, pero desde 4 horas y con precio de fin de semana.
-- 30 minutos libres entre reservas, 10 horas de antelación mínima, huecos cada 30 minutos.
+- 30 minutos libres entre reservas, 16 horas de antelación mínima (antes 10), huecos cada 30 minutos.
 - La hora se guarda 20 minutos mientras el cliente paga; si no paga, se libera sola.
 - Precios con IVA: 2 h 96,80 €; 3 h 145,20 €; 4 h 183,92 € (finde 227,48 €); 6 h 275,88 € (326,70 €); 8 h 338,80 € (416,24 €); 10 h 399,30 € (484 €).
 - Política de cancelación de `/condiciones` (100 / 70 / 50 / 0 %).
