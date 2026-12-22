@@ -6,15 +6,15 @@
 
 .adm {
   // Marca: el acento del panel (lo activo, lo principal) y la escala del marrón al beige
-  --marron: #4b3828;
-  --marron-oscuro: #3a2b1f;
-  --marron-2: #7a5c44;
-  --arena: #b8895f;
-  --beige: #d4c4b2;
-  --beige-2: #e7dccd;
-  --beige-3: #f1e9df;
-  --marron-suave: #f1e9df;
-  --logo: #4b3828;
+  --marron: #594538;
+  --marron-oscuro: #43362d;
+  --marron-2: #7c6758;
+  --arena: #a58f7e;
+  --beige: #ceb7a3;
+  --beige-2: #e7dbd1;
+  --beige-3: #f1ebe5;
+  --marron-suave: #f1ebe5;
+  --logo: #594538;
 
   // Menú lateral (gris casi blanco, como la academia)
   --lateral: #fbfbfb;
@@ -51,17 +51,17 @@
   --info: #1e57a8;
   --info-fondo: #e5eefa;
 
-  // Gráficos: del marrón al beige (#4b3828 · #7a5c44 · #b8895f · #d4c4b2 · #e7dccd)
-  --g-1: #4b3828;
-  --g-2: #7a5c44;
-  --g-3: #b8895f;
-  --g-4: #d4c4b2;
-  --g-5: #e7dccd;
-  --g-ingresos: #4b3828;
-  --g-gastos: #d4c4b2;
-  --g-teal: #7a5c44;
-  --g-azul: #b8895f;
-  --g-arcilla: #a0623f;
+  // Gráficos: del marrón al beige (#594538 · #7c6758 · #a58f7e · #ceb7a3 · #e7dbd1)
+  --g-1: #594538;
+  --g-2: #7c6758;
+  --g-3: #a58f7e;
+  --g-4: #ceb7a3;
+  --g-5: #e7dbd1;
+  --g-ingresos: #594538;
+  --g-gastos: #ceb7a3;
+  --g-teal: #7c6758;
+  --g-azul: #a58f7e;
+  --g-arcilla: #8f7b6b;
   --g-gris: #c9cdd3;
 
   // Medidas
@@ -74,7 +74,7 @@
   --sombra: 0 1px 2px rgba(16, 24, 40, 0.04);
   --sombra-s: 0 1px 2px rgba(16, 24, 40, 0.08);
   --sombra-boton: 0 1px 2px rgba(17, 18, 20, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --sombra-activo: 0 2px 6px rgba(75, 56, 40, 0.28);
+  --sombra-activo: 0 2px 6px rgba(89, 69, 56, 0.28);
   --sombra-capa: 0 12px 40px rgba(16, 24, 40, 0.14);
 
   // Letra: Geist (la carga components/LetrasPlataforma.jsx desde el armazón) y Geist Mono para
@@ -93,9 +93,9 @@ $grande-min: 1100px;
 // e Inter, con los colores cálidos de antes. No se toca su diseño.
 .adm.adm-entrada {
   --fondo: #FBF8F4;
-  --superficie-2: #F8F3ED;
+  --superficie-2: #F8F5F2;
   --linea: #E8DFD4;
-  --linea-fuerte: #D9CCBD;
+  --linea-fuerte: #DFD0C3;
   --texto: #2B211A;
   --texto-2: #5E4D40;
   --texto-3: #756354;

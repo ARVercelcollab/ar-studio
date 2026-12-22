@@ -25,7 +25,7 @@ export default function Header() {
             className="header__menu"
             aria-label="Menú"
           >
-            <svg width="29" height="24" viewBox="0 0 100 80" fill="#4b3828">
+            <svg width="29" height="24" viewBox="0 0 100 80" fill="#594538">
               <rect width="100" height="4" />
               <rect y="70" width="100" height="4" />
             </svg>

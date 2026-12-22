@@ -8,9 +8,9 @@ import { soloMetodos, urlBase } from '../../../../lib/http.js'
 function pagina(titulo, texto, enlace) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titulo)}</title>${enlace ? `<meta http-equiv="refresh" content="1;url=${esc(enlace)}">` : ''}</head>
-<body style="font-family:Helvetica,Arial,sans-serif;color:#4b3828;max-width:480px;margin:60px auto;padding:0 20px">
+<body style="font-family:Helvetica,Arial,sans-serif;color:#594538;max-width:480px;margin:60px auto;padding:0 20px">
 <h1 style="font-weight:400">${esc(titulo)}</h1><p>${esc(texto)}</p>
-${enlace ? `<p><a href="${esc(enlace)}" style="color:#4b3828">Continuar</a></p><script>window.top.location.href=${JSON.stringify(enlace)}</script>` : ''}
+${enlace ? `<p><a href="${esc(enlace)}" style="color:#594538">Continuar</a></p><script>window.top.location.href=${JSON.stringify(enlace)}</script>` : ''}
 </body></html>`
 }
 

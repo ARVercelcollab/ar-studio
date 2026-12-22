@@ -44,7 +44,7 @@ export function PreviaSesion({ previa, cargando, desde, onElegirHueco }) {
   if (!previa) return null
   return (
     <div className="adm-ancho">
-      {previa.linea && <p className="adm-nota" style={{ color: '#4b3828' }}>{cargando ? 'Comprobando…' : previa.linea}</p>}
+      {previa.linea && <p className="adm-nota" style={{ color: '#594538' }}>{cargando ? 'Comprobando…' : previa.linea}</p>}
       {previa.huecos && (
         <div className="adm-huecos">
           <span>{previa.huecos.length ? 'Libres ese día en su horario:' : 'Ese día no queda hueco en su horario con esa duración.'}</span>
