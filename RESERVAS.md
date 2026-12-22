@@ -159,6 +159,8 @@ los miembros no se cuentan.
 ### 6. Pendiente fuera de la fase 1
 
 - **Facturas:** todas las reservas y cuotas cobradas salen solas, completas (AR-W) o simplificadas (AR-S), con el mismo diseño que las manuales (serie AR-M). La simplificada vale hasta 400 € con IVA, que cubre cualquier reserva del estudio. Las de Calendly las sigue haciendo Stripe. Las **rectificativas** (cuando se devuelve dinero de una reserva ya facturada) se hacen de momento a mano; el panel avisa. Antes del 1-7-2027 (o 1-1-2027 si factura una sociedad) hay que pasar a un programa que cumpla **Veri*factu**: este no lo cumple.
+- **Borrar una factura de prueba:** en la ficha de la reserva, «Borrar factura de prueba». Solo sale si la reserva está cancelada y devuelta entera y la factura es la última de su serie (así no quedan huecos); su número queda libre y el historial apunta quién la borró. Las de clientes de verdad no se borran: se rectifican.
+- **Numeración:** cada serie empieza en 001 cada año, según el día en que se emite la factura (en enero de 2027, `AR-W-2027-001`).
 - **Devoluciones:** desde el portal del TPV; el panel solo apunta el importe.
 - **Límites antiabuso:** cada conexión puede tener como mucho 2 horas guardadas sin pagar (12 en total a la vez) y 4 intentos de pago por reserva; si alguien vuelve atrás desde el banco y reserva otra vez, se suelta su hora anterior. En el panel, 8 contraseñas falsas seguidas bloquean esa conexión 15 minutos.
 - **Cambios del cliente:** el cliente los pide desde su página y el estudio los hace en el panel.

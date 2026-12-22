@@ -1,9 +1,10 @@
 // Acciones sobre una reserva desde el panel
 import { rutaAdmin } from '../../../../lib/admin/api.js'
+import { personaDeLaPeticion } from '../../../../lib/admin/auth.js'
 import { marcarPagada, cancelar, reprogramar, guardarNotas, reactivar, reservaPorId, registrarEvento } from '../../../../lib/reservas/servicio.js'
 import { correoCancelacion, correoCambio, correoConfirmacion } from '../../../../lib/reservas/correos.js'
 import { urlReserva, urlPanel } from '../../../../lib/reservas/flujo.js'
-import { facturasAutomaticas, seFactura } from '../../../../lib/facturas/servicio.js'
+import { facturasAutomaticas, seFactura, borrarFacturaDePrueba } from '../../../../lib/facturas/servicio.js'
 import { emitirYEnviar, facturarAlCobrar } from '../../../../lib/facturas/envio.js'
 import { urlBase } from '../../../../lib/http.js'
 import { moverSesionPlan, cancelarSesionPlan } from '../../../../lib/suscripciones/servicio.js'
@@ -78,6 +79,13 @@ export default rutaAdmin(async (req, res) => {
       mensaje = r.errorEnvio
         ? `${queEs} emitida, pero no se ha podido enviar (${r.errorEnvio}). Descárgala y envíala tú, o vuelve a intentarlo.`
         : `${queEs} ${r.enviada ? `enviada a ${reserva.email}` : 'emitida (sin correo del cliente: descárgala y envíala tú)'}.`
+      break
+    }
+    case 'borrar_factura': {
+      const persona = await personaDeLaPeticion(req)
+      const { codigo } = await borrarFacturaDePrueba(id, { codigo: b.codigo, quien: persona?.nombre || null })
+      reserva = await reservaPorId(id)
+      mensaje = `Factura ${codigo} borrada.`
       break
     }
     default:
