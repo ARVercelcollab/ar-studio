@@ -196,3 +196,57 @@ test('al confirmarse el pago en la web sale sola: simplificada sin datos, comple
     delete process.env.FACTURAS_AUTOMATICAS
   }
 })
+
+test('la factura de una prueba devuelta se puede borrar y su número queda libre; las demás no', async () => {
+  const anio = HOY.slice(0, 4)
+  const pagada = async () => S.crearReservaManual({ ...CLIENTE(), fecha: await laborable(60), desde: '10:00', hasta: '12:00', pagoEstado: 'pagado', metodoPago: 'bizum', factura: DATOS })
+  const existe = async (id) => (await query('SELECT count(*)::int AS n FROM facturas WHERE id = $1', [id])).rows[0].n === 1
+
+  const r = await pagada()
+  const f = (await F.emitirFactura(r.id)).factura
+  // Sin cancelar y devolver no se borra
+  assert.equal(await F.facturaSePuedeBorrar(f.id), false)
+  await assert.rejects(F.borrarFacturaDePrueba(r.id, { codigo: f.codigo }), { codigo: 'no_borrable' })
+  // Devuelta solo en parte, tampoco
+  const p = await pagada()
+  const fp = (await F.emitirFactura(p.id)).factura
+  await S.cancelar(p.id, { motivo: 'x', reembolsoCent: 100 })
+  assert.equal(await F.facturaSePuedeBorrar(fp.id), false)
+  await assert.rejects(F.borrarFacturaDePrueba(p.id, { codigo: fp.codigo }), { codigo: 'no_borrable' })
+  // Devuelta entera, pero con otra factura detrás: dejaría un hueco
+  await S.cancelar(r.id, { motivo: 'Prueba', reembolsoCent: r.precioCent })
+  assert.equal(await F.facturaSePuedeBorrar(f.id), false)
+  await assert.rejects(F.borrarFacturaDePrueba(r.id, { codigo: f.codigo }), /hueco/)
+  assert.equal(await existe(f.id), true)
+
+  // La última de la serie, cancelada y devuelta entera: sí
+  const u = await pagada()
+  const fu = (await F.emitirFactura(u.id)).factura
+  await S.cancelar(u.id, { motivo: 'Prueba', reembolsoCent: u.precioCent })
+  assert.equal(await F.facturaSePuedeBorrar(fu.id), true)
+  // Con otro código (pantalla sin recargar) no se borra nada
+  await assert.rejects(F.borrarFacturaDePrueba(u.id, { codigo: f.codigo }), { codigo: 'no_existe' })
+  await assert.rejects(F.borrarFacturaDePrueba(u.id), { codigo: 'no_existe' })
+  assert.equal((await F.borrarFacturaDePrueba(u.id, { codigo: fu.codigo, quien: 'Carlos' })).codigo, fu.codigo)
+  assert.equal(await existe(fu.id), false)
+  assert.equal(await F.facturaDeReserva(u.id), null)
+  const evento = (await S.eventosDeReserva(u.id)).find((e) => e.tipo === 'factura_borrada')
+  assert.deepEqual([evento.detalle.codigo, evento.detalle.quien], [fu.codigo, 'Carlos'])
+  // No avisa de que falte, no se vuelve a emitir y no queda rectificativa pendiente
+  const manana = new Date(Date.now() + 86400000)
+  assert.equal((await F.cobrosSinFactura({ ahora: manana })).reservas.some((x) => x.id === u.id), false)
+  await assert.rejects(F.emitirFactura(u.id), { codigo: 'devuelta' })
+  // El número libre es el de la siguiente
+  const s = await pagada()
+  assert.equal((await F.emitirFactura(s.id)).factura.codigo, fu.codigo)
+  assert.match(fu.codigo, new RegExp(`^AR-Q-${anio}-`))
+})
+
+test('la factura que sustituye a otra no se borra', async () => {
+  const fecha = await laborable(62)
+  const r = await S.crearReservaManual({ ...CLIENTE(), fecha, desde: '10:00', hasta: '12:00', pagoEstado: 'pagado' })
+  await F.emitirFactura(r.id)
+  const c = (await F.emitirFactura(r.id, DATOS)).factura
+  await S.cancelar(r.id, { motivo: 'Prueba', reembolsoCent: r.precioCent })
+  await assert.rejects(F.borrarFacturaDePrueba(r.id, { codigo: c.codigo }), /sustituye/)
+})

@@ -14,7 +14,7 @@ import { reservaPorId, pagosDeReserva, eventosDeReserva } from '../../../lib/res
 import { formatoEuros, textoDuracion } from '../../../lib/reservas/config'
 import { pedirJson } from '../../../lib/reservas/navegador'
 import { urlBase } from '../../../lib/http'
-import { facturaDeReserva, emisor } from '../../../lib/facturas/servicio'
+import { facturaDeReserva, facturaSePuedeBorrar, emisor } from '../../../lib/facturas/servicio'
 import { suscripcionCorta } from '../../../lib/suscripciones/servicio'
 import { cancelacionCuenta } from '../../../lib/suscripciones/reglas'
 import { ingresosDeReserva } from '../../../lib/finanzas/servicio'
@@ -35,6 +35,7 @@ const EVENTOS = {
   reactivada: 'Reactivada',
   factura_emitida: 'Factura emitida',
   factura_enviada: 'Factura enviada',
+  factura_borrada: 'Factura de prueba borrada',
   factura_fallida: 'Fallo con la factura',
 }
 
@@ -201,6 +202,14 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
                   <Boton variante="secundario" href={`/api/admin/facturas/${factura.id}`} externo icono="doc">Ver PDF</Boton>
                   {r.email && <Boton variante="secundario" disabled={eFactura.enviando} onClick={() => accionFactura({ accion: 'factura' }, 'Reenviada.')} icono="correo">Reenviar al cliente</Boton>}
                 </div>
+                {factura.sePuedeBorrar && (
+                  <div className="rsv-separado">
+                    <p className="adm-nota rsv-texto-bloque">¿Era una prueba? Puedes borrarla y su número queda libre. Si era de un cliente de verdad, no la borres: hay que hacer la rectificativa.</p>
+                    <div className="rsv-pie-acciones">
+                      <Boton variante="peligro" disabled={eFactura.enviando} onClick={() => { if (window.confirm(`¿Borrar para siempre la factura ${factura.codigo}? No se puede deshacer.`)) accionFactura({ accion: 'borrar_factura', codigo: factura.codigo }, '') }}>Borrar factura de prueba</Boton>
+                    </div>
+                  </div>
+                )}
                 {factura.simplificada && r.pagoEstado === 'pagado' && (
                   <div className="rsv-separado">
                     {formularioFactura('¿Pide la factura con sus datos? Con nombre, NIF y dirección se hace la completa, que sustituye a esta simplificada.', r.email ? 'Hacer la completa y enviarla' : 'Hacer la completa')}
@@ -322,6 +331,7 @@ function textoEvento(e) {
   if (e.tipo === 'movida' && d.antes) return `antes ${fechaHoraTexto(d.antes.inicio)}`
   if (e.tipo === 'correo_fallido' || e.tipo === 'factura_fallida') return d.error
   if (e.tipo === 'factura_emitida') return d.codigo
+  if (e.tipo === 'factura_borrada') return [d.codigo, d.quien].filter(Boolean).join(' · ')
   if (e.tipo === 'factura_enviada') return `${d.codigo} a ${d.a}`
   return ''
 }
@@ -341,7 +351,7 @@ export async function getServerSideProps(ctx) {
       cuentaPorRegla: Boolean(sus && reserva.origen === 'plan' && cancelacionCuenta(sus, reserva, new Date())),
       cobrosDia: await ingresosDeReserva(reserva.id),
       hoy: fechaMadrid(new Date()),
-      factura: factura ? { id: factura.id, codigo: factura.codigo, total: formatoEuros(factura.totalCent), enviadaEn: factura.enviadaEn, enviadaA: factura.enviadaA, simplificada: factura.simplificada, sustituye: factura.sustituye?.codigo || null } : null,
+      factura: factura ? { id: factura.id, codigo: factura.codigo, sePuedeBorrar: await facturaSePuedeBorrar(factura.id), total: formatoEuros(factura.totalCent), enviadaEn: factura.enviadaEn, enviadaA: factura.enviadaA, simplificada: factura.simplificada, sustituye: factura.sustituye?.codigo || null } : null,
       emisorListo: Boolean(emisor()),
       cliente: vez ? { clave: vez.clave, vez: vez.vez, total: vez.total } : null,
       enlaceCliente: `${urlBase(ctx.req)}/reserva/${reserva.token}`,
