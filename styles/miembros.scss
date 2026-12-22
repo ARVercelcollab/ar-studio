@@ -1725,11 +1725,13 @@
   }
   // ------------------------------------------------------------------ Reservar (ajustes 2.5)
 
-  &.mb .ed-horas > button {
+  &.mb .ed-horas > button:not(.is-sel) {
     border-color: #cfcfcf;
 
-    &:hover:not(.is-sel) {
-      border-color: ed.$tinta;
+    @media (hover: hover) {
+      &:hover {
+        border-color: ed.$tinta;
+      }
     }
   }
 
