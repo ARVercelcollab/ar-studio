@@ -495,41 +495,6 @@ html.adm-con-capa {
     text-decoration: none;
   }
 
-  // «Añadir», donde la academia tiene el buscador
-  .adm-lateral__anadir {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 2px 8px;
-    padding: 7px 10px;
-    border: 1px solid var(--linea);
-    border-radius: var(--radio-s);
-    background: var(--superficie);
-    color: var(--texto);
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: border-color 0.15s;
-
-    .ui-icono {
-      width: 15px;
-      height: 15px;
-      color: var(--marron);
-      stroke-width: 2;
-    }
-
-    &:hover {
-      border-color: var(--linea-fuerte);
-      color: var(--tinta);
-    }
-
-    &[aria-current='page'] {
-      border-color: var(--marron);
-      box-shadow: 0 0 0 1px var(--marron);
-      color: var(--marron);
-    }
-  }
-
   .adm-menu__titulo {
     margin: 16px 10px 6px;
     color: var(--texto-3);

@@ -1,5 +1,5 @@
 // Armazón del panel del estudio, como el marco de la gestión de AR Academy (components/marco/MarcoEquipo)
-// con los marrones del estudio. Ordenador: menú lateral con «Buscar» (⌘K), «Añadir», los apartados por
+// con los marrones del estudio. Ordenador: menú lateral con «Buscar» (⌘K), los apartados por
 // grupos y, al pie, la persona, que abre su menú (ocultar importes, su cuenta y salir). Móvil: barra
 // marrón arriba con lupa, campana (punto rojo si hay algo por revisar) y la inicial, que abre la hoja
 // de la cuenta; pestañas abajo, con «Más» para el resto de apartados. También lleva «Ocultar importes»
@@ -282,9 +282,6 @@ export default function Panel({ titulo, sub, children, acciones, clase, ocultoIn
               </Link>
               <Link href={BUSCAR} className="adm-lateral__buscar" aria-current={rutaActiva(BUSCAR, pathname) ? 'page' : undefined} aria-keyshortcuts="Meta+K Control+K">
                 <Icono nombre="buscar" /><span>Buscar</span><kbd>{atajo}</kbd>
-              </Link>
-              <Link href={ANADIR} className="adm-lateral__anadir" aria-current={pathname === ANADIR ? 'page' : undefined}>
-                <Icono nombre="mas" /><span>Añadir</span>
               </Link>
               <nav className="adm-menu" aria-label="Secciones">
                 {MENU_GRUPOS.map(([nombre, items]) => (
