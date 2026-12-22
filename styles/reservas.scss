@@ -461,7 +461,7 @@ $error: #a33b2b;
 
   &:hover:not(:disabled) {
     background: $beige;
-    color: $brown;
+    color: $negro;
   }
 
   &:disabled {
@@ -884,12 +884,12 @@ $ed-texto-2: #555555;
 $ed-texto-3: #868686;
 $ed-linea: #dcdcdc;
 $ed-linea-2: #e6e6e6;
-$ed-marron: #4b3828;
-$ed-marron-2: #7a5c44;
-$ed-marron-3: #b8895f;
-$ed-beige: #f1e9df;
-$ed-beige-2: #e7dccd;
-$ed-beige-3: #d4c4b2;
+$ed-marron: #594538;
+$ed-marron-2: #7c6758;
+$ed-marron-3: #a58f7e;
+$ed-beige: #f1ebe5;
+$ed-beige-2: #e7dbd1;
+$ed-beige-3: #ceb7a3;
 $ed-mal: #9b1c31;
 $ed-letra: 'Inter', system-ui, sans-serif;
 $ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
@@ -1143,7 +1143,7 @@ $ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
     }
 
     &:not(:disabled):hover {
-      background: #3b2b1e;
+      background: #43362d;
     }
   }
 
@@ -2192,10 +2192,10 @@ $ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
 // arena claro, pasos arriba, resumen fijo a la derecha y,
 // en el móvil, el total y el botón siempre abajo. Todo va dentro de <div class="rvp">.
 // ============================================================================================
-$rvp-marron: #4b3828;
-$rvp-beige: #f1e9df;
-$rvp-beige-2: #e7dccd;
-$rvp-arena: #d4c4b2;
+$rvp-marron: #594538;
+$rvp-beige: #f1ebe5;
+$rvp-beige-2: #e7dbd1;
+$rvp-arena: #ceb7a3;
 $rvp-fondo: #f6f4f1;
 $rvp-borde: #e9e4dd;
 $rvp-borde-2: #dcd5cc;

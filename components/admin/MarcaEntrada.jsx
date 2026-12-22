@@ -12,7 +12,7 @@ export default function MarcaEntrada({ titulo, children }) {
         <title>{titulo}</title>
         <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#3a2b1f" />
+        <meta name="theme-color" content="#43362d" />
         <meta name="referrer" content="no-referrer" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

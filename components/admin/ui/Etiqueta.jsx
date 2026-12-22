@@ -16,8 +16,8 @@ export default function Etiqueta({ tono = 'gris', punto = false, children, class
 // Los colores de categoría que vienen de las cuentas (lib/finanzas) tienen azul y verde azulado; en el
 // panel se pintan con la escala del estudio, del marrón al beige. Solo cambia el color, no los datos.
 const A_MARRONES = {
-  '#5b7fb8': '#7a5c44', // fijos, Calendly y Stripe (era azul)
-  '#2f7d6d': '#d4c4b2', // cuotas y material (era verde azulado)
+  '#5b7fb8': '#7c6758', // fijos, Calendly y Stripe (era azul)
+  '#2f7d6d': '#ceb7a3', // cuotas y material (era verde azulado)
   '#6b5848': '#6b5341',
   '#a39a91': '#c9cdd3',
 }

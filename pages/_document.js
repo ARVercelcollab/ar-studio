@@ -12,6 +12,10 @@ export default function Document(props) {
   return (
     <Html lang="es">
       <Head>
+        {/* Aktiv Grotesk, la letra de la marca (Adobe Fonts). Va aquí y no como @import en los estilos: al
+            juntar las hojas, el @import quedaba en medio, el navegador lo ignoraba y la web salía en Arial */}
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://use.typekit.net/cbv1cvv.css" />
         {/* Google Analytics (modo de consentimiento) y píxel de Meta: no guardan cookies ni envían nada
             que identifique a la visita hasta que pulsa «Aceptar» en el aviso de cookies. Ver lib/medicion.js */}
         {medir && <script dangerouslySetInnerHTML={{ __html: codigoCabecera() }} />}
