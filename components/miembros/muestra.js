@@ -43,12 +43,15 @@ export const CASOS = {
   cambiar: 'Cambiar una sesión',
 }
 
+// Días en que no hay plan: fin de semana y, en la muestra, estos festivos (los de verdad están en el panel)
+const cerrado = (f) => [0, 6].includes(diaSemana(f)) || ['12-25', '01-01', '01-06'].includes(f.slice(5))
+
 // Siguiente día de lunes a viernes a partir de «desde» (incluido) + n días laborables
 function laborable(desde, n = 0) {
   let f = desde
   let vistos = -1
   for (;;) {
-    if (![0, 6].includes(diaSemana(f))) vistos++
+    if (!cerrado(f)) vistos++
     if (vistos >= n) return f
     f = sumarDias(f, 1)
   }
@@ -234,7 +237,7 @@ export function apiMuestra(caso) {
     dias: ({ desde, hasta }) => {
       const dias = []
       for (let f = desde; f <= hasta; f = sumarDias(f, 1)) {
-        if ([0, 6].includes(diaSemana(f))) continue
+        if (cerrado(f)) continue
         dias.push({ fecha: f, huecos: Number(f.slice(8)) % 7 === 3 ? 0 : 4 })
       }
       return espera({ dias })

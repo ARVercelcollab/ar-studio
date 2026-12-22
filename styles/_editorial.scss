@@ -698,7 +698,7 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   .ed-btn--claro {
     background: $beige-3;
     border-color: $beige-3;
-    color: $marron;
+    color: $tinta;
 
     &:hover:not(:disabled) {
       background: #fff;
@@ -803,7 +803,7 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
   .ed-estado--beige {
     background: $beige-3;
-    color: $marron-2;
+    color: $tinta;
   }
 
   .ed-n {
@@ -843,7 +843,7 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
   .ed-av--claro {
     background: $beige-3;
-    color: $marron;
+    color: $tinta;
   }
 
   // ------------------------------------------------------------------ formularios
@@ -1357,7 +1357,7 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
     color: $texto;
 
     .ed-rot {
-      color: $marron-2;
+      color: $tinta;
     }
 
     .ed-cifra-xl {
@@ -1381,7 +1381,7 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
     }
 
     dt {
-      color: $marron-2;
+      color: $texto;
     }
 
     dd {
