@@ -6,7 +6,7 @@
 // filetes finos, sin esquinas ni sombras, títulos en Inter Tight mayúscula fina con una parte
 // en negrita, rótulos espaciados) con los colores de AR Studio: donde la academia rellena de
 // negro (el apartado activo, la hora elegida, lo hecho, el plan elegido, la caja de las horas)
-// aquí va el marrón #4b3828. Sale de las maquetas aprobadas: panel-prototipo/plataforma/_fuente
+// aquí va el marrón #594538. Sale de las maquetas aprobadas: panel-prototipo/plataforma/_fuente
 // (sistema.css, temas.css · .tema-editorial.var-galeria y estudio.css · «Lo que ve el cliente»).
 //
 // USO
@@ -90,14 +90,14 @@ $caja-linea: #e2e2e2;
 $panel-2: #f7f7f7;
 $neutro-bg: #efefef;
 
-$marron: #4b3828;
-$marron-oscuro: #3a2b1e;
-$marron-2: #7a5c44;
-$arena: #b8895f;
-$beige: #d4c4b2;
-$beige-2: #e7dccd;
-$beige-3: #f1e9df;
-$beige-linea: #e0d3c2;
+$marron: #594538;
+$marron-oscuro: #43362d;
+$marron-2: #7c6758;
+$arena: #a58f7e;
+$beige: #ceb7a3;
+$beige-2: #e7dbd1;
+$beige-3: #f1ebe5;
+$beige-linea: #dfd0c3;
 
 $aviso: #6b5a2e;
 $aviso-bg: #f1ecdf;
@@ -1337,7 +1337,7 @@ $tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
   .ed-aviso--aviso {
     border-left-color: $arena;
-    background: #f8f3ed;
+    background: #f8f5f2;
   }
 
   .ed-aviso--mal {

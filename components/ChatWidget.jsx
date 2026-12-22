@@ -23,7 +23,7 @@ const linkifyText = (text, onNavigate) => {
           key={`internal-${idx}`}
           onClick={() => onNavigate(section)}
           style={{
-            background: '#4b3828',
+            background: '#594538',
             color: 'white',
             padding: '4px 10px',
             borderRadius: '12px',
@@ -746,7 +746,7 @@ export default function ChatWidget() {
           width: '60px',
           height: '60px',
           borderRadius: '50%',
-          background: '#4b3828',
+          background: '#594538',
           color: 'white',
           border: 'none',
           cursor: 'pointer',
@@ -761,11 +761,11 @@ export default function ChatWidget() {
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = 'scale(1.1)';
-          e.currentTarget.style.background = '#d4c4b2';
+          e.currentTarget.style.background = '#ceb7a3';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = 'scale(1)';
-          e.currentTarget.style.background = '#4b3828';
+          e.currentTarget.style.background = '#594538';
         }}
         title="Chat con AR Studio"
       >
@@ -794,7 +794,7 @@ export default function ChatWidget() {
       {/* Header */}
       <div
         style={{
-          background: '#4b3828',
+          background: '#594538',
           color: 'white',
           padding: '15px 20px',
           display: 'flex',
@@ -811,9 +811,9 @@ export default function ChatWidget() {
           <button
             onClick={clearChat}
             style={{
-              background: '#d4c4b2',
+              background: '#ceb7a3',
               border: 'none',
-              color: '#4b3828',
+              color: '#161616',
               width: '32px',
               height: '32px',
               borderRadius: '50%',
@@ -824,8 +824,8 @@ export default function ChatWidget() {
               justifyContent: 'center',
               transition: 'background 0.3s',
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = '#c4b4a2'}
-            onMouseLeave={(e) => e.currentTarget.style.background = '#d4c4b2'}
+            onMouseEnter={(e) => e.currentTarget.style.background = '#c0a892'}
+            onMouseLeave={(e) => e.currentTarget.style.background = '#ceb7a3'}
             title="Borrar chat"
           >
             🗑️
@@ -833,9 +833,9 @@ export default function ChatWidget() {
           <button
             onClick={() => setIsOpen(false)}
             style={{
-              background: '#d4c4b2',
+              background: '#ceb7a3',
               border: 'none',
-              color: '#4b3828',
+              color: '#161616',
               width: '32px',
               height: '32px',
               borderRadius: '50%',
@@ -847,8 +847,8 @@ export default function ChatWidget() {
               justifyContent: 'center',
               transition: 'background 0.3s',
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = '#c4b4a2'}
-            onMouseLeave={(e) => e.currentTarget.style.background = '#d4c4b2'}
+            onMouseEnter={(e) => e.currentTarget.style.background = '#c0a892'}
+            onMouseLeave={(e) => e.currentTarget.style.background = '#ceb7a3'}
           >
             ×
           </button>
@@ -886,8 +886,8 @@ export default function ChatWidget() {
                 maxWidth: '75%',
                 padding: '10px 15px',
                 borderRadius: '18px',
-                background: msg.role === 'user' ? '#4b3828' : '#d4c4b2',
-                color: msg.role === 'user' ? 'white' : '#4b3828',
+                background: msg.role === 'user' ? '#594538' : '#ceb7a3',
+                color: msg.role === 'user' ? 'white' : '#161616',
                 fontSize: '14px',
                 lineHeight: '1.4',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
@@ -909,8 +909,8 @@ export default function ChatWidget() {
               style={{
                 padding: '10px 15px',
                 borderRadius: '18px',
-                background: '#d4c4b2',
-                color: '#4b3828',
+                background: '#ceb7a3',
+                color: '#161616',
                 fontSize: '14px',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
                 fontFamily: '"aktiv-grotesk", Arial, Helvetica, sans-serif',
@@ -932,7 +932,7 @@ export default function ChatWidget() {
         style={{
           padding: '15px',
           background: 'white',
-          borderTop: '1px solid #d4c4b2',
+          borderTop: '1px solid #ceb7a3',
           display: 'flex',
           gap: '10px',
         }}
@@ -946,7 +946,7 @@ export default function ChatWidget() {
           style={{
             flex: 1,
             padding: '10px 15px',
-            border: '1px solid #d4c4b2',
+            border: '1px solid #ceb7a3',
             borderRadius: '20px',
             fontSize: '14px',
             outline: 'none',
@@ -958,7 +958,7 @@ export default function ChatWidget() {
           type="submit"
           disabled={isLoading || !inputValue.trim()}
           style={{
-            background: isLoading || !inputValue.trim() ? '#d4c4b2' : '#4b3828',
+            background: isLoading || !inputValue.trim() ? '#ceb7a3' : '#594538',
             border: 'none',
             color: 'white',
             width: '40px',
@@ -974,12 +974,14 @@ export default function ChatWidget() {
           }}
           onMouseEnter={(e) => {
             if (!isLoading && inputValue.trim()) {
-              e.currentTarget.style.background = '#d4c4b2';
+              e.currentTarget.style.background = '#ceb7a3';
+              e.currentTarget.style.color = '#161616';
             }
           }}
           onMouseLeave={(e) => {
             if (!isLoading && inputValue.trim()) {
-              e.currentTarget.style.background = '#4b3828';
+              e.currentTarget.style.background = '#594538';
+              e.currentTarget.style.color = 'white';
             }
           }}
         >

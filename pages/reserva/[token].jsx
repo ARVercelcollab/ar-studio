@@ -1,7 +1,8 @@
 // Página privada de cada reserva (el enlace va en el correo de confirmación): la confirmación, cómo
 // llegar y aparcar, lo que hay en el estudio (con el WiFi), las normas, la factura con sus datos (se
-// despliega) y los cambios o cancelaciones. Con el diseño de /reservar que eligió Carlos el 21-12-2026
-// (estilo de la plataforma en marrón, clases rvp-*): el resumen va a la derecha y, en el móvil, arriba.
+// despliega) y los cambios o cancelaciones. Con el diseño Editorial de /reservar (como la academia,
+// 21-12-2026): a la izquierda el título y «Tu reserva», a la derecha lo demás; en el móvil, el
+// resumen va arriba. Sin confirmar (pendiente, sin pagar, en revisión, cancelada): una sola caja.
 import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -14,6 +15,7 @@ import { textoDia } from '../../lib/reservas/tiempo'
 import { irAlTpv, pedirJson } from '../../lib/reservas/navegador'
 import BarraArriba from '../../components/reservas/BarraArriba'
 import Icono from '../../components/reservas/Icono'
+import Titular from '../../components/reservas/Titular'
 import LetrasPlataforma from '../../components/LetrasPlataforma'
 
 function enlaceGoogle(r) {
@@ -50,19 +52,19 @@ function CajaWifi({ wifi, qr }) {
     setTimeout(() => setCopiada(false), 2500)
   }
   return (
-    <div className="rvp-wifi">
-      <div>
-        <div className="rvp-wifi__datos">
-          <Icono n="wifi" />
-          <div><span>Red</span><b>{wifi.red}</b></div>
-          <div><span>Clave</span><b>{wifi.clave}</b></div>
-        </div>
-        <button type="button" className="rvp-btn rvp-btn--s rvp-btn--peq" onClick={copiar}>
+    <div className="ra-wifi">
+      <div className="ra-wifi__txt">
+        <p className="ed-rot ra-wifi__rot"><Icono n="wifi" />WiFi</p>
+        <dl className="ra-wifi__datos">
+          <div><dt>Red</dt><dd>{wifi.red}</dd></div>
+          <div><dt>Clave</dt><dd>{wifi.clave}</dd></div>
+        </dl>
+        <button type="button" className="ed-fianza__copiar" onClick={copiar}>
           <Icono n={copiada ? 'ok' : 'copiar'} />{copiada ? 'Copiada' : 'Copiar clave'}
         </button>
-        {qr && <p className="rvp-wifi__qr-txt">O apunta al código con la cámara del móvil y te conectas sin escribir nada.</p>}
+        {qr && <p className="ed-nota ra-wifi__qr-txt">O apunta al código con la cámara del móvil y te conectas sin escribir nada.</p>}
       </div>
-      {qr && <div className="rvp-wifi__qr" dangerouslySetInnerHTML={{ __html: qr }} />}
+      {qr && <div className="ra-wifi__qr" dangerouslySetInnerHTML={{ __html: qr }} />}
     </div>
   )
 }
@@ -173,7 +175,7 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
 
   let intro = null
   if (confirmada) intro = r.pasada ? `Gracias por venir, ${r.nombre}. Si necesitas algo de esta reserva, escríbenos.` : `Gracias, ${r.nombre}. Te hemos mandado la confirmación a ${r.email}. El día antes te recordamos la hora.`
-  if (r.estado === 'pendiente' && esperando) intro = <><span className="rsv-spinner" />El banco nos está confirmando el pago. Esto tarda unos segundos.</>
+  if (r.estado === 'pendiente' && esperando) intro = <><span className="ed-giro" />El banco nos está confirmando el pago. Esto tarda unos segundos.</>
   if (r.estado === 'pendiente' && !esperando) {
     intro = pago === 'ok'
       ? 'El banco aún no nos ha confirmado el pago. Si te ha llegado el cargo, recibirás el correo de confirmación en unos minutos. Si no, puedes volver a intentarlo.'
@@ -188,24 +190,37 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
   const fondoTexto = r.fondo ? r.fondo.replace(' · ', ', ') : null
   const extras = [fondoTexto && minus(fondoTexto), ...equipo.map(minus)].filter(Boolean)
 
+  const tonoEstado = { ok: 'bien', aviso: 'aviso', apagado: 'neutro' }[estado.tono]
   const cabecera = (
-    <div className="rvp-cab rvp-cab--ficha">
-      <div>
-        <div className="rvp-estado">
-          <span className={`rvp-chip rvp-chip--${estado.tono}`}>{estado.tono === 'ok' && <Icono n="ok" />}{estado.texto}</span>
-          <span className="rvp-codigo">Reserva {r.codigo}</span>
-        </div>
-        <h1>{titulo}</h1>
-        {intro && <p>{intro}</p>}
+    <>
+      <div className="ra-estado">
+        <span className={`ed-estado ed-estado--${tonoEstado}`}>{estado.tono === 'ok' && <Icono n="ok" />}{estado.texto}</span>
+        <span className="ed-ante">Reserva {r.codigo}</span>
       </div>
+      <h1 className="ed-t1"><Titular texto={titulo} /></h1>
+      {intro && <p className="ed-texto ra-intro__txt">{intro}</p>}
+    </>
+  )
+
+  const avisos = (error || pideFactura.hecha) && (
+    <div className="ra-avisos">
+      {error && <p className="ra-alerta is-error" role="alert">{error}</p>}
+      {pideFactura.hecha && (
+        <p className="ra-alerta is-ok">Hecho: {pideFactura.hecha.enviada ? `te hemos enviado la factura ${pideFactura.hecha.codigo} a tu correo` : `ya tienes la factura ${pideFactura.hecha.codigo}`}. Sustituye a la simplificada. <a className="ed-enl-s" href={pdf}>Descargar el PDF</a></p>
+      )}
     </div>
   )
 
-  const avisos = (
+  const filas = (
     <>
-      {error && <p className="rsv-alerta is-error rvp-alerta">{error}</p>}
-      {pideFactura.hecha && (
-        <p className="rsv-alerta is-ok rvp-alerta">Hecho: {pideFactura.hecha.enviada ? `te hemos enviado la factura ${pideFactura.hecha.codigo} a tu correo` : `ya tienes la factura ${pideFactura.hecha.codigo}`}. Sustituye a la simplificada. <a href={pdf}>Descargar el PDF</a></p>
+      <div><dt>Día</dt><dd>{mayus(textoDia(r.fecha))}</dd></div>
+      <div><dt>Hora</dt><dd>De {r.horaInicio} a {r.horaFin}</dd></div>
+      <div><dt>Duración</dt><dd>{r.duracionTexto}</dd></div>
+      {r.estudioImporte && (
+        <>
+          <div><dt>Alquiler</dt><dd>{r.estudioImporte}</dd></div>
+          <div><dt>{fondoTexto}</dt><dd>{r.fondoImporte}</dd></div>
+        </>
       )}
     </>
   )
@@ -219,41 +234,33 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
           <meta name="robots" content="noindex, nofollow" />
         </Head>
         <LetrasPlataforma />
-        <main className="rsv-ed rsv-suelta">
-          <div className="rvp">
+        <main className="ra-pagina">
+          <div className="ed ra">
             <BarraArriba whatsapp={wa} />
-            <div className="rvp-pag rvp-pag--estrecha">
-              {cabecera}
-              {avisos}
-              <section className="rvp-caja">
-                <div className="rvp-filas">
-                  <div className="rvp-fila"><span>Día</span><span>{mayus(textoDia(r.fecha))}</span></div>
-                  <div className="rvp-fila"><span>Hora</span><span>De {r.horaInicio} a {r.horaFin}</span></div>
-                  <div className="rvp-fila"><span>Duración</span><span>{r.duracionTexto}</span></div>
-                  {r.estudioImporte && (
-                    <>
-                      <div className="rvp-fila"><span>Alquiler</span><span className="rvp-euros">{r.estudioImporte}</span></div>
-                      <div className="rvp-fila"><span>{fondoTexto}</span><span className="rvp-euros">{r.fondoImporte}</span></div>
-                    </>
-                  )}
-                </div>
-                <div className="rvp-sep" />
-                <div className="rvp-total">
-                  <span>{pagada ? 'Pagado' : 'Importe'}</span>
-                  <strong>{r.importe}<small>IVA incluido</small></strong>
+            <div className="ra-cuerpo ra-cuerpo--estrecho">
+              <section className="ra-caja ra-sola">
+                {cabecera}
+                {avisos}
+                <div className="ra-sola__res">
+                  <h2 className="ed-t2">Tu reserva</h2>
+                  <dl className="ed-dl ra-dl">{filas}</dl>
+                  <div className="ed-total ra-total">
+                    <span>{pagada ? 'Pagado' : 'Importe'}<small>IVA incluido</small></span>
+                    <b>{r.importe}</b>
+                  </div>
                 </div>
                 {['pendiente', 'caducada'].includes(r.estado) && !esperando && r.origen === 'web' && (
-                  <div className="rvp-botones">
-                    <button type="button" className="rvp-btn" disabled={pagando} onClick={reintentar}>{pagando ? 'Abriendo el pago…' : `Pagar ${r.importe}`}<Icono n="candado" /></button>
-                    <Link className="rvp-btn rvp-btn--s" href="/reservar">Hacer otra reserva</Link>
+                  <div className="ra-botones">
+                    <button type="button" className="ed-btn ed-btn--p ed-btn--grande ed-btn--ancho" disabled={pagando} onClick={reintentar}>{pagando ? 'Abriendo el pago…' : `Pagar ${r.importe}`}</button>
+                    <Link className="ed-btn ed-btn--s ed-btn--grande ed-btn--ancho" href="/reservar">Hacer otra reserva</Link>
                   </div>
                 )}
                 {['conflicto', 'cancelada'].includes(r.estado) && (
-                  <div className="rvp-botones">
-                    <a className="rvp-btn" href={wa} target="_blank" rel="noopener noreferrer"><Icono n="whatsapp" />Escribir por WhatsApp</a>
+                  <div className="ra-botones">
+                    <a className="ed-btn ed-btn--p ed-btn--sin ed-btn--grande ed-btn--ancho" href={wa} target="_blank" rel="noopener noreferrer"><Icono n="whatsapp" />Escribir por WhatsApp</a>
                   </div>
                 )}
-                <p className="rvp-res__nota"><Icono n="mapa" /><span>{r.direccion}</span></p>
+                <p className="ra-nota"><Icono n="mapa" /><span>{r.direccion}</span></p>
               </section>
             </div>
           </div>
@@ -264,44 +271,37 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
 
   // ---------- Confirmada ----------
   const resumen = (
-    <aside className="rvp-caja rvp-res">
-      <h2>Tu reserva</h2>
-      <div className="rvp-filas">
-        <div className="rvp-fila"><span>Día</span><span>{mayus(textoDia(r.fecha))}</span></div>
-        <div className="rvp-fila"><span>Hora</span><span>De {r.horaInicio} a {r.horaFin}</span></div>
-        <div className="rvp-fila"><span>Duración</span><span>{r.duracionTexto}</span></div>
-        {r.estudioImporte && (
-          <>
-            <div className="rvp-fila"><span>Alquiler</span><span className="rvp-euros">{r.estudioImporte}</span></div>
-            <div className="rvp-fila"><span>{fondoTexto}</span><span className="rvp-euros">{r.fondoImporte}</span></div>
-          </>
-        )}
-        {equipo.length > 0 && <div className="rvp-fila"><span>Equipo</span><span>{juntar(equipo)}</span></div>}
-      </div>
-      <div className="rvp-sep" />
-      {incluida ? (
-        <div className="rvp-total rvp-total--texto"><span>Importe</span><strong>{r.importe}</strong></div>
-      ) : (
-        <div className="rvp-total">
-          <span>{pagada ? 'Pagado' : 'Total'}</span>
-          <strong>{r.importe}<small>IVA incluido</small></strong>
-        </div>
-      )}
-      {!r.pasada && (
-        <>
-          <a className="rvp-btn" href={`/api/reservas/${token}/ics`}><Icono n="agenda" />Añadir a mi calendario</a>
-          <a className="rvp-btn rvp-btn--s" href={r.mapa} target="_blank" rel="noopener noreferrer"><Icono n="mapa" />Cómo llegar</a>
-        </>
-      )}
-      <ul className="rvp-res__enls">
-        {!r.pasada && <li><a href={enlaceGoogle(r)} target="_blank" rel="noopener noreferrer">Añadirla a Google Calendar</a></li>}
-        {factura && <li><a href={pdf}>Descargar la factura {factura.codigo}</a></li>}
-        {!r.pasada ? (
-          <li><button type="button" onClick={abrirSolicitud}>Pedir un cambio o cancelar</button></li>
+    <aside className="ra-caja ra-res">
+      <div className="ra-res__in">
+        <div className="ed-caja__cab"><h2 className="ed-t2">Tu reserva</h2></div>
+        <dl className="ed-dl ra-dl">
+          {filas}
+          {equipo.length > 0 && <div><dt>Equipo</dt><dd>{juntar(equipo)}</dd></div>}
+        </dl>
+        {incluida ? (
+          <div className="ed-total ra-total ra-total--texto"><span>Importe</span><b>{r.importe}</b></div>
         ) : (
-          <li><a href={wa} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></li>
+          <div className="ed-total ra-total">
+            <span>{pagada ? 'Pagado' : 'Total'}<small>IVA incluido</small></span>
+            <b>{r.importe}</b>
+          </div>
         )}
-      </ul>
+        {!r.pasada && (
+          <div className="ra-botones">
+            <a className="ed-btn ed-btn--p ed-btn--grande ed-btn--ancho" href={`/api/reservas/${token}/ics`}><Icono n="agenda" />Añadir a mi calendario</a>
+            <a className="ed-btn ed-btn--s ed-btn--grande ed-btn--ancho" href={r.mapa} target="_blank" rel="noopener noreferrer"><Icono n="mapa" />Cómo llegar</a>
+          </div>
+        )}
+        <ul className="ra-enls">
+          {!r.pasada && <li><a className="ed-enl" href={enlaceGoogle(r)} target="_blank" rel="noopener noreferrer">Añadirla a Google Calendar<Icono n="flecha" /></a></li>}
+          {factura && <li><a className="ed-enl" href={pdf}>Descargar la factura {factura.codigo}<Icono n="flecha" /></a></li>}
+          {!r.pasada ? (
+            <li><button type="button" className="ed-enl" onClick={abrirSolicitud}>Pedir un cambio o cancelar<Icono n="flecha" /></button></li>
+          ) : (
+            <li><a className="ed-enl" href={wa} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp<Icono n="flecha" /></a></li>
+          )}
+        </ul>
+      </div>
     </aside>
   )
 
@@ -312,35 +312,40 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <LetrasPlataforma />
-      <main className="rsv-ed rsv-suelta">
-        <div className="rvp">
+      <main className="ra-pagina">
+        <div className="ed ra">
           <BarraArriba whatsapp={wa} />
-          <div className="rvp-pag">
-            {cabecera}
-            {avisos}
-            <div className="rvp-rej rvp-rej--ficha">
-              <div className="rvp-col">
+          <div className="ra-cuerpo">
+            <div className="ra-rej ra-rej--ficha">
+              <section className="ra-caja ra-intro">
+                {cabecera}
+                {avisos}
+              </section>
+
+              {resumen}
+
+              <div className="ra-caja ra-main">
                 {!r.pasada && (
-                  <section className="rvp-caja">
-                    <div className="rvp-caja__cab"><h2>Cómo llegar y aparcar</h2></div>
-                    <p className="rvp-direccion"><b>{calle}</b><span>{barrio}</span></p>
-                    <p className="rvp-texto">{TEXTO_PARKING} Puedes entrar a partir de las {r.horaInicio}.</p>
-                    <div className="rvp-botones">
-                      <a className="rvp-btn rvp-btn--peq" href={r.parking} target="_blank" rel="noopener noreferrer">Ver dónde aparcar</a>
-                      <a className="rvp-btn rvp-btn--s rvp-btn--peq" href={r.mapa} target="_blank" rel="noopener noreferrer">Abrir en Maps</a>
+                  <section className="ra-sec">
+                    <div className="ed-caja__cab"><h2 className="ed-t2">Cómo llegar y aparcar</h2></div>
+                    <p className="ra-direccion"><b>{calle}</b><span>{barrio}</span></p>
+                    <p className="ed-texto">{TEXTO_PARKING} Puedes entrar a partir de las {r.horaInicio}.</p>
+                    <div className="ra-botones ra-botones--fila">
+                      <a className="ed-btn ed-btn--s" href={r.parking} target="_blank" rel="noopener noreferrer">Ver dónde aparcar</a>
+                      <a className="ed-btn ed-btn--s" href={r.mapa} target="_blank" rel="noopener noreferrer">Abrir en Maps</a>
                     </div>
                   </section>
                 )}
 
                 {!r.pasada && (
-                  <section className="rvp-caja">
-                    <div className="rvp-caja__cab"><h2>En el estudio tienes</h2></div>
+                  <section className="ra-sec">
+                    <div className="ed-caja__cab"><h2 className="ed-t2">En el estudio tienes</h2></div>
                     {wifi && <CajaWifi wifi={wifi} qr={wifiQr} />}
-                    <ul className="rvp-lista">
+                    <ul className="ra-lista">
                       {EN_EL_ESTUDIO.map((x) => <li key={x}><Icono n="ok" /><span>{x}</span></li>)}
                     </ul>
                     {(equipo.length > 0 || r.fondo) && (
-                      <p className="rvp-texto">
+                      <p className="ed-texto ra-texto">
                         {equipo.length > 0 && <>Y lo que pediste: <b>{juntar(equipo.map(minus))}</b>, incluido. Te lo dejamos preparado. </>}
                         {r.fondo && (r.fondoImporte
                           ? <><b>{fondoTexto}</b>, ya pagado. El fondo lo montas y desmontas tú. Si ese día usas más metros, la diferencia se paga allí por Bizum.</>
@@ -351,94 +356,93 @@ export default function PaginaReserva({ inicial, token, pago, factura: facturaIn
                 )}
 
                 {!r.pasada && (
-                  <section className="rvp-caja">
-                    <div className="rvp-caja__cab"><h2>Antes de venir, léete esto</h2></div>
-                    <ul className="rvp-normas">
+                  <section className="ra-sec">
+                    <div className="ed-caja__cab"><h2 className="ed-t2">Antes de venir, léete esto</h2></div>
+                    <ul className="ra-normas">
                       {NORMAS_CLAVE.map(([t, d]) => <li key={t}><b>{t}</b>{d ? ` ${d}` : ''}</li>)}
                     </ul>
-                    <Link className="rvp-enl rvp-enl--flecha" href="/condiciones" target="_blank">Leer todas las condiciones<Icono n="flecha" /></Link>
+                    <Link className="ed-enl ra-mas" href="/condiciones" target="_blank">Leer todas las condiciones<Icono n="flecha" /></Link>
                   </section>
                 )}
 
                 {puedePedirFactura && (
-                  <details className="rvp-caja rvp-desp" id="factura" open={pideFactura.abierta} onToggle={(e) => { const abierta = e.currentTarget.open; setPideFactura((f) => (f.abierta === abierta ? f : { ...f, abierta })) }}>
+                  <details className="ra-sec ra-desp" id="factura" open={pideFactura.abierta} onToggle={(e) => { const abierta = e.currentTarget.open; setPideFactura((f) => (f.abierta === abierta ? f : { ...f, abierta })) }}>
                     <summary>
                       <div>
-                        <h2>¿Necesitas factura con tus datos?</h2>
-                        <p className="rvp-texto">Ahora tienes la simplificada (el ticket). Te hacemos la completa a tu nombre o al de tu empresa.</p>
+                        <h2 className="ed-t2">¿Necesitas factura con tus datos?</h2>
+                        <p className="ed-texto">Ahora tienes la simplificada (el ticket). Te hacemos la completa a tu nombre o al de tu empresa.</p>
                       </div>
-                      <span className="rvp-btn rvp-btn--s rvp-btn--peq">Pedir factura<Icono n="abajo" /></span>
+                      <span className="ed-btn ed-btn--s ra-desp__btn">Pedir factura<Icono n="abajo" /></span>
                     </summary>
-                    <form className="rvp-desp__cuerpo" onSubmit={pedirFacturaCompleta}>
-                      <div className="rvp-campos">
-                        <label className="rvp-campo"><span className="rvp-etq">Nombre o razón social</span><input value={pideFactura.nombre} onChange={cambiarDato('nombre')} autoComplete="organization" maxLength={120} required /></label>
-                        <label className="rvp-campo"><span className="rvp-etq">NIF o CIF</span><input value={pideFactura.nif} onChange={cambiarDato('nif')} maxLength={20} required /></label>
-                        <label className="rvp-campo rvp-ancho"><span className="rvp-etq">Dirección de facturación</span><input value={pideFactura.direccion} onChange={cambiarDato('direccion')} autoComplete="street-address" maxLength={200} required /></label>
+                    <form className="ra-desp__cuerpo" onSubmit={pedirFacturaCompleta}>
+                      <div className="ed-campos">
+                        <label className="ed-campo"><span className="ed-campo__etq">Nombre o razón social</span><input className="ed-input" value={pideFactura.nombre} onChange={cambiarDato('nombre')} autoComplete="organization" maxLength={120} required /></label>
+                        <label className="ed-campo"><span className="ed-campo__etq">NIF o CIF</span><input className="ed-input" value={pideFactura.nif} onChange={cambiarDato('nif')} maxLength={20} required /></label>
+                        <label className="ed-campo ed-ancho"><span className="ed-campo__etq">Dirección de facturación</span><input className="ed-input" value={pideFactura.direccion} onChange={cambiarDato('direccion')} autoComplete="street-address" maxLength={200} required /></label>
                       </div>
-                      <div className="rvp-botones rvp-botones--pie">
-                        <p className="rvp-nota">Te la mandamos al correo en unos minutos y sustituye a la simplificada.</p>
-                        <button type="submit" className="rvp-btn rvp-btn--peq" disabled={pideFactura.enviando}>{pideFactura.enviando ? 'Haciendo la factura…' : 'Enviarme la factura'}</button>
+                      <div className="ra-pie">
+                        <p className="ed-nota">Te la mandamos al correo en unos minutos y sustituye a la simplificada.</p>
+                        <button type="submit" className="ed-btn ed-btn--p" disabled={pideFactura.enviando}>{pideFactura.enviando ? 'Haciendo la factura…' : 'Enviarme la factura'}</button>
                       </div>
                     </form>
                   </details>
                 )}
 
                 {!r.pasada && (
-                  <section className="rvp-caja" id="cambios">
-                    <div className="rvp-caja__cab"><h2>Cambios y cancelaciones</h2></div>
-                    <ul className="rvp-normas">
+                  <section className="ra-sec" id="cambios">
+                    <div className="ed-caja__cab"><h2 className="ed-t2">Cambios y cancelaciones</h2></div>
+                    <ul className="ra-normas">
                       {(r.esPlan ? PLAN_TEXTO_CANCELACION : TEXTO_CANCELACION).map((t) => <li key={t}>{t}</li>)}
                     </ul>
                     {solicitud.enviada ? (
-                      <p className="rsv-alerta is-ok rvp-alerta">Recibido. Te escribimos enseguida para cerrarlo.</p>
+                      <p className="ra-alerta is-ok">Recibido. Te escribimos enseguida para cerrarlo.</p>
                     ) : solicitud.abierta ? (
-                      <form onSubmit={enviarSolicitud} className="rvp-campos rvp-campos--1">
-                        <div className="rvp-preg">
-                          <span className="rvp-etq">¿Qué necesitas?</span>
-                          <div className="rvp-pills" role="radiogroup">
+                      <form onSubmit={enviarSolicitud} className="ed-campos ed-campos--1 ra-solicitud">
+                        <div className="ed-campo">
+                          <span className="ed-campo__etq">¿Qué necesitas?</span>
+                          <div className="ed-chips ra-chips" role="radiogroup">
                             {[['cambiar', 'Cambiar la fecha'], ['cancelar', 'Cancelar']].map(([v, t]) => (
-                              <label key={v} className={`rvp-pill${solicitud.tipo === v ? ' is-activo' : ''}`}>
+                              <label key={v} className={`ed-chip ra-chip${solicitud.tipo === v ? ' is-on' : ''}`}>
                                 <input type="radio" name="solicitud" checked={solicitud.tipo === v} onChange={() => setSolicitud((x) => ({ ...x, tipo: v }))} />{t}
                               </label>
                             ))}
                           </div>
                         </div>
-                        <label className="rvp-campo rvp-ancho">
-                          <span className="rvp-etq">{solicitud.tipo === 'cambiar' ? '¿Qué día y hora te vendría bien?' : 'Cuéntanos el motivo'}{solicitud.tipo === 'cancelar' && <small> (opcional)</small>}</span>
-                          <textarea value={solicitud.mensaje} onChange={(e) => setSolicitud((x) => ({ ...x, mensaje: e.target.value }))} maxLength={1000} rows={3} />
+                        <label className="ed-campo">
+                          <span className="ed-campo__etq">{solicitud.tipo === 'cambiar' ? '¿Qué día y hora te vendría bien?' : 'Cuéntanos el motivo'}{solicitud.tipo === 'cancelar' && <small> (opcional)</small>}</span>
+                          <textarea className="ed-input" value={solicitud.mensaje} onChange={(e) => setSolicitud((x) => ({ ...x, mensaje: e.target.value }))} maxLength={1000} rows={3} />
                         </label>
                         {solicitud.tipo === 'cancelar' && (
-                          <p className="rvp-aviso rvp-ancho"><Icono n="info" /><span>
+                          <p className="ra-nota ra-nota--caja"><Icono n="info" /><span>
                             {r.esPlan
                               ? `Faltan ${r.horasHastaInicio} h para la sesión: con menos de ${PLAN_COMUN.avisoCancelacionH} h cuenta como usada.`
                               : `Si cancelas hoy, según las condiciones te corresponde el ${r.reembolsoHoy} % del importe.`}
                           </span></p>
                         )}
-                        <div className="rvp-botones rvp-ancho">
-                          <button type="submit" className="rvp-btn rvp-btn--peq" disabled={solicitud.enviando}>{solicitud.enviando ? 'Enviando…' : 'Enviar al estudio'}</button>
+                        <div className="ra-botones ra-botones--fila">
+                          <button type="submit" className="ed-btn ed-btn--p" disabled={solicitud.enviando}>{solicitud.enviando ? 'Enviando…' : 'Enviar al estudio'}</button>
                         </div>
                       </form>
                     ) : (
-                      <div className="rvp-botones">
-                        <button type="button" className="rvp-btn rvp-btn--s rvp-btn--peq" onClick={() => setSolicitud((x) => ({ ...x, abierta: true }))}>Pedir un cambio o cancelar</button>
-                        <a className="rvp-btn rvp-btn--s rvp-btn--peq" href={wa} target="_blank" rel="noopener noreferrer"><Icono n="whatsapp" />Escribir por WhatsApp</a>
+                      <div className="ra-botones ra-botones--fila">
+                        <button type="button" className="ed-btn ed-btn--s" onClick={() => setSolicitud((x) => ({ ...x, abierta: true }))}>Pedir un cambio o cancelar</button>
+                        <a className="ed-btn ed-btn--s" href={wa} target="_blank" rel="noopener noreferrer"><Icono n="whatsapp" />Escribir por WhatsApp</a>
                       </div>
                     )}
                   </section>
                 )}
 
                 {r.pasada && (
-                  <section className="rvp-caja">
-                    <div className="rvp-caja__cab"><h2>¿Necesitas algo?</h2></div>
-                    <p className="rvp-texto">Si te falta algo de esta reserva o quieres volver, escríbenos por WhatsApp al {ESTUDIO.whatsappVisible}.</p>
-                    <div className="rvp-botones">
-                      <a className="rvp-btn rvp-btn--peq" href={wa} target="_blank" rel="noopener noreferrer"><Icono n="whatsapp" />Escribir por WhatsApp</a>
-                      <Link className="rvp-btn rvp-btn--s rvp-btn--peq" href="/reservar">Hacer otra reserva</Link>
+                  <section className="ra-sec">
+                    <div className="ed-caja__cab"><h2 className="ed-t2">¿Necesitas algo?</h2></div>
+                    <p className="ed-texto">Si te falta algo de esta reserva o quieres volver, escríbenos por WhatsApp al {ESTUDIO.whatsappVisible}.</p>
+                    <div className="ra-botones ra-botones--fila">
+                      <a className="ed-btn ed-btn--p ed-btn--sin" href={wa} target="_blank" rel="noopener noreferrer"><Icono n="whatsapp" />Escribir por WhatsApp</a>
+                      <Link className="ed-btn ed-btn--s" href="/reservar">Hacer otra reserva</Link>
                     </div>
                   </section>
                 )}
               </div>
-              {resumen}
             </div>
           </div>
         </div>
