@@ -10,6 +10,7 @@ import { validarReserva } from '../lib/reservas/validacion.js'
 import { fechaMadrid, horaMadrid, sumarDias, diaSemana } from '../lib/reservas/tiempo.js'
 import { simulado, firmaSimulada } from '../lib/pagos/simulado.js'
 import { recibirResultado, empezarReserva } from '../lib/reservas/flujo.js'
+import { REGLAS } from '../lib/reservas/config.js'
 
 after(() => cerrarDb())
 
@@ -116,6 +117,18 @@ test('un pago fallido deja reintentar con un pedido nuevo', async () => {
   // Un cobro de más (el primer pedido llega pagado después) se marca como duplicado
   const dup = await S.registrarResultadoPago({ proveedor: 'simulado', pedido: pago.pedido, pagado: true, importeCent: 18392 })
   assert.equal(dup.aviso, 'duplicado')
+})
+
+test('si el pago falla justo al límite de antelación, puede reintentar mientras tenga la hora guardada', async () => {
+  const fecha = await laborable(27)
+  const { reserva } = await S.crearReservaWeb(datos({ fecha, hora: '09:00', horas: 2 }), { proveedor: 'simulado' })
+  // Como si al reservar llegara por los pelos y ya falte menos que la antelación mínima
+  const reglas = { ...REGLAS, antelacionMinimaHoras: 24 * 365 }
+  const otra = await S.reintentarPago(reserva.token, { proveedor: 'simulado', reglas })
+  assert.equal(otra.reserva.estado, 'pendiente')
+  // Si la hora ya se soltó, vuelve a contar la regla
+  await query(`UPDATE reservas SET expira_en = now() - interval '1 minute' WHERE id = $1`, [reserva.id])
+  await assert.rejects(S.reintentarPago(reserva.token, { proveedor: 'simulado', reglas }), { codigo: 'tarde' })
 })
 
 test('los fines de semana se cobran como tales y no admiten 2 h', async () => {

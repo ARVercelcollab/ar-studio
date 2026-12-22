@@ -11,7 +11,7 @@ export default function Reservar() {
         <link rel="canonical" href="https://www.studioar.es/reservar" />
       </Head>
       <LetrasPlataforma />
-      <main className="rsv-ed rsv-suelta">
+      <main className="ra-pagina">
         <Reservador />
       </main>
     </>

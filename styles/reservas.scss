@@ -2186,925 +2186,604 @@ $ed-letra-t: 'Inter Tight', 'Inter', system-ui, sans-serif;
 }
 
 // ============================================================================================
-// RESERVAR (/reservar) · «opción A» que eligió Carlos el 21-12-2026 (maqueta en
-// panel-prototipo/reservar-nuevo/): el estilo de la plataforma con los marrones del estudio.
-// Tarjetas blancas con las esquinas de la plataforma (12 px; botones y opciones, 8 px) sobre fondo
-// arena claro, pasos arriba, resumen fijo a la derecha y,
-// en el móvil, el total y el botón siempre abajo. Todo va dentro de <div class="rvp">.
+// RESERVAR COMO LA ACADEMIA (21-12-2026) · /reservar, /reserva/[token] y /reservar/hecha con el
+// diseño Editorial de la página para reservar de AR Academy y del área de miembros (maquetas en
+// panel-prototipo/miembros-como-academia/ y panel-prototipo/reservar-como-academia/):
+// fondo blanco, cajas con filete negro de 1 px y esquinas rectas, títulos en Inter Tight mayúscula
+// fina con la última palabra en negrita, rótulos pequeños espaciados y pasos en círculos. Donde la
+// academia rellena de negro (o de su vino) va el marrón del estudio; los filetes siguen negros.
+//
+// Usa las clases ed-* de _editorial.scss (las emite miembros.scss) dentro de <div class="ed ra">.
+// Aquí solo lo propio de estas páginas (ra-*) y los ajustes a ed-*, siempre con DOS clases
+// (.ra .ed-x) para ganar a la base. En el ordenador: a la izquierda el título y «Tu reserva»
+// (parecen una sola caja), a la derecha lo que se elige o se lee; en el móvil, una caja debajo de
+// otra y, al reservar, el total con el botón fijos abajo.
 // ============================================================================================
-$rvp-marron: #4b3828;
-$rvp-beige: #f1e9df;
-$rvp-beige-2: #e7dccd;
-$rvp-arena: #d4c4b2;
-$rvp-fondo: #f6f4f1;
-$rvp-borde: #e9e4dd;
-$rvp-borde-2: #dcd5cc;
-$rvp-texto: #1d1a17;
-$rvp-suave: #6f665d;
-$rvp-tenue: #a39a90;
-$rvp-radio: 12px;
-$rvp-radio-s: 8px;
-$rvp-sombra: 0 1px 2px rgba(40, 30, 20, 0.04), 0 2px 8px rgba(40, 30, 20, 0.04);
-$rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
+$ra-tinta: #161616;
+$ra-texto: #232323;
+$ra-texto-2: #555555;
+$ra-texto-3: #868686;
+$ra-ante: #8a8a8a;
+$ra-linea: #dcdcdc;
+$ra-linea-2: #e6e6e6;
+$ra-borde-suave: #cfcfcf;
+$ra-gris-claro: #f7f7f7;
+$ra-marron: #594538;
+$ra-marron-oscuro: #43362d;
+$ra-marron-2: #7c6758;
+$ra-beige: #f1ebe5;
+$ra-beige-2: #e7dbd1;
+$ra-beige-3: #ceb7a3;
+$ra-beige-linea: #dfd0c3;
+$ra-apagado: #b3aca6;
+$ra-mal: #9b1c31;
+$ra-mal-bg: #f6e5e8;
+$ra-letra: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$ra-letra-t: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$ra-hueco: 26px;
 
-// La página suelta de reservar ocupa todo el ancho con su propio fondo
-.rsv-ed.rsv-suelta:has(> .rvp) {
-  display: block;
-  padding: 0;
-  background: $rvp-fondo;
+@mixin ra-ordenador {
+  @media (min-width: 761px) {
+    @content;
+  }
 }
 
-.rsv-ed .rvp {
+// La página entera (sin .rsv-ed: sus reseteos de botones pesan más que los ed-btn)
+.ra-pagina {
   min-height: 100vh;
-  background: $rvp-fondo;
-  color: $rvp-texto;
-  font-size: 15px;
-  line-height: 1.5;
+  background: #fff;
+}
 
-  .rsv-ic {
-    width: 18px;
-    height: 18px;
-  }
+.ra {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #fff;
+  color: $ra-texto;
 
-  a {
-    color: $rvp-marron;
-  }
-
-  button {
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  button:disabled {
-    cursor: not-allowed;
-  }
-
-  :focus-visible {
-    outline: 2px solid $rvp-marron;
-    outline-offset: 2px;
-  }
-
-  .rvp-solo-ordenador {
+  .ra-solo-ordenador {
     @include ed-movil {
       display: none !important;
     }
   }
 
-  // ---------- barra de arriba ----------
-  .rvp-top {
-    background: #fff;
-    border-bottom: 1px solid $rvp-borde;
+  // ---------- textos de la academia ----------
+  .ed-ante {
+    font-weight: 600;
+    color: $ra-ante;
   }
 
-  .rvp-top__in {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 32px;
-    height: 68px;
-    display: flex;
+  .ed-t1 {
+    margin-bottom: 14px;
+  }
+
+  .ed-texto {
+    color: $ra-texto-2;
+  }
+
+  .ed-enl-s {
+    text-decoration-color: $ra-beige-3;
+  }
+
+  // ---------- barra de arriba: logo, pasos en círculos y ayuda ----------
+  .ra-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 40px;
+    border-bottom: 1px solid #e3e3e3;
 
     @include ed-movil {
-      padding: 0 16px;
-      height: 60px;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      padding: 14px 18px;
     }
   }
 
-  .rvp-top__d {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .rvp-top__enl {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: $rvp-radio-s;
-    font-size: 14px;
-    font-weight: 500;
-    color: $rvp-suave;
-    text-decoration: none;
-
-    &--b {
-      border: 1px solid $rvp-borde;
-      color: $rvp-texto;
-      background: #fff;
-    }
-  }
-
-  // ---------- página ----------
-  .rvp-pag {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 36px 32px 64px;
+  .ra-top__logo svg {
+    display: block;
 
     @include ed-movil {
-      padding: 22px 16px 132px;
+      width: 124px;
+      height: auto;
     }
   }
 
-  .rvp-cab {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 28px;
-
-    h1 {
-      font-family: $ed-letra;
-      font-size: 30px;
-      line-height: 1.15;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: $rvp-texto;
-      text-transform: none;
-    }
-
-    p {
-      color: $rvp-suave;
-      margin-top: 8px;
-      max-width: 560px;
-    }
-
-    @include ed-movil {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 16px;
-      margin-bottom: 20px;
-
-      h1 {
-        font-size: 25px;
-      }
-    }
-  }
-
-  // ---------- pasos ----------
-  .rvp-pasos {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #fff;
-    border: 1px solid $rvp-borde;
-    border-radius: 11px;
-    padding: 4px;
-    flex: none;
-
-    li,
-    li > button {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 34px;
-      border-radius: $rvp-radio-s;
-      font-size: 13.5px;
-      font-weight: 500;
-      color: $rvp-tenue;
-      white-space: nowrap;
-    }
+  .ra-pasos {
+    order: 0;
+    width: auto;
+    margin: 0;
+    overflow: visible;
 
     li {
-      padding: 0 14px 0 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
     }
 
     li > button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
       color: inherit;
-      font-weight: inherit;
-    }
+      cursor: pointer;
 
-    b {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 600;
-      background: $rvp-fondo;
-      color: $rvp-tenue;
-    }
-
-    .is-actual {
-      background: $rvp-beige;
-      color: $rvp-marron;
-
-      b {
-        background: $rvp-marron;
-        color: #fff;
+      &:hover span {
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
     }
 
-    .is-hecho {
-      color: $rvp-suave;
-
-      b {
-        background: $rvp-beige-2;
-        color: $rvp-marron;
-      }
+    // Los que faltan, solo con el borde gris (los de ahora y los hechos van en marrón)
+    li:not(.is-hecho):not(.is-on) i {
+      border-color: $ra-borde-suave;
+      color: $ra-texto-3;
     }
 
     @include ed-movil {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-
-      li,
-      li > button {
-        justify-content: center;
-        gap: 6px;
-        font-size: 12.5px;
-      }
+      justify-self: end;
 
       li {
-        padding: 0 4px;
+        padding: 0 3px;
       }
 
-      li > button {
-        width: 100%;
+      li span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
       }
 
-      b {
+      i {
+        width: 22px;
+        height: 22px;
+      }
+    }
+  }
+
+  .ra-top__hueco {
+    display: block;
+  }
+
+  .ra-top__d {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+
+    .ed-ayuda {
+      margin-left: 0;
+      color: $ra-tinta;
+      font-weight: 500;
+
+      .ed-ic {
+        color: $ra-tinta;
+      }
+    }
+
+    @include ed-movil {
+      gap: 14px;
+
+      .ed-ayuda .ed-ic {
         width: 20px;
         height: 20px;
-        font-size: 11px;
       }
     }
   }
 
-  // ---------- rejilla, cajas y resumen ----------
-  .rvp-rej {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 24px;
-    align-items: start;
-
+  .ra-top__volver {
     @include ed-movil {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-  }
-
-  .rvp-col {
-    display: grid;
-    gap: 24px;
-    min-width: 0;
-
-    @include ed-movil {
-      gap: 16px;
-    }
-  }
-
-  .rvp-caja {
-    background: #fff;
-    border: 1px solid $rvp-borde;
-    border-radius: $rvp-radio;
-    box-shadow: $rvp-sombra;
-    padding: 28px;
-
-    &.is-cerrada {
-      opacity: 0.6;
-    }
-
-    @include ed-movil {
-      padding: 20px 18px;
-    }
-  }
-
-  .rvp-caja__cab {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 20px;
-
-    h2 {
-      display: flex;
-      align-items: center;
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: $rvp-texto;
-    }
-  }
-
-  .rvp-num {
-    display: inline-grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: $rvp-beige;
-    color: $rvp-marron;
-    font-size: 13px;
-    font-weight: 600;
-    margin-right: 10px;
-    flex: none;
-  }
-
-  .rvp-sub {
-    font-size: 13.5px;
-    color: $rvp-suave;
-  }
-
-  .rvp-nota {
-    display: block;
-    font-size: 13.5px;
-    color: $rvp-suave;
-  }
-
-  .rvp-aviso {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    margin-top: 16px;
-    font-size: 13.5px;
-    color: $rvp-suave;
-
-    .rsv-ic {
-      width: 16px;
-      height: 16px;
-      margin-top: 2px;
-      color: $rvp-tenue;
-    }
-
-    &--fuera {
-      margin: 0 4px;
-    }
-  }
-
-  // ---------- duraciones ----------
-  .rvp-durs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-
-    @include ed-movil {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-  }
-
-  .rvp-dur {
-    position: relative;
-    text-align: left;
-    border: 1px solid $rvp-borde !important;
-    border-radius: $rvp-radio-s;
-    padding: 14px 16px !important;
-    background: #fff !important;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    strong {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    span {
-      font-size: 14px;
-      color: $rvp-suave;
-      font-variant-numeric: tabular-nums;
-    }
-
-    &.is-activo {
-      border-color: $rvp-marron !important;
-      background: $rvp-beige !important;
-      box-shadow: inset 0 0 0 1px $rvp-marron;
-
-      span {
-        color: $rvp-marron;
-      }
-
-      &::after {
-        content: '';
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        width: 18px;
-        height: 18px;
-        border-radius: 5px;
-        background: $rvp-marron $rvp-ok center / 12px no-repeat;
-      }
-    }
-  }
-
-  // ---------- calendario y horas ----------
-  .rvp-dh {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 264px;
-    gap: 32px;
-
-    @include ed-movil {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-  }
-
-  .rvp-mes {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 36px;
-    margin-bottom: 14px;
-
-    strong {
-      font-size: 15px;
-      font-weight: 600;
-    }
-  }
-
-  .rvp-mes__nav {
-    display: flex;
-    gap: 6px;
-
-    button {
-      width: 36px;
-      height: 36px;
-      border-radius: $rvp-radio-s !important;
-      border: 1px solid $rvp-borde !important;
-      display: grid;
-      place-items: center;
-      color: $rvp-texto;
-      background: #fff !important;
-
-      &:disabled {
-        color: $rvp-borde-2;
-      }
-    }
-
-    .rsv-ic {
-      width: 16px;
-      height: 16px;
-    }
-  }
-
-  .rvp-cal {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 6px;
-    text-align: center;
-  }
-
-  .rvp-dn {
-    font-size: 12px;
-    font-weight: 500;
-    color: $rvp-tenue;
-    height: 28px;
-    line-height: 28px;
-  }
-
-  .rvp-d {
-    height: 44px;
-    border-radius: $rvp-radio-s;
-    display: grid;
-    place-items: center;
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-    color: $rvp-tenue;
-
-    &.is-libre {
-      background: $rvp-beige !important;
-      color: $rvp-marron;
-      font-weight: 600;
-    }
-
-    &.is-elegido {
-      background: $rvp-marron !important;
-      color: #fff;
-    }
-
-    @include ed-movil {
-      height: 42px;
-    }
-  }
-
-  .rvp-leyenda {
-    display: flex;
-    gap: 18px;
-    margin-top: 16px;
-    font-size: 12.5px;
-    color: $rvp-suave;
-
-    i {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      margin-right: 6px;
-      vertical-align: -1px;
-
-      &.is-libre {
-        background: $rvp-beige;
-      }
-
-      &.is-elegido {
-        background: $rvp-marron;
-      }
-    }
-  }
-
-  .rvp-nota--cal {
-    margin-top: 10px;
-    font-size: 12.5px;
-
-    &:empty {
       display: none;
     }
   }
 
-  .rvp-horas__t {
-    font-size: 14px;
-    font-weight: 600;
-    height: 36px;
-    display: flex;
-    align-items: center;
+  // ---------- cuerpo y cajas ----------
+  .ra-cuerpo {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 44px 24px 80px;
+
+    @include ed-movil {
+      padding: 18px 14px 48px;
+    }
+  }
+
+  .ra-cuerpo--estrecho {
+    max-width: 668px;
+  }
+
+  .ra-caja {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid $ra-tinta;
+  }
+
+  .ra-intro,
+  .ra-sec,
+  .ra-sola {
+    padding: $ra-hueco;
+
+    @include ed-movil {
+      padding: 20px 16px;
+    }
+  }
+
+  .ra-res__in {
+    padding: 22px $ra-hueco $ra-hueco;
+
+    @include ed-movil {
+      padding: 20px 16px;
+    }
+  }
+
+  // Ordenador: dos columnas como la academia (1fr | 2fr) con los filetes compartidos. La columna
+  // de la izquierda son dos piezas (título y resumen) que se ven como una sola caja; así, en el
+  // móvil, el resumen puede ir donde toca (al final al reservar, arriba en la página de la reserva).
+  .ra-rej {
+    @include ra-ordenador {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'intro main' 'res main';
+
+      .ra-intro {
+        grid-area: intro;
+        border-right: 0;
+        border-bottom: 0;
+      }
+
+      .ra-res {
+        grid-area: res;
+        border-top: 0;
+        border-right: 0;
+      }
+
+      .ra-main {
+        grid-area: main;
+      }
+
+      .ra-res__in {
+        position: sticky;
+        top: 24px;
+        margin: 0 $ra-hueco;
+        padding: 22px 0 $ra-hueco;
+        border-top: 1px solid $ra-linea-2;
+      }
+    }
+
+    @include ed-movil {
+      > .ra-caja + .ra-caja {
+        border-top: 0;
+      }
+    }
+  }
+
+  // Las partes de la caja grande, separadas por filete negro (como cajas pegadas)
+  .ra-sec + .ra-sec {
+    border-top: 1px solid $ra-tinta;
+  }
+
+  .ed-caja__cab {
     margin-bottom: 14px;
   }
 
-  // Tres columnas: un día libre entero de 2 horas son 23 horas de inicio
-  .rvp-horas {
+  // ---------- 1. Duración, día y hora ----------
+  .ra-parte {
+    margin-top: 20px;
+  }
+
+  .ra-parte__t {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font: 600 12px/1.3 $ra-letra-t;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $ra-tinta;
+  }
+
+  .ra-parte.is-espera .ra-parte__t {
+    color: $ra-texto-3;
+  }
+
+  .ra-num {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid $ra-borde-suave;
+    border-radius: 50%;
+    font: 600 11px/1 $ra-letra;
+    letter-spacing: 0;
+    color: $ra-texto-3;
+
+    .ed-ic {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.8;
+    }
+
+    &.is-on,
+    &.is-hecho {
+      background: $ra-marron;
+      border-color: $ra-marron;
+      color: #fff;
+    }
+  }
+
+  // Las duraciones, como las cajas de los planes de «Hazte miembro»: pegadas con filete negro,
+  // el rótulo arriba y el precio en grande; la elegida, rellena de marrón
+  .ra-durs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid $ra-tinta;
+    border-left: 1px solid $ra-tinta;
+  }
+
+  .ra-dur {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
+    min-width: 0;
+    padding: 14px 16px 15px;
+    border-right: 1px solid $ra-tinta;
+    border-bottom: 1px solid $ra-tinta;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
 
-    @include ed-movil {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .rvp-hora {
-    display: grid;
-    place-items: center;
-    text-align: center;
-    height: 42px;
-    border-radius: $rvp-radio-s;
-    border: 1px solid $rvp-borde !important;
-    font-size: 14px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    background: #fff !important;
-
-    &.is-activo {
-      background: $rvp-marron !important;
-      border-color: $rvp-marron !important;
-      color: #fff;
-    }
-  }
-
-  .rvp-nota--horas {
-    font-size: 13px;
-    margin-top: 14px;
-  }
-
-  // ---------- resumen ----------
-  .rvp-res {
-    position: sticky;
-    top: 24px;
-
-    h2 {
-      font-size: 17px;
-      font-weight: 600;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: $rvp-texto;
+    &:hover:not(.is-on) {
+      background: $ra-gris-claro;
     }
 
-    .rsv-alerta {
-      margin: 16px 0 0;
-    }
+    &.is-on {
+      background: $ra-marron;
 
-    @include ed-movil {
-      position: static;
-    }
-  }
+      .ra-dur__h {
+        color: $ra-beige-2;
+      }
 
-  // Al reservar, en el móvil el resumen va al final, sin botón ni avisos (los lleva la barra de abajo)
-  .rvp-res--compra {
-    @include ed-movil {
-      .rvp-btn,
-      .rsv-alerta,
-      .rvp-res__nota {
-        display: none;
+      .ra-dur__precio {
+        color: #fff;
       }
     }
-  }
 
-  .rvp-enl {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: $rvp-marron;
-  }
-
-  .rvp-filas {
-    display: grid;
-    gap: 12px;
-  }
-
-  .rvp-fila {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    font-size: 14px;
-
-    span:first-child {
-      color: $rvp-suave;
-    }
-
-    span:last-child {
-      text-align: right;
-      font-weight: 500;
+    @include ed-movil {
+      gap: 6px;
+      padding: 12px 10px 13px;
     }
   }
 
-  .rvp-sep {
-    height: 1px;
-    background: $rvp-borde;
-    margin: 18px 0;
-  }
-
-  .rvp-total {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-
-    span {
-      font-size: 14px;
-      color: $rvp-suave;
-    }
-
-    strong {
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-
-    small {
-      display: block;
-      font-size: 12.5px;
-      color: $rvp-tenue;
-      font-weight: 400;
-      letter-spacing: 0;
-    }
-  }
-
-  .rvp-btn {
-    margin-top: 20px;
-    width: 100%;
-    height: 50px;
-    border-radius: $rvp-radio-s;
-    background: $rvp-marron !important;
-    color: #fff;
-    font-size: 15px;
+  .ra-dur__h {
+    font-size: 10.5px;
     font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $ra-texto-3;
+  }
 
-    .rsv-ic {
-      width: 17px;
-      height: 17px;
-    }
+  .ra-dur__precio {
+    font: 200 26px/1 $ra-letra-t;
+    letter-spacing: -0.035em;
+    color: $ra-tinta;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 
-    &:disabled,
-    &.is-pendiente {
-      opacity: 0.4;
+    @include ed-movil {
+      font-size: 21px;
     }
   }
 
-  .rvp-res__nota {
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-    margin-top: 14px;
-    font-size: 12.5px;
-    color: $rvp-suave;
-
-    .rsv-ic {
-      width: 15px;
-      height: 15px;
-      margin-top: 1px;
-      color: $rvp-tenue;
-    }
-  }
-
-  // ---------- formulario ----------
-  .rvp-campos {
+  .ra-dos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 16px;
+    gap: 28px;
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid $ra-linea-2;
+
+    .ra-parte {
+      margin-top: 0;
+    }
 
     @include ed-movil {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
     }
   }
 
-  .rvp-campo {
-    display: grid;
-    gap: 7px;
-    align-content: start;
+  .ra-mes {
+    p {
+      font-size: 14px;
+      text-transform: none;
+    }
 
-    input,
-    textarea {
-      width: 100%;
-      height: 46px;
-      border: 1px solid $rvp-borde-2;
-      border-radius: $rvp-radio-s;
-      padding: 0 14px;
-      font: inherit;
-      font-size: 15px;
-      color: $rvp-texto;
-      background: #fff;
-      outline: none;
+    button {
+      width: 36px;
+      height: 36px;
 
-      &::placeholder {
-        color: $rvp-tenue;
-      }
-
-      &:focus {
-        border-color: $rvp-marron;
-        box-shadow: 0 0 0 3px $rvp-beige;
-      }
-
-      @include ed-movil {
-        font-size: 16px;
-        height: 48px;
+      &:not(:disabled) {
+        border-color: $ra-tinta;
       }
     }
-
-    textarea {
-      height: auto;
-      min-height: 92px;
-      padding: 12px 14px;
-      resize: vertical;
-    }
-
-    &.is-error input,
-    &.is-error textarea {
-      border-color: $ed-mal;
-    }
   }
 
-  .rvp-ancho,
-  .rvp-preg,
-  .rvp-raya {
-    grid-column: 1 / -1;
+  .ra-dias > * {
+    height: 40px;
   }
 
-  .rvp-etq {
-    font-size: 13.5px;
-    font-weight: 500;
-
-    small {
-      font-size: inherit;
-      font-weight: 400;
-      color: $rvp-tenue;
-    }
-  }
-
-  .rvp-error {
-    font-size: 12.5px;
-    color: $ed-mal;
-  }
-
-  .rvp-preg {
-    display: grid;
-    gap: 10px;
-    padding-top: 6px;
-
-    .rvp-nota {
-      font-size: 13px;
-      margin-top: -2px;
-    }
-  }
-
-  .rvp-pills {
+  .ra-leyenda {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-  }
+    gap: 6px 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: $ra-texto-2;
 
-  .rvp-pill {
-    position: relative;
-    height: 40px;
-    padding: 0 16px;
-    border-radius: $rvp-radio-s;
-    border: 1px solid $rvp-borde-2;
-    font-size: 14px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #fff;
-    cursor: pointer;
-
-    input {
-      @include ed-oculto;
-    }
-
-    &:has(input:focus-visible) {
-      outline: 2px solid $rvp-marron;
-      outline-offset: 2px;
-    }
-
-    &.is-activo {
-      background: $rvp-marron;
-      border-color: $rvp-marron;
-      color: #fff;
-    }
-
-    .rsv-ic {
-      width: 15px;
-      height: 15px;
-      stroke-width: 2.2;
-    }
-  }
-
-  .rvp-subpreg {
-    background: $rvp-fondo;
-    border-radius: $rvp-radio-s;
-    padding: 14px 16px;
-    display: grid;
-    gap: 10px;
-
-    p {
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-  }
-
-  .rvp-raya {
-    height: 1px;
-    background: $rvp-borde;
-    margin: 4px 0;
-  }
-
-  .rvp-chk {
-    position: relative;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    font-size: 14px;
-    cursor: pointer;
-
-    input {
-      @include ed-oculto;
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     i {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 1px solid $rvp-borde-2;
-      flex: none;
+      width: 12px;
+      height: 12px;
+      background: $ra-beige;
+    }
+
+    i.is-sel {
+      background: $ra-marron;
+    }
+  }
+
+  .ra-horas__dia {
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: $ra-tinta;
+  }
+
+  .ra-horas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+
+    > button {
+      height: 42px;
+      border-color: $ra-borde-suave;
+      font-size: 13.5px;
+    }
+  }
+
+  .ra-vacio {
+    padding: 2px 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: $ra-texto-3;
+  }
+
+  .ra-nota {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: $ra-texto-3;
+
+    > .ed-ic {
+      width: 15px;
+      height: 15px;
       margin-top: 1px;
-      background: #fff;
     }
+  }
 
-    &:has(input:focus-visible) i {
-      outline: 2px solid $rvp-marron;
-      outline-offset: 2px;
+  .ra-fuera {
+    margin-top: 16px;
+
+    @include ed-movil {
+      padding: 0 2px;
     }
+  }
 
-    &.is-activo i {
-      background: $rvp-marron $rvp-ok center / 13px no-repeat;
-      border-color: $rvp-marron;
+  // ---------- «Tu reserva» y el total ----------
+  .ra-dl > div {
+    padding: 10px 0;
+  }
+
+  .ra-total {
+    align-items: flex-end;
+    margin: 18px 0 16px;
+    padding-top: 16px;
+
+    span {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
     }
 
     small {
-      display: block;
-      color: $rvp-suave;
-      font-size: 13px;
-      margin-top: 2px;
+      font-size: 11.5px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: $ra-texto-3;
     }
 
-    a {
+    // Como «Hoy pagas» del alta de miembros: la cifra en 26 px y seminegrita
+    b {
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+  }
+
+  .ra-total--texto b {
+    font: 600 14px/1.4 $ra-letra;
+    letter-spacing: 0;
+    white-space: normal;
+    text-align: right;
+  }
+
+  // Botones: 48 px como los de la academia; el principal sin terminar (gris, pero se puede pulsar
+  // para que marque lo que falta) y apagado, en gris topo como el de la maqueta
+  .ed-btn--grande {
+    height: 48px;
+    padding: 0 26px;
+    letter-spacing: 0.14em;
+  }
+
+  .ed-btn--p:disabled,
+  .ed-btn--p.is-pendiente {
+    opacity: 1;
+    background: $ra-apagado;
+    border-color: $ra-apagado;
+    color: #fff;
+  }
+
+  .ed-btn--p.is-pendiente:hover:not(:disabled) {
+    background: $ra-marron;
+    border-color: $ra-marron;
+  }
+
+  .ra-alerta {
+    margin: 0 0 14px;
+    padding: 11px 14px;
+    border-left: 3px solid $ra-tinta;
+    background: $ra-gris-claro;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: $ra-texto;
+
+    &.is-error {
+      border-left-color: $ra-mal;
+      background: $ra-mal-bg;
+      color: $ra-mal;
       font-weight: 500;
     }
+
+    &.is-ok {
+      border-left-color: $ra-marron;
+      background: $ra-beige;
+    }
   }
 
-  // El aviso de las condiciones, alineado con su texto y la casilla en rojo
-  .rvp-chk + .rvp-error {
-    display: block;
-    margin-top: 6px;
-    padding-left: 32px;
-  }
-
-  .rvp-ancho:has(> .rvp-error) .rvp-chk i {
-    border-color: $ed-mal;
-  }
-
-  // ---------- barra de abajo (solo móvil) ----------
-  .rvp-barra {
+  // ---------- barra de abajo del móvil: el total y el botón, siempre a mano ----------
+  .ra-barra {
     display: none;
 
     @include ed-movil {
@@ -3113,339 +2792,353 @@ $rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 20;
+      z-index: 40;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       background: #fff;
-      border-top: 1px solid $rvp-borde;
-      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-      box-shadow: 0 -6px 20px rgba(40, 30, 20, 0.06);
+      border-top: 1px solid $ra-tinta;
 
-      .rsv-alerta {
+      .ra-alerta {
         margin: 0 0 10px;
       }
     }
   }
 
-  .rvp-barra__in {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-
-    > div {
-      flex: 1;
-      min-width: 0;
+  @include ed-movil {
+    &:has(.ra-barra) .ra-cuerpo {
+      padding-bottom: 120px;
     }
+  }
+
+  .ra-barra__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    .ed-btn {
+      flex: none;
+      padding: 0 22px;
+    }
+  }
+
+  .ra-barra__txt {
+    min-width: 0;
 
     strong {
       display: block;
-      font-size: 18px;
-      font-weight: 600;
+      font: 500 24px/1 $ra-letra-t;
+      letter-spacing: -0.02em;
+      color: $ra-tinta;
       font-variant-numeric: tabular-nums;
     }
 
     span {
       display: block;
-      font-size: 12.5px;
-      color: $rvp-suave;
+      margin-top: 4px;
+      font-size: 12px;
+      color: $ra-texto-2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    .rvp-btn {
-      margin: 0;
-      width: auto;
-      padding: 0 20px;
-      height: 48px;
-      flex: none;
-    }
-  }
-}
-
-// --------------------------------------------------------------------------------------------
-// Con el mismo diseño: la página de cada reserva (/reserva/[token]) y la vuelta del banco
-// (/reservar/hecha). Mismas piezas que /reservar; aquí solo lo que añaden.
-// --------------------------------------------------------------------------------------------
-.rsv-ed .rvp {
-  .rvp-pag--estrecha {
-    max-width: 680px;
   }
 
-  .rvp-cab--ficha {
-    h1 {
-      margin-top: 2px;
-    }
-  }
-
-  .rvp-estado {
+  // ---------- 2. Tus datos ----------
+  .ra-elegido {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
-    margin-bottom: 12px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 12px 14px;
+    background: $ra-beige;
+    font-size: 13.5px;
+    color: $ra-tinta;
+
+    > span {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+    }
+
+    .ed-enl {
+      color: $ra-marron;
+    }
   }
 
-  .rvp-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 28px;
-    padding: 0 10px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
+  .ed-campo__etq small {
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: $ra-texto-3;
+  }
 
-    .rsv-ic {
+  .ed-input {
+    height: 46px;
+    border-color: $ra-borde-suave;
+
+    &:focus {
+      border-color: $ra-tinta;
+      box-shadow: inset 0 0 0 1px $ra-tinta;
+    }
+  }
+
+  textarea.ed-input {
+    height: auto;
+  }
+
+  .ed-campo.is-error .ed-input {
+    border-color: $ra-mal;
+  }
+
+  .ra-preg {
+    gap: 10px;
+  }
+
+  .ra-chips {
+    gap: 8px;
+  }
+
+  .ra-chip {
+    min-height: 42px;
+    padding: 8px 14px;
+    border-color: $ra-borde-suave;
+    font-size: 13px;
+    letter-spacing: 0;
+    color: $ra-tinta;
+
+    &:hover:not(.is-on) {
+      border-color: $ra-tinta;
+    }
+
+    &.is-on {
+      background: $ra-marron;
+      border-color: $ra-marron;
+      color: #fff;
+    }
+
+    .ed-ic {
       width: 14px;
       height: 14px;
       stroke-width: 2.4;
     }
+  }
 
-    &--ok {
-      background: $rvp-marron;
-      color: #fff;
-    }
+  .ra-subpreg {
+    margin-top: 4px;
 
-    &--aviso {
-      background: $rvp-beige;
-      color: $rvp-marron;
-      box-shadow: inset 0 0 0 1px $rvp-arena;
-    }
-
-    &--apagado {
-      background: $rvp-borde;
-      color: $rvp-suave;
+    p {
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: $ra-texto-2;
     }
   }
 
-  // Los importes del resumen no se parten en dos líneas
-  .rvp-fila .rvp-euros {
-    flex: none;
-    white-space: nowrap;
+  .ra-raya {
+    height: 1px;
+    margin: 4px 0;
+    background: $ra-linea-2;
   }
 
-  .rvp-codigo {
-    font-size: 13.5px;
-    color: $rvp-suave;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .rvp-alerta {
-    margin: 0 0 20px;
-  }
-
-  // En el móvil, el resumen de la reserva va arriba del todo, con sus botones
-  .rvp-rej--ficha {
-    @include ed-movil {
-      .rvp-res {
-        order: -1;
-      }
+  .ra-check {
+    small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: $ra-texto-3;
     }
-  }
 
-  .rvp-res {
-    > .rvp-btn + .rvp-btn {
-      margin-top: 10px;
-    }
-  }
-
-  .rvp-res__enls {
-    display: grid;
-    gap: 10px;
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid $rvp-borde;
-    font-size: 14px;
-
-    a,
-    button {
-      color: $rvp-marron;
+    a {
       font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-color: $rvp-arena;
-      font-size: inherit;
     }
   }
 
-  .rvp-total--texto strong {
-    font-size: 16px;
-    letter-spacing: 0;
+  .is-error .ra-check input {
+    border-color: $ra-mal;
   }
 
-  // Botones dentro de las cajas
-  .rvp-btn {
-    text-decoration: none;
-  }
-
-  .rvp-btn--s {
-    background: #fff !important;
-    color: $rvp-texto;
-    box-shadow: inset 0 0 0 1px $rvp-borde-2;
-  }
-
-  .rvp-btn--peq {
-    width: auto;
-    height: 44px;
-    margin-top: 0;
-    padding: 0 18px;
-    font-size: 14px;
-    display: inline-flex;
-
-    .rsv-ic {
-      width: 16px;
-      height: 16px;
-    }
-  }
-
-  .rvp-botones {
+  // ---------- la página de la reserva ----------
+  .ra-estado {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+
+    .ed-ante {
+      margin: 0;
+    }
+
+    .ed-estado .ed-ic {
+      width: 13px;
+      height: 13px;
+      stroke-width: 2.4;
+    }
+  }
+
+  .ra-intro__txt .ed-giro {
+    vertical-align: -3px;
+  }
+
+  .ra-avisos {
+    display: grid;
     gap: 10px;
+    margin-top: 16px;
+
+    .ra-alerta {
+      margin: 0;
+    }
+  }
+
+  .ra-botones {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .ra-botones--fila {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ra-botones--centro {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+  }
+
+  .ra-enls {
+    display: grid;
+    gap: 12px;
     margin-top: 18px;
 
-    > .rvp-btn:not(.rvp-btn--peq) {
-      margin-top: 0;
-      flex: 1 1 auto;
-      min-width: 180px;
-    }
-
-    &--centro {
-      justify-content: center;
-    }
-
-    &--pie {
-      justify-content: space-between;
-
-      .rvp-nota {
-        flex: 1 1 auto;
-        min-width: 200px;
-        max-width: 420px;
-      }
-    }
-
-    // En el móvil, los botones a todo el ancho y uno debajo de otro
-    @include ed-movil {
-      flex-direction: column;
-      align-items: stretch;
-
-      > .rvp-btn,
-      > .rvp-btn:not(.rvp-btn--peq) {
-        width: 100%;
-        flex: none;
-        min-width: 0;
-      }
-
-      .rvp-nota {
-        flex: none;
-        min-width: 0;
-      }
+    .ed-enl {
+      white-space: normal;
+      text-align: left;
     }
   }
 
-  .rvp-texto {
-    margin-top: 12px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: $rvp-suave;
+  .ra-direccion {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
 
     b {
-      color: $rvp-texto;
-      font-weight: 600;
-    }
-  }
-
-  .rvp-direccion {
-    display: grid;
-    gap: 2px;
-
-    b {
-      font-size: 16px;
-      font-weight: 600;
+      font: 300 24px/1.1 $ra-letra-t;
+      letter-spacing: -0.025em;
+      color: $ra-tinta;
     }
 
     span {
-      font-size: 14px;
-      color: $rvp-suave;
+      font-size: 13.5px;
+      color: $ra-texto-2;
     }
   }
 
-  .rvp-enl {
-    display: inline-flex;
+  // El WiFi, en la caja beige de los datos de una transferencia (como la fianza de los miembros)
+  .ra-wifi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 18px;
+    padding: 20px 22px;
+    background: $ra-beige;
+
+    @include ed-movil {
+      padding: 18px 16px;
+    }
+  }
+
+  .ra-wifi__txt {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ra-wifi__rot {
+    display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 16px;
-    font-size: 14px;
-    font-weight: 500;
-    color: $rvp-marron;
+    color: $ra-marron-2;
 
-    .rsv-ic {
+    .ed-ic {
       width: 15px;
       height: 15px;
     }
   }
 
-  // Lista de lo que hay en el estudio, con su marca
-  .rvp-lista {
+  .ra-wifi__datos {
+    margin: 8px 0 14px;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid $ra-beige-linea;
+      font-size: 13.5px;
+    }
+
+    dt {
+      color: $ra-marron-2;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      color: $ra-tinta;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .ra-wifi__qr-txt {
+    margin-top: 12px;
+  }
+
+  .ra-wifi__qr {
+    flex: none;
+    width: 132px;
+    padding: 10px;
+    background: #fff;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  // El QR, solo en el ordenador (en el móvil ya estás en el móvil)
+  @include ed-movil {
+    .ra-wifi__qr,
+    .ra-wifi__qr-txt {
+      display: none;
+    }
+  }
+
+  .ra-lista {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 16px;
-    margin-top: 16px;
-    font-size: 14px;
+    gap: 9px 18px;
 
     li {
       display: flex;
-      gap: 8px;
       align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: $ra-texto;
     }
 
-    .rsv-ic {
-      flex: none;
+    .ed-ic {
       width: 16px;
       height: 16px;
-      margin-top: 2px;
-      color: $rvp-marron;
-      stroke-width: 2.2;
-    }
-
-    @include ed-movil {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  // Normas y condiciones: lista con una raya a la izquierda
-  .rvp-normas {
-    display: grid;
-    gap: 10px;
-    font-size: 14px;
-    line-height: 1.55;
-    color: $rvp-suave;
-
-    li {
-      padding-left: 14px;
-      border-left: 2px solid $rvp-beige-2;
-    }
-
-    b {
-      color: $rvp-texto;
-      font-weight: 600;
-    }
-  }
-
-  // WiFi: red y clave a la vista, copiar y (en ordenador) el QR
-  .rvp-wifi {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px;
-    align-items: center;
-    padding: 16px;
-    border-radius: $rvp-radio-s;
-    background: $rvp-fondo;
-
-    .rvp-btn--peq {
-      height: 38px;
-      margin-top: 12px;
-      font-size: 13.5px;
+      margin-top: 1px;
+      stroke-width: 2;
+      color: $ra-marron;
     }
 
     @include ed-movil {
@@ -3453,61 +3146,54 @@ $rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
     }
   }
 
-  .rvp-wifi__datos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 22px;
+  .ra-texto {
+    margin-top: 14px;
+  }
 
-    > .rsv-ic {
-      width: 20px;
-      height: 20px;
-      color: $rvp-marron;
-    }
+  .ra-normas {
+    li {
+      position: relative;
+      padding: 10px 0 10px 18px;
+      border-top: 1px solid $ra-linea-2;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: $ra-texto-2;
 
-    span {
-      display: block;
-      font-size: 12.5px;
-      color: $rvp-suave;
-    }
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 18px;
+        width: 6px;
+        height: 6px;
+        background: $ra-marron;
+      }
 
-    b {
-      font-size: 15px;
-      font-weight: 600;
-      word-break: break-all;
+      &:first-child {
+        padding-top: 0;
+        border-top: 0;
+
+        &::before {
+          top: 8px;
+        }
+      }
+
+      b {
+        color: $ra-tinta;
+        font-weight: 600;
+      }
     }
   }
 
-  .rvp-wifi__qr-txt {
-    margin-top: 10px;
-    font-size: 12.5px;
-    color: $rvp-suave;
+  .ra-mas {
+    margin-top: 16px;
   }
 
-  .rvp-wifi__qr {
-    padding: 8px;
-    border-radius: $rvp-radio-s;
-    background: #fff;
-    line-height: 0;
-
-    svg {
-      width: 92px;
-      height: 92px;
-    }
-  }
-
-  @include ed-movil {
-    .rvp-wifi__qr,
-    .rvp-wifi__qr-txt {
-      display: none;
-    }
-  }
-
-  // Factura con tus datos: caja que se despliega
-  .rvp-desp {
+  // «¿Necesitas factura con tus datos?», que se despliega
+  .ra-desp {
     summary {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
       list-style: none;
@@ -3517,87 +3203,95 @@ $rvp-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
         display: none;
       }
 
-      h2 {
-        font-size: 17px;
-        font-weight: 600;
-      }
-
-      .rvp-texto {
-        margin-top: 6px;
-      }
-
-      .rvp-btn {
-        flex: none;
+      .ed-texto {
+        margin-top: 8px;
       }
 
       @include ed-movil {
         flex-direction: column;
-        align-items: stretch;
-
-        .rvp-btn {
-          width: 100%;
-        }
+        gap: 12px;
       }
     }
 
-    &[open] summary .rsv-ic {
+    &[open] .ra-desp__btn .ed-ic {
       transform: rotate(180deg);
     }
   }
 
-  .rvp-desp__cuerpo {
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid $rvp-borde;
+  .ra-desp__btn {
+    flex: none;
   }
 
-  .rvp-campos--1 {
-    grid-template-columns: 1fr;
+  .ra-desp__cuerpo {
+    margin-top: 20px;
+  }
+
+  .ra-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-top: 16px;
+  }
+
+  .ra-solicitud {
     margin-top: 18px;
   }
 
-  // Dentro de un formulario, el hueco lo pone la rejilla
-  .rvp-campos > .rvp-aviso,
-  .rvp-campos > .rvp-botones {
-    margin-top: 0;
+  .ra-nota--caja {
+    margin: 0;
+    padding: 11px 14px;
+    border-left: 3px solid $ra-beige-3;
+    background: $ra-gris-claro;
+    color: $ra-texto-2;
   }
 
-  // Vuelta del banco: una caja centrada
-  .rvp-fin {
-    text-align: center;
-    padding: 44px 32px;
+  // ---------- una sola caja: la reserva sin confirmar y la vuelta del banco ----------
+  .ra-sola__res {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid $ra-linea-2;
 
-    h1 {
-      margin-top: 18px;
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      text-transform: none;
+    .ed-t2 {
+      margin-bottom: 12px;
+    }
+  }
+
+  .ra-fin {
+    padding: 44px $ra-hueco 40px;
+    text-align: center;
+
+    .ed-t1 {
+      font-size: clamp(36px, 6vw, 52px);
     }
 
-    p {
-      margin-top: 10px;
-      color: $rvp-suave;
+    .ed-texto {
+      max-width: 460px;
+      margin: 0 auto;
     }
 
     @include ed-movil {
-      padding: 32px 20px;
+      padding: 34px 18px 30px;
     }
   }
 
-  .rvp-fin__ok {
-    display: inline-grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    background: $rvp-marron;
-    color: #fff;
+  .ra-fin__check {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 22px;
 
-    .rsv-ic {
-      width: 24px;
-      height: 24px;
-      stroke-width: 2.4;
+    .ed-ic {
+      width: 30px;
+      height: 30px;
     }
+  }
+
+  .ra-fin__abre {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: $ra-tinta;
   }
 }

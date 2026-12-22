@@ -10,10 +10,12 @@ import { tokenDeVuelta, cuentaComoReserva, datosParaMedir } from '../../lib/rese
 import { datosDePagina, medir } from '../../lib/medicion'
 import BarraArriba from '../../components/reservas/BarraArriba'
 import Icono from '../../components/reservas/Icono'
+import Titular from '../../components/reservas/Titular'
 import LetrasPlataforma from '../../components/LetrasPlataforma'
 
 const SEGUIR = '/api/pagos/vuelta/seguir'
 const ESPERA_MAXIMA_MS = 1800
+const PASOS_HECHOS = ['Día y hora', 'Tus datos', 'Pago'].map((nombre) => ({ nombre, estado: 'hecho' }))
 
 export default function ReservaHecha({ seguir, contar, importeCent, horas }) {
   const lanzado = useRef(false)
@@ -53,24 +55,25 @@ export default function ReservaHecha({ seguir, contar, importeCent, horas }) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <LetrasPlataforma />
-      <main className="rsv-ed rsv-suelta">
-        <div className="rvp">
-          <BarraArriba />
-          <div className="rvp-pag rvp-pag--estrecha">
-            <section className="rvp-caja rvp-fin">
-              <span className="rvp-fin__ok"><Icono n="ok" /></span>
+      <main className="ra-pagina">
+        <div className="ed ra">
+          {/* Con su reserva, los tres pasos hechos (como la vuelta del banco del alta de miembros) */}
+          <BarraArriba pasos={seguir ? PASOS_HECHOS : null} />
+          <div className="ra-cuerpo ra-cuerpo--estrecho">
+            <section className="ra-caja ra-sola ra-fin">
+              <span className="ed-fin__check ra-fin__check"><Icono n="ok" /></span>
               {seguir ? (
                 <>
-                  <h1>Pago recibido</h1>
-                  <p><span className="rsv-spinner" />Abriendo tu reserva…</p>
-                  <p className="rvp-nota"><a href={SEGUIR}>Si no se abre sola, pulsa aquí</a></p>
+                  <h1 className="ed-t1"><Titular texto="Pago recibido" /></h1>
+                  <p className="ra-fin__abre"><span className="ed-giro" />Abriendo tu reserva…</p>
+                  <p className="ed-nota"><a className="ed-enl-s" href={SEGUIR}>Si no se abre sola, pulsa aquí</a></p>
                 </>
               ) : (
                 <>
-                  <h1>Gracias por reservar</h1>
-                  <p>Si has pagado, te hemos mandado la confirmación por correo con el enlace a tu reserva. Si no te llega en unos minutos, mira en spam o escríbenos.</p>
-                  <div className="rvp-botones rvp-botones--centro">
-                    <Link className="rvp-btn rvp-btn--s rvp-btn--peq" href="/">Volver a la web</Link>
+                  <h1 className="ed-t1"><Titular texto="Gracias por reservar" /></h1>
+                  <p className="ed-texto">Si has pagado, te hemos mandado la confirmación por correo con el enlace a tu reserva. Si no te llega en unos minutos, mira en spam o escríbenos.</p>
+                  <div className="ra-botones ra-botones--centro">
+                    <Link className="ed-btn ed-btn--s ed-btn--grande" href="/">Volver a la web</Link>
                   </div>
                 </>
               )}

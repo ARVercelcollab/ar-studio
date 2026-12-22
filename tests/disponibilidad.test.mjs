@@ -82,14 +82,14 @@ test('los bloqueos del estudio cierran esas horas, sin margen extra', () => {
   assert.equal(h[0], '14:00')
 })
 
-test('respeta la antelación mínima de 10 horas', () => {
-  // Ahora son las 11:00 del 18-11; hasta las 21:00 no se puede empezar: hoy ya no queda nada de 2 h
+test('respeta la antelación mínima de 16 horas', () => {
+  // Ahora son las 11:00 del 18-11: hoy ya no se puede reservar nada
   assert.deepEqual(horasLibres({ fecha: '2026-11-18', horas: 2, ahora: AHORA }), [])
   // Mañana a las 09:00 sí (faltan 22 h)
   assert.equal(horasLibres({ fecha: '2026-11-19', horas: 2, ahora: AHORA })[0], '09:00')
-  // A las 23:30, el día siguiente empieza a las 09:30
+  // A las 23:30, el día siguiente empieza a las 15:30
   const tarde = new Date('2026-11-18T22:30:00Z')
-  assert.equal(horasLibres({ fecha: '2026-11-19', horas: 2, ahora: tarde })[0], '09:30')
+  assert.equal(horasLibres({ fecha: '2026-11-19', horas: 2, ahora: tarde })[0], '15:30')
 })
 
 test('no enseña más allá del horizonte', () => {
