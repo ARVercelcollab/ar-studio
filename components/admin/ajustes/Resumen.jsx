@@ -42,12 +42,6 @@ export default function ResumenAjustes({ apartados }) {
       <div className="adm-ajustes__indice">
         {apartados.map((a) => <TarjetaAjuste key={a.href} {...a} />)}
       </div>
-      <section className="adm-ajustes__rapidos" aria-label="Atajos">
-        <h2>Atajos</h2>
-        <div>
-          <Link href="/admin/anadir?tipo=bloqueo" className="ui-enlace-flecha">Bloquear unas horas<Icono nombre="der" /></Link>
-        </div>
-      </section>
     </Panel>
   )
 }

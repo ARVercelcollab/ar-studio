@@ -103,11 +103,21 @@
 
 // Dentro del panel, los campos como los de la plataforma: 34 px, borde fino y esquinas de 8 px
 // (la entrada, .adm-entrada, se queda como está)
+// La misma flecha en todos los desplegables (la del navegador quedaba pegada al borde)
+.adm.adm-app select:not(.ui-control):not([multiple]) {
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b616b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
 .adm.adm-app input:not([type='checkbox']):not([type='radio']):not(.ui-control),
 .adm.adm-app select:not(.ui-control),
 .adm.adm-app textarea:not(.ui-control) {
   min-height: 34px;
-  padding: 7px 10px;
+  padding-block: 7px;
+  padding-left: 10px;
   border-color: var(--linea);
   border-radius: var(--radio-s);
   box-shadow: var(--sombra-s);

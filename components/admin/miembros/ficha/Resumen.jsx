@@ -23,7 +23,7 @@ export function HorasMes({ estado, resumenActual: r, resumenSiguiente, condicion
       <p className="mb-grande">{h(r.usadas)} <small>de {h(r.horas)}</small></p>
       <Horas usadas={r.usadas} total={r.horas} />
       <p className="mb-pequeno">
-        {detalle || 'Aún no ha reservado nada este mes.'}
+        {detalle ? `${detalle}.` : 'Aún no ha reservado nada este mes.'}
         {r.restantes > 0 && r.diasParaCaducar >= 0 && <> Le quedan <b>{h(r.restantes)}</b>: lo que no use se pierde el {textoFechaCorta(r.ultimoDia)}{r.diasParaCaducar <= 7 ? ` (en ${r.diasParaCaducar} ${r.diasParaCaducar === 1 ? 'día' : 'días'})` : ''}.</>}
       </p>
       {resumenSiguiente && (

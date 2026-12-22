@@ -13,6 +13,13 @@
     white-space: nowrap;
   }
 
+  // En tableta, la categoría puede partirse en dos líneas para que quepa el importe
+  @media (min-width: $ancho-min) and (max-width: #{$grande-min - 1px}) {
+    .mov-tabla .mov-cat {
+      white-space: normal;
+    }
+  }
+
   .mov-importe {
     font-weight: 500;
     white-space: nowrap;
@@ -372,6 +379,64 @@
     font-size: 0.875rem;
   }
 
+  // ---------- Categorías ----------
+  .mov-categorias__acciones {
+    white-space: nowrap;
+  }
+
+  @media (max-width: $movil-max) {
+    .ui-form__tabla.mov-categorias {
+      thead {
+        display: none;
+      }
+
+      &,
+      tbody,
+      tr,
+      td {
+        display: block;
+      }
+
+      tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--linea-2);
+      }
+
+      td {
+        padding: 0;
+        border: 0;
+        color: var(--texto-2);
+      }
+
+      td[colspan] {
+        width: 100%;
+      }
+
+      td[data-t]:not([data-t='Grupo'], [data-t='Factura'])::before {
+        content: attr(data-t) ': ';
+        color: var(--texto-3);
+      }
+
+      .mov-categorias__nombre {
+        flex: 1 0 100%;
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      .mov-categorias__acciones {
+        flex: 1 0 100%;
+        padding-top: 4px;
+
+        button {
+          min-height: 32px;
+        }
+      }
+    }
+  }
+
   // ---------- Mes a mes ----------
   .mam-barra {
     display: flex;
@@ -393,7 +458,7 @@
 
     th,
     td {
-      padding: 10px 12px;
+      padding: 10px 7px;
     }
 
     .num {
@@ -429,6 +494,17 @@
     thead th:last-child {
       background: var(--superficie-2);
       font-weight: 600;
+    }
+
+    // El total también se queda fijo: siempre se ve, quepan los meses o no
+    @media (min-width: $ancho-min) {
+      td:last-child,
+      thead th:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        box-shadow: -1px 0 0 var(--linea);
+      }
     }
   }
 

@@ -4,6 +4,7 @@
 // Los filtros van en la dirección (?quien=…&desde=…): sirven sin JavaScript y se pueden guardar.
 import Link from 'next/link'
 import Panel from '../../../components/admin/Panel'
+import SubmenuAjustes from '../../../components/admin/ajustes/SubmenuAjustes'
 import { Tarjeta, Boton, Etiqueta, Vacio, Icono, Tabla, BarraFiltros, Campo, Chips, Chip } from '../../../components/admin/ui'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { listarHistorial, opcionesDeQuien, TIPOS } from '../../../lib/admin/historial'
@@ -30,8 +31,8 @@ export default function Historial({ lineas, total, pagina, paginas, filtros, qui
 
   return (
     <Panel titulo="Historial" sub="Quién hizo qué en el panel, sobre qué y cuándo." clase="adm-historial">
-      <Link href="/admin/ajustes" className="adm-historial__volver"><Icono nombre="izq" />Ajustes</Link>
-
+      <SubmenuAjustes />
+      <div className="adm-ajustes__pila">
       <Tarjeta titulo="Filtros">
         <form method="get" action="/admin/ajustes/historial" className="adm-historial__form">
           <BarraFiltros columnas={4}>
@@ -105,6 +106,7 @@ export default function Historial({ lineas, total, pagina, paginas, filtros, qui
           </nav>
         )}
       </Tarjeta>
+      </div>
     </Panel>
   )
 }

@@ -10,6 +10,7 @@ import { vecesDeReservas } from '../../../lib/reservas/clientes'
 import { textoVez } from '../../../lib/reservas/clientes-vista'
 import { redirigirSiNoAdmin } from '../../../lib/admin/auth'
 import { vistaAdmin, fechaHoraTexto } from '../../../lib/admin/vista'
+import { METODOS_INGRESO } from '../../../lib/finanzas/config'
 import { reservaPorId, pagosDeReserva, eventosDeReserva } from '../../../lib/reservas/servicio'
 import { formatoEuros, textoDuracion } from '../../../lib/reservas/config'
 import { pedirJson } from '../../../lib/reservas/navegador'
@@ -68,8 +69,8 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
   // Sesiones del plan: cuentaComoUsada = null mientras no se toque la casilla, y entonces decide
   // el servidor con la hora exacta de cancelar (regla de las 48 h)
   const reembolsoInicial = r.esPlan
-    ? (r.pagoEstado === 'pagado' && r.precioCent > 0 && !cuentaPorRegla ? (r.precioCent / 100).toFixed(2) : '0')
-    : r.pagoEstado === 'pagado' ? ((r.precioCent * r.reembolsoHoyPct) / 10000).toFixed(2) : '0'
+    ? (r.pagoEstado === 'pagado' && r.precioCent > 0 && !cuentaPorRegla ? (r.precioCent / 100).toFixed(2).replace('.', ',') : '0')
+    : r.pagoEstado === 'pagado' ? ((r.precioCent * r.reembolsoHoyPct) / 10000).toFixed(2).replace('.', ',') : '0'
   const [cancel, setCancel] = useState({ motivo: '', reembolso: reembolsoInicial, enviarCorreo: true, cuentaComoUsada: null })
   const [notas, setNotas] = useState(r.notasInternas)
   const [ePago, accionPago] = useAccion(r.id)
@@ -96,7 +97,7 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
   const origenTexto = r.esPlan ? 'sesión de la suscripción' : r.origen === 'web' ? 'reservada en la web' : r.origen === 'manual' ? 'apuntada a mano' : 'desde Calendly'
   const importeTexto = r.esPlan && !r.precioCent
     ? (r.horasExtra > 0 ? `Incluida en la suscripción (${textoDuracion(r.horasExtra, { corto: true })} aparte, de regalo)` : 'Incluida en la suscripción')
-    : <><span className="ui-imp">{r.importe}</span>{r.esPlan ? ' (horas aparte)' : ''} · {r.pagoTexto}{r.metodoPago && r.metodoPago !== 'plan' ? ` (${r.metodoPago})` : ''}{r.reembolso ? <> · devuelto <span className="ui-imp">{r.reembolso}</span></> : ''}</>
+    : <><span className="ui-imp">{r.importe}</span>{r.esPlan ? ' (horas aparte)' : ''} · {r.pagoTexto}{r.metodoPago && r.metodoPago !== 'plan' ? ` (${textoMetodo(r.metodoPago)})` : ''}{r.reembolso ? <> · devuelto <span className="ui-imp">{r.reembolso}</span></> : ''}</>
 
   return (
     <Panel
@@ -118,7 +119,7 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
 
       <div className="rsv-ficha-reserva">
         <div className="rsv-ficha-reserva__col">
-          <Tarjeta titulo={<span className="rsv-titulo-estado">{r.fechaTexto}, {r.horaInicio} – {r.horaFin} <EtiquetaEstado r={r} /></span>}>
+          <Tarjeta titulo={<span className="rsv-titulo-estado">{r.fechaTexto}, <span className="ui-num">{r.horaInicio} – {r.horaFin}</span> <EtiquetaEstado r={r} /></span>}>
             <div className="rsv-cliente-linea">
               <div>
                 <b>{nombre}</b>
@@ -321,9 +322,12 @@ export default function FichaReserva({ r, sus, cuentaPorRegla, pagos, eventos, e
   )
 }
 
+// 'bizum' -> 'Bizum'
+const textoMetodo = (m) => (METODOS_INGRESO.find(([clave]) => clave === m) || [])[1] || m || ''
+
 function textoEvento(e) {
   const d = e.detalle || {}
-  if (e.tipo === 'pagada_a_mano') return d.metodo
+  if (e.tipo === 'pagada_a_mano') return textoMetodo(d.metodo)
   if (e.tipo === 'cancelada') return [d.motivo, d.reembolsoCent ? `devolución ${formatoEuros(d.reembolsoCent)}` : null].filter(Boolean).join(' · ')
   if (e.tipo === 'solicitud_cliente') return `${d.tipo === 'cancelar' ? 'cancelar' : 'cambiar'}${d.mensaje ? `: «${d.mensaje}»` : ''}`
   if (e.tipo === 'pago_fallido') return d.codigo ? `código ${d.codigo}` : ''

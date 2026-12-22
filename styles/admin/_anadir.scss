@@ -241,6 +241,23 @@
   }
 }
 
+// En el móvil, las cinco opciones a la vista (sin tener que deslizar para encontrar la elegida)
+@media (max-width: $movil-max) {
+  .adm.adm-app .adm-anadir__pestanas .ui-conmutador {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    button {
+      grid-column: span 3;
+      padding: 0 6px;
+    }
+
+    button:nth-child(-n + 3) {
+      grid-column: span 2;
+    }
+  }
+}
+
 .adm .adm-anadir__subvista {
   margin-bottom: 4px;
 }

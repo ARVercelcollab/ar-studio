@@ -104,10 +104,10 @@ export default function VistaLista({ filtros, conteos, meses, filas, totales, ca
       {filas.length === 0 ? (
         <Tarjeta><Vacio icono="cal" texto="Ninguna reserva con estos filtros." /></Tarjeta>
       ) : (
-        <Tabla lista titulo="Reservas" columnas={[{ texto: 'Día y hora' }, { texto: 'Quién' }, { texto: 'Qué' }, { texto: 'Estado' }, { texto: 'Factura' }, { texto: 'Importe', der: true }]}>
+        <Tabla lista titulo="Reservas" columnas={[{ texto: 'Día y hora' }, { texto: 'Quién' }, { texto: 'Qué' }, { texto: 'Estado' }, { texto: 'Factura', clase: 't-oculto' }, { texto: 'Importe', der: true }]}>
           {filas.map((r) => (
             <tr key={r.id} className="ui-fila" onClick={(e) => { if (!e.target.closest('a')) router.push(`/admin/reserva/${r.id}`) }}>
-              <td className="m-fecha">{fechaCorta(r.fecha)}{r.anioDistinto ? ` ${r.fecha.slice(0, 4)}` : ''} · {r.horaInicio}–{r.horaFin}</td>
+              <td className="m-fecha">{fechaCorta(r.fecha)}{r.anioDistinto ? ` ${r.fecha.slice(0, 4)}` : ''} · <span className="ui-num rsv-hora">{r.horaInicio}–{r.horaFin}</span></td>
               <td className="m-principal">
                 <Celda
                   principal={<Link href={`/admin/reserva/${r.id}`} className="rsv-enlace-fila">{r.nombre} {r.apellidos}</Link>}
@@ -116,7 +116,7 @@ export default function VistaLista({ filtros, conteos, meses, filas, totales, ca
               </td>
               <td className="m-oculto">{r.esPlan ? `Sesión del plan${r.planTexto ? ` (${r.planTexto.replace('Suscripción ', '')})` : ''}` : r.actividad || 'Reserva'} · {r.duracionTexto}</td>
               <td className="m-fila"><EtiquetaEstado r={r} /></td>
-              <td className="m-fila"><EtiquetaFactura factura={r.facturaInfo} origen={r.origen} /></td>
+              <td className="m-fila t-oculto"><EtiquetaFactura factura={r.facturaInfo} origen={r.origen} /></td>
               <td className="der m-derecha">
                 <span className="ui-imp ui-num">{r.esPlan && !r.precioCent ? <span className="ui-t3">Incluida</span> : r.importe}</span>
               </td>

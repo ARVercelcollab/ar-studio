@@ -289,7 +289,7 @@
   // Móvil: tira de días (dentro de la caja) y la lista del día
   .rsv-dias {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     margin: 0 -2px 14px;
     padding: 0 2px 2px;
     overflow-x: auto;
@@ -297,11 +297,11 @@
 
     button {
       display: grid;
-      flex: 1 0 44px;
+      flex: 1 1 0;
       place-items: center;
       gap: 1px;
-      min-width: 44px;
-      padding: 6px 0 5px;
+      min-width: 0;
+      padding: 7px 0 6px;
       border: 1px solid var(--linea);
       border-radius: var(--radio-s);
       background: var(--superficie);
@@ -732,8 +732,8 @@
       }
 
       &[aria-pressed='true'] {
-        border-color: var(--tinta);
-        background: var(--tinta);
+        border-color: var(--marron);
+        background: var(--marron);
         color: #fff;
 
         b {
@@ -745,9 +745,22 @@
   }
 
   // ---------- Clientes ----------
+  .rsv-hora {
+    white-space: nowrap;
+  }
+
   .rsv-tabla-clientes {
     td.rsv-celda-contacto {
       width: 92px;
+    }
+
+    td.rsv-c-reservas,
+    .rsv-c-ultima {
+      white-space: nowrap;
+
+      .ui-tabla__sub {
+        flex-wrap: nowrap;
+      }
     }
 
     .ui-contacto {
@@ -983,10 +996,10 @@
   }
 
   .rsv-titulo-estado {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
+    .ui-etiqueta {
+      margin-left: 6px;
+      vertical-align: middle;
+    }
   }
 
   .rsv-cliente-linea {

@@ -39,7 +39,7 @@ export default function FichaGasto({ ficha, datos, hoy }) {
       ) : (
         <>
           <FormularioGasto key={`${g.id}-${g.version}`} datos={datos} hoy={hoy} inicial={inicial} gasto={g} fijo={ficha.fijo} volver={volver} />
-          <Tarjeta>
+          <Tarjeta titulo={g.fijoId ? 'Solo este mes' : 'Borrar'} nota={g.fijoId ? 'El gasto fijo sigue igual los demás meses.' : 'Deja de contar en las cuentas. No se puede deshacer.'}>
             <Mensaje estado={estado} />
             <AccionesForm>
               {g.fijoId ? (

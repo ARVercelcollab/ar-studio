@@ -21,12 +21,12 @@ export default function FichaIngreso({ ingreso, hoy, reservas }) {
   return (
     <Panel titulo="Cambiar ingreso" acciones={<Boton variante="secundario" href={`/admin/movimientos?p=${i.fecha.slice(0, 7)}`} icono="izq">Movimientos</Boton>}>
       <FormularioIngreso hoy={hoy} reservas={lista} inicial={inicial} ingreso={i} />
-      <Tarjeta>
+      <Tarjeta titulo="Borrar" nota="Deja de contar en las cuentas. No se puede deshacer.">
         <Mensaje estado={estado} />
         <AccionesForm>
           <Boton variante="peligro" disabled={estado.enviando} onClick={async () => {
             if (await confirmar('¿Borrar este ingreso?', { boton: 'Borrar ingreso', peligro: true })) ejecutar(`/api/admin/finanzas/ingresos/${i.id}`, { accion: 'borrar', version: i.version }, { despues: () => router.push(`/admin/movimientos?p=${i.fecha.slice(0, 7)}&ok=borrado`) })
-          }}>Borrar</Boton>
+          }}>Borrar ingreso</Boton>
         </AccionesForm>
       </Tarjeta>
     </Panel>

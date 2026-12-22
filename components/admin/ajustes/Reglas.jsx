@@ -52,7 +52,7 @@ export default function ReglasAjustes() {
             ['Mientras paga', `La hora se guarda ${REGLAS.minutosRetencionPago} minutos`],
             ['Horas aparte', `Miembros, el mismo día: ${sinIva(PLAN_HORA_EXTRA_CENT.laborable).replace(' €', '')} €/h + IVA (finde ${sinIva(PLAN_HORA_EXTRA_CENT.finde).replace(' €', '')} €/h + IVA). Con antelación, el precio de la web`],
           ]} />
-          <p className="adm-ajustes__pie"><Icono nombre="info" />Para cambiar precios u horarios hay que tocar el programa (lib/reservas/config.js): pídelo y se cambia en un momento.</p>
+          <p className="adm-ajustes__pie"><Icono nombre="info" />Para cambiar precios u horarios hay que tocar el programa: pídelo y se cambia en un momento.</p>
         </div>
       </Tarjeta>
 

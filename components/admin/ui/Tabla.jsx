@@ -2,6 +2,8 @@
 // En el móvil (clase lista) cada fila pasa a ser una tarjeta: marca las celdas con
 //   m-principal (lo primero), m-derecha (importe arriba a la derecha), m-fecha (fecha pequeña encima),
 //   m-fila (en línea debajo) o m-oculto (no sale en el móvil).
+// En pantallas medianas (tableta) se quita lo menos importante: t-oculto en la celda y clase: 't-oculto'
+// en su columna.
 //   <Tabla lista columnas={[{ texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Importe', der: true }]}
 //          pie={<tr><th scope="row" colSpan={2}>Total</th><td className="der">…</td></tr>}>
 //     <tr className="ui-fila" onClick={…}>…</tr>
@@ -15,7 +17,7 @@ export default function Tabla({ columnas, children, pie, lista = false, titulo, 
         {titulo && <caption className="ui-solo-lector">{titulo}</caption>}
         {columnas && (
           <thead>
-            <tr>{columnas.map((c, i) => <th key={c.clave || c.texto || i} scope="col" className={c.der ? 'der' : undefined}>{c.texto}</th>)}</tr>
+            <tr>{columnas.map((c, i) => <th key={c.clave || c.texto || i} scope="col" className={[c.der ? 'der' : '', c.clase || ''].filter(Boolean).join(' ') || undefined}>{c.texto}</th>)}</tr>
           </thead>
         )}
         <tbody>{children}</tbody>

@@ -60,6 +60,9 @@ html.adm-con-capa {
   .ui-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ui-mono { font-family: var(--fuente-mono); font-size: 0.92em; }
 
+  // Los importes no se parten («184» en una línea y «€» en la siguiente)
+  .ui-imp { white-space: nowrap; }
+
   // «Ocultar importes»: lo marcado con ui-imp se difumina
   &.is-ocultos .ui-imp {
     filter: blur(7px);
@@ -250,6 +253,11 @@ html.adm-con-capa {
     > .ui-conmutador {
       flex: 1 1 auto;
       justify-content: space-between;
+    }
+
+    // Los dos lados del conmutador, igual de anchos
+    > .ui-conmutador > * {
+      flex: 1 1 auto;
     }
   }
 }
@@ -642,7 +650,11 @@ html.adm-con-capa {
   }
 
   .adm-contenido {
-    padding: 30px 38px 60px;
+    padding: 30px 24px 60px;
+
+    @media (min-width: $grande-min) {
+      padding-inline: 38px;
+    }
   }
 
   .adm .adm__cabecera {
@@ -868,7 +880,7 @@ html.adm-con-capa {
 
     > div:first-child {
       min-width: 0;
-      flex: 1 1 200px;
+      flex: 1 1 110px;
     }
   }
 
@@ -1341,9 +1353,15 @@ html.adm-con-capa {
     margin-bottom: 12px;
   }
 
+  @media (min-width: $grande-min) {
+    .ui-filtros.ui-filtros {
+      grid-template-columns: repeat(var(--columnas, 5), minmax(0, 1fr));
+    }
+  }
+
   @media (min-width: $ancho-min) {
     .ui-filtros {
-      grid-template-columns: repeat(var(--columnas, 5), minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -1410,7 +1428,7 @@ html.adm-con-capa {
     color: var(--texto-2);
   }
 
-  // Chip de filtro de un toque con su número («Todas 11 · Sin pagar 2»); el elegido, en negro
+  // Chip de filtro de un toque con su número («Todas 11 · Sin pagar 2»); el elegido, en marrón
   .ui-chip--filtro {
     min-height: 36px;
     padding: 0 12px;
@@ -1427,8 +1445,8 @@ html.adm-con-capa {
 
     &[aria-pressed='true'],
     &[aria-current='true'] {
-      background: var(--tinta);
-      border-color: var(--tinta);
+      background: var(--marron);
+      border-color: var(--marron);
       color: #fff;
     }
   }
@@ -1500,7 +1518,9 @@ html.adm-con-capa {
     border: 1px solid var(--linea);
     border-radius: var(--radio);
     box-shadow: var(--sombra);
-    overflow: hidden;
+    // Si alguna vez no cabe, se desliza: nunca se queda una columna cortada
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .ui-tarjeta--tabla .ui-tabla-caja {
@@ -1552,6 +1572,10 @@ html.adm-con-capa {
 
     .der {
       text-align: right;
+
+      .ui-tabla__sub {
+        justify-content: flex-end;
+      }
     }
 
     tbody tr.ui-fila {
@@ -1593,6 +1617,13 @@ html.adm-con-capa {
     color: var(--texto-3);
     font-size: 12.5px;
     line-height: 1.35;
+  }
+
+  // Tableta y ventanas estrechas: fuera las columnas que menos se miran
+  @media (min-width: $ancho-min) and (max-width: #{$grande-min - 1px}) {
+    .t-oculto {
+      display: none;
+    }
   }
 
   @media (max-width: $movil-max) {
@@ -2127,6 +2158,48 @@ html.adm-con-capa {
   .adm.adm-app .ui-control.ui-control {
     font-size: 16px;
     min-height: 40px;
+  }
+
+  // Y todo lo que se toca, con sitio para el dedo
+  .adm.adm-app {
+    .ui-boton {
+      min-height: 40px;
+    }
+
+    .ui-boton--peq,
+    .ui-boton--texto {
+      min-height: 36px;
+    }
+
+    .ui-boton-icono {
+      width: 38px;
+      height: 38px;
+    }
+
+    .ui-chip:is(a, button) {
+      min-height: 36px;
+    }
+
+    .ui-conmutador {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      a,
+      button {
+        flex-shrink: 0;
+        min-height: 36px;
+      }
+    }
+
+    .ui-selector :is(a, button) {
+      width: 40px;
+      height: 36px;
+    }
   }
 }
 

@@ -82,12 +82,12 @@ export default function Personas({ permiso, yo, compartida, personas }) {
         <Tarjeta titulo="Personas" tabla={personas.length > 0}>
           {personas.length === 0 ? <Vacio compacto texto="Aún no has dado acceso a nadie." /> : (
             <div className="ui-tabla-caja">
-              <table className="ui-tabla adm-ajustes__tabla">
+              <table className="ui-tabla adm-ajustes__tabla adm-ajustes__tabla--personas">
                 <thead>
                   <tr>
                     <th scope="col">Persona</th>
                     <th scope="col">Estado</th>
-                    <th scope="col">Último acceso</th>
+                    <th scope="col" className="t-oculto">Último acceso</th>
                     <th scope="col"><span className="ui-solo-lector">Acciones</span></th>
                   </tr>
                 </thead>
@@ -105,7 +105,7 @@ export default function Personas({ permiso, yo, compartida, personas }) {
                           <Etiqueta tono={tono} punto>{texto}</Etiqueta>
                           {p.estado === 'invitada' && p.invitacion && <><br /><span className="ui-t3">{p.invitacion}</span></>}
                         </td>
-                        <td>{p.ultimoAcceso || '—'}</td>
+                        <td className="t-oculto">{p.ultimoAcceso || '—'}</td>
                         <td className="der">
                           <span className="adm-ajustes__pies">
                             {p.estado === 'invitada' && (

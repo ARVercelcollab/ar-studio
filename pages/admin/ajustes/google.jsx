@@ -131,7 +131,7 @@ export default function Google({ estado, calendarios, errorCalendarios, mensaje,
             fondos, equipo, comentarios, horas, importe y si está pagada. Si se mueve o se cancela, el calendario se actualiza solo.
           </p>
           <p className="adm-ajustes__texto ui-t3">
-            Las reservas de Calendly no se copian: Calendly ya las pone en el calendario. Quien vea ese calendario verá los datos
+            Las reservas que se hicieron con Calendly no se copian: ya estaban en el calendario. Quien vea ese calendario verá los datos
             de los clientes, así que no lo compartas fuera del estudio.
           </p>
         </Tarjeta>

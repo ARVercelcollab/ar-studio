@@ -139,7 +139,7 @@ export default function Impuestos({ i, oculto }) {
           }>
             {lista.length ? (
               <Tabla lista titulo={`Facturas del ${i.texto}: ${pestana}`} className="imp-tabla" columnas={[
-                { texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Factura' }, { texto: 'Sin IVA', der: true }, { texto: 'IVA', der: true }, { texto: 'Cuota de IVA', der: true }, { texto: 'Total', der: true },
+                { texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Factura' }, { texto: 'Sin IVA', der: true, clase: 't-oculto' }, { texto: 'IVA', der: true, clase: 't-oculto' }, { texto: 'Cuota de IVA', der: true }, { texto: 'Total', der: true },
               ]}>
                 {lista.map((m) => {
                   const signo = m.tipo === 'devolucion' ? -1 : 1
@@ -152,8 +152,8 @@ export default function Impuestos({ i, oculto }) {
                         </button>
                       </td>
                       <td className="m-fila"><EtiquetaFactura factura={m.factura} /></td>
-                      <td className="der m-oculto"><span className="ui-imp ui-num">{eur(signo * m.baseCent)}</span></td>
-                      <td className="der m-oculto ui-num">{m.ivaPct !== null ? `${m.ivaPct} %` : '—'}</td>
+                      <td className="der m-oculto t-oculto"><span className="ui-imp ui-num">{eur(signo * m.baseCent)}</span></td>
+                      <td className="der m-oculto t-oculto ui-num">{m.ivaPct !== null ? `${m.ivaPct} %` : '—'}</td>
                       <td className="der m-oculto"><span className="ui-imp ui-num">{eur(signo * m.ivaCent)}</span></td>
                       <td className="der m-derecha"><span className="ui-imp ui-num mov-importe">{eur(signo * m.totalCent)}</span></td>
                     </tr>

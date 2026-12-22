@@ -39,7 +39,7 @@ export default function PorRevisar({ porCobrar, porResolver, avisos = [] }) {
                 <>
                   <span className={`ui-punto ini-revisar__punto ini-revisar__punto--${f.urgente ? 'mal' : 'aviso'}`} aria-hidden="true" />
                   <span className="ini-revisar__texto">
-                    <strong>{f.titulo}{f.importe ? <span className="ini-revisar__importe ui-imp"> · {f.importe}</span> : null}</strong>
+                    <strong>{f.titulo}{f.importe ? <> · <span className="ini-revisar__importe ui-imp ui-num">{f.importe}</span></> : null}</strong>
                     <span className="ui-filas__sub">{f.detalle}</span>
                   </span>
                   {f.enlace ? <Icono nombre="der" /> : <span />}

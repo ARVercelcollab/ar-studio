@@ -27,7 +27,7 @@ function Categorias({ categorias }) {
   return (
     <Tarjeta>
       <div className="ui-form__tabla-caja">
-        <table className="ui-form__tabla">
+        <table className="ui-form__tabla mov-categorias">
           <thead><tr><th>Nombre</th><th>Grupo</th><th>Factura habitual</th><th>IVA</th><th>Retención</th><th>Avisar si falta</th><th /></tr></thead>
           <tbody>
             {categorias.map((c) => (editando?.id === c.id ? (
@@ -39,9 +39,9 @@ function Categorias({ categorias }) {
                 </AccionesForm></td></tr>
             ) : (
               <tr key={c.id} className={c.activa ? '' : 'is-apagado'}>
-                <td>{c.nombre}</td><td>{GRUPOS.find((g) => g[0] === c.grupo)[1]}</td><td>{TIPOS_FACTURA_CORTO[c.tipoFactura]}</td>
-                <td>{c.ivaPct ? `${c.ivaPct} %` : '—'}</td><td>{c.retencionPct ? `${c.retencionPct} %` : 'No'}</td><td>{AVISO[c.avisoCadaMeses] || 'No'}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>
+                <td className="mov-categorias__nombre">{c.nombre}</td><td data-t="Grupo">{GRUPOS.find((g) => g[0] === c.grupo)[1]}</td><td data-t="Factura">{TIPOS_FACTURA_CORTO[c.tipoFactura]}</td>
+                <td data-t="IVA">{c.ivaPct ? `${c.ivaPct} %` : '—'}</td><td data-t="Retención">{c.retencionPct ? `${c.retencionPct} %` : 'No'}</td><td data-t="Avisar si falta">{AVISO[c.avisoCadaMeses] || 'No'}</td>
+                <td className="mov-categorias__acciones">
                   <button type="button" className="ui-form__enlace" onClick={() => setEditando({ ...c, avisoCadaMeses: c.avisoCadaMeses ?? '' })}>Cambiar</button>{' · '}
                   <button type="button" className="ui-form__enlace" disabled={estado.enviando} onClick={() => ejecutar('/api/admin/finanzas/categorias', { accion: c.activa ? 'ocultar' : 'mostrar', id: c.id })}>{c.activa ? 'Ocultar' : 'Mostrar'}</button>
                 </td>

@@ -213,7 +213,7 @@ export default function Movimientos({ periodo, hoy, d, meses, inicial, ok, ocult
             />
           ) : (
             <Tabla lista titulo={`Movimientos de ${periodo.texto}`} className="mov-tabla" columnas={[
-              { texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Categoría' }, { texto: 'Pago' }, { texto: 'Factura' }, { texto: 'Importe', der: true },
+              { texto: 'Fecha' }, { texto: 'Concepto' }, { texto: 'Categoría' }, { texto: 'Pago', clase: 't-oculto' }, { texto: 'Factura' }, { texto: 'Importe', der: true },
             ]}>
               {lista.map((m) => (
                 <tr key={m.id} className={`ui-fila${m.anulado ? ' mov-fila--anulada' : ''}`} onClick={() => setSel(m)}>
@@ -224,7 +224,7 @@ export default function Movimientos({ periodo, hoy, d, meses, inicial, ok, ocult
                     </button>
                   </td>
                   <td className="m-oculto"><Categoria categoria={m.categoria} /></td>
-                  <td className="m-oculto ui-t2">{m.metodo}</td>
+                  <td className="m-oculto t-oculto ui-t2">{m.metodo}</td>
                   <td className="m-fila"><EtiquetaFactura factura={m.factura} /></td>
                   <td className="der m-derecha"><Importe m={m} /></td>
                 </tr>

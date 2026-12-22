@@ -32,19 +32,26 @@ async function laborable(dias) {
 
 const base = { actividad: 'Fotos', fondos: 'no', equipo: [] }
 
-test('n.ª vez: junta las reservas por correo o por teléfono, también las de Calendly', async () => {
+test('n.ª vez: la misma cuenta que la ficha del cliente (por correo; sin correo, por teléfono)', async () => {
   const correo = email()
   await S.crearReservaManual({ ...base, fecha: await laborable(-40), desde: '10:00', hasta: '12:00', nombre: 'Vera', apellidos: 'Sol', email: correo, telefono: '611222333', origen: 'calendly', pagoEstado: 'pagado', metodoPago: 'stripe' })
   await S.crearReservaManual({ ...base, fecha: await laborable(-20), desde: '10:00', hasta: '12:00', nombre: 'Vera', apellidos: 'Sol', email: correo.toUpperCase(), telefono: '', origen: 'calendly', pagoEstado: 'pagado', metodoPago: 'stripe' })
   // El mismo correo y el teléfono escrito de otra forma: cuenta las tres
   const tercera = await S.crearReservaManual({ ...base, fecha: await laborable(5), desde: '16:00', hasta: '18:00', nombre: 'Vera', apellidos: 'Sol', email: correo, telefono: '+34 611 222 333' })
-  // Otro correo, pero el mismo teléfono: cuenta las que tienen ese teléfono (la 2.ª no lo tiene)
+  // Con otro correo es otra ficha de cliente, aunque el teléfono coincida: empieza de cero
   const cuarta = await S.crearReservaManual({ ...base, fecha: await laborable(7), desde: '16:00', hasta: '18:00', nombre: 'Vera', apellidos: 'Sol', email: email(), telefono: '+34611222333' })
   const nueva = await S.crearReservaManual({ ...base, fecha: await laborable(6), desde: '16:00', hasta: '18:00', nombre: 'Otra', apellidos: 'Persona', email: email(), telefono: '699000111' })
   const veces = await I.vecesDeReservas([vistaAdmin(tercera), vistaAdmin(cuarta), vistaAdmin(nueva)])
   assert.equal(veces.get(tercera.id), 3)
-  assert.equal(veces.get(cuarta.id), 3)
+  assert.equal(veces.get(cuarta.id), 1)
   assert.equal(veces.get(nueva.id), 1)
+})
+
+test('nombre corto: el primer apellido, sin cortar por las partículas', () => {
+  assert.equal(I.nombreCorto('Marta', 'Muestra Soler'), 'Marta Muestra')
+  assert.equal(I.nombreCorto('Inés', 'De la Fuente Gil'), 'Inés De la Fuente')
+  assert.equal(I.nombreCorto('Ona', ''), 'Ona')
+  assert.equal(I.nombreCorto('Ona', 'De'), 'Ona De')
 })
 
 test('Pendiente ahora: por cobrar (cuotas sin pagar con impago y reservas sin pagar) y miembros por resolver', async () => {
@@ -99,6 +106,8 @@ test('últimos movimientos: cobros y gastos hasta hoy, del más nuevo al más vi
   assert.equal(g.importeCent, -3200)
   assert.equal(g.entra, false)
   assert.equal(g.categoria.length > 0, true)
+  // Las reservas se nombran por su día, no por el código
+  assert.ok(ult.every((m) => !/^Reserva AR-/.test(m.concepto)))
 })
 
 test('datos del Inicio: campos nuevos del mes de hoy', async () => {

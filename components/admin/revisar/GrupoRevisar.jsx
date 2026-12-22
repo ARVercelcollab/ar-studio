@@ -26,7 +26,7 @@ export default function GrupoRevisar({ g }) {
         {filas.map((f) => {
           const dentro = (
             <>
-              <strong>{f.titulo}{f.importeCent ? <span className="ui-imp"> · {e(f.importeCent)}</span> : null}</strong>
+              <strong>{f.titulo}{f.importeCent ? <> · <span className="ui-imp ui-num">{e(f.importeCent)}</span></> : null}</strong>
               <span className="rev-grupo__detalle">{f.detalle}</span>
             </>
           )
