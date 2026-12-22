@@ -94,7 +94,7 @@ function SesionDeMiembro({ miembros, inicial, onAnadido }) {
 }
 
 // Horas libres ese día para esa duración, según la web (solo orientativo: el panel deja reservar
-// cualquier hora; la web además pide 10 horas de antelación)
+// cualquier hora; la web además pide una antelación mínima)
 function useHuecos(fecha, horas) {
   const [huecos, setHuecos] = useState(null)
   useEffect(() => {
