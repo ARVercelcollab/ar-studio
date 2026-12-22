@@ -1,14 +1,14 @@
 @use "sass:color";
-@import url("https://use.typekit.net/cbv1cvv.css");
 
 /* VARIABLES */
 
-$brown: #4b3828;
+// Paleta de AR Studio del manual de marca (v1.4, página 16)
+$brown: #594538; // Dark chocolate
 $white: #ffffff;
-$beige: #d4c4b2;
+$negro: #161616; // la letra que va sobre el beige
+$beige: #ceb7a3; // Soft studio
 // Beige un punto más oscuro para el acento del titular
 $beige-oscuro: color.adjust($beige, $lightness: -10%);
-$destacado: #e7c86d;
 $aktiv: "aktiv-grotesk", Arial, Helvetica, sans-serif;
 $fuente-p: 14pt;
 $transition-short: 0.2s;
@@ -139,10 +139,10 @@ a{
 }
 
 ::-moz-selection {
-  background: $destacado;
-  color: $brown;
+  background: $beige;
+  color: $negro;
 }
 ::selection {
-  background: $destacado;
-  color: $brown;
+  background: $beige;
+  color: $negro;
 }

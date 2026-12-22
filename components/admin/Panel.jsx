@@ -265,7 +265,7 @@ export default function Panel({ titulo, sub, children, acciones, clase, ocultoIn
         <title>{`${titulo} · AR Studio`}</title>
         <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#4b3828" />
+        <meta name="theme-color" content="#594538" />
       </Head>
       <LetrasPlataforma />
       <PersonaPanel.Provider value={persona}>

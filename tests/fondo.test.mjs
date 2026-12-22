@@ -117,7 +117,7 @@ test('el WiFi: sin la variable no se enseña la clave; con ella, QR estándar', 
   assert.deepEqual(datosWifi(), { red: 'AR ESTUDIO', clave: 'clave;de:prueba' })
   assert.equal(textoQrWifi(datosWifi()), 'WIFI:T:WPA;S:AR ESTUDIO;P:clave\\;de\\:prueba;;')
   const svg = await qrWifiSvg()
-  assert.match(svg, /^<svg[\s\S]*#4b3828[\s\S]*<\/svg>\s*$/)
+  assert.match(svg, /^<svg[\s\S]*#594538[\s\S]*<\/svg>\s*$/)
 
   if (antes === undefined) delete process.env.WIFI_CLAVE
   else process.env.WIFI_CLAVE = antes
